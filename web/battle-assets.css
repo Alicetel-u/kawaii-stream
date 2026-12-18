@@ -61,7 +61,7 @@
  inset:55% 0 auto;transform:translateY(-50%);width:min(98%,640px);height:clamp(120px,36vw,172px);max-height:172px
 }
 #scene[data-beat=hello] #scene-layout #words{
- left:15%;right:12%;top:56%;line-height:1.03;font-size:clamp(27px,7.7vw,43px);font-weight:950;
+ left:15%;right:12%;top:50%;line-height:1.03;font-size:clamp(27px,7.7vw,43px);font-weight:950;
  text-align:center;text-wrap:balance;letter-spacing:.01em;text-shadow:2px 3px 0 #741238
 }
 #scene[data-beat=hello] #scene-layout #dialogue{animation:opening-line .46s cubic-bezier(.19,.77,.35,1) both}
