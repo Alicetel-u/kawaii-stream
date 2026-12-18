@@ -11,7 +11,7 @@ window.makeOpeningAudio=({isMuted,duck})=>{
     play(key){
       stop();
       if(!cues.has(key)||isMuted())return;
-      speech.src='audio/voice/'+key+'.mp3?v=2';speech.volume=.95;pending=true;voiceGain();
+      speech.src='audio/voice/'+key+'.mp3?v=3';speech.volume=.95;pending=true;voiceGain();
       done=new Promise(resolve=>{
         const timer=setTimeout(()=>finish(),15000);
         const finish=()=>{clearTimeout(timer);speech.removeEventListener('ended',finish);speech.removeEventListener('error',finish);pending=false;voiceGain();resolve();};
@@ -23,7 +23,7 @@ window.makeOpeningAudio=({isMuted,duck})=>{
     stop, done:()=>done,
     preload(key){
       if(!cues.has(key))return;
-      const img=new Audio();img.preload='auto';img.src='audio/voice/'+key+'.mp3?v=2';
+      const img=new Audio();img.preload='auto';img.src='audio/voice/'+key+'.mp3?v=3';
     }
   };
 };
