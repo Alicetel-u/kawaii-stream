@@ -99,6 +99,14 @@
   ]);
   const packs = window.MILK_CHAPTERS || {};
   packs[1] = {entry:'day-setup', states:introAndOne};
+  window.expandMilk123?.(packs);
+  window.expandMilk456?.(packs);
+  window.applyMilkReviewCuts?.(packs);
+  window.applyMilkFlow123?.(packs);
+  window.applyMilkFlow456?.(packs);
+  const workLocations=['','倉庫','中古機材店','引っ越し先','イベント会場','工事現場','夜明けの市場'];
+  const eveningStarts=new Set(['c1-live-entry','c2-start','c3-start','c4-start','c5-ls','c5-lb','c6-lp','c6-lc']);
+  const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
   let chapter = 1;
   let current = 'title';
   let rendered = null;
@@ -108,26 +116,141 @@
   let dayChoice = null;
   let finished = false;
   const applied = new Set();
-  const prefetched = new Set();
+  const prefetched = new Map();
+  const saveKey='milku-novel.save.v2';
+  // Read a prior preview save only if it happens to be on this same origin.
+  const legacySaveKey='milku-novel-owner-preview.v1';
+  function storySignature(){
+    const serial=JSON.stringify(Object.keys(packs).sort().map(k=>{
+      const p=packs[k], states=p.states||{};
+      return [k,p.entry,p.ending,Object.keys(states).sort().map(id=>[id,states[id]])];
+    }));
+    let hash=2166136261;
+    for(let n=0;n<serial.length;n++)hash=Math.imul(hash^serial.charCodeAt(n),16777619);
+    return (hash>>>0).toString(36);
+  }
+  const storyRevision=storySignature();
+  let pictureTicket=0;
+  const completeKeys=new Set(['complete','epilogue-last',packs[6]?.ending].filter(Boolean));
+  function normalizeSave(item){
+    const i=item?.chapter, k=packs[i]?.states;
+    if(![1,2].includes(item?.v)||!k||!Number.isInteger(i)||i<1||i>6||typeof item.key!=='string')return null;
+    if(!Number.isSafeInteger(item.base)||item.base<10000||item.base>10000000)return null;
+    if(typeof item.finished!=='boolean'||(item.finished&&i!==6))return null;
+    if(item.day!==null&&!(i===1&&['message','paper'].includes(item.day)))return null;
+    if(!Array.isArray(item.applied)||item.applied.length>200||item.applied.some(name=>typeof name!=='string'))return null;
+    if(item.finished&&item.applied.length)return null;
+    if(item.v===2&&typeof item.story!=='string')return null;
+    if(item.v===1||item.story!==storyRevision){
+      // Beat indices/choices may have changed. Keep only progress committed at
+      // chapter entry; pending subscriber gains from this chapter must replay once.
+      const key=item.finished?(packs[6].ending||'complete'):(i===1?'hello':packs[i].entry);
+      if(!key)return null;
+      return {v:2,story:storyRevision,chapter:i,key,base:item.base,applied:[],day:null,finished:item.finished};
+    }
+    if(!Object.hasOwn(k,item.key)&&!(i===6&&item.finished&&completeKeys.has(item.key)))return null;
+    if(new Set(item.applied).size!==item.applied.length||item.applied.some(name=>!Object.hasOwn(k,name)||!Number.isFinite(k[name].gain)||k[name].gain<1))return null;
+    return item;
+  }
+  function readSave(){
+    try{
+      const raw=localStorage.getItem(saveKey)||localStorage.getItem(legacySaveKey);
+      if(!raw||raw.length>4096)return null;
+      return normalizeSave(JSON.parse(raw));
+    }catch{return null}
+  }
+  function updateContinue(){
+    by('continue').hidden=!readSave();
+  }
+  function clearSave(){
+    try{localStorage.removeItem(saveKey);localStorage.removeItem(legacySaveKey)}catch{}
+    updateContinue();
+  }
+  function saveScene(){
+    if(current==='unavailable'||current==='title')return;
+    const item={v:2,story:storyRevision,chapter,key:current,base:checkpointSubs,applied:[...applied],day:dayChoice,finished};
+    try{localStorage.setItem(saveKey,JSON.stringify(item));localStorage.removeItem(legacySaveKey)}catch{}
+  }
+  function continueScene(){
+    const saved=readSave();
+    if(!saved){updateContinue();return;}
+    chapter=saved.chapter;checkpointSubs=saved.base;dayChoice=saved.day;finished=saved.finished;
+    applied.clear();
+    for(const name of saved.applied)applied.add(name);
+    subs=checkpointSubs+saved.applied.reduce((sum,name)=>sum+Math.floor(packs[chapter].states[name].gain),0);
+    navigate(saved.key);
+  }
   const safePic = art => typeof art==='string' && /^[A-Za-z0-9_-]+$/.test(art) ? 'art/'+art+'.webp' : '';
   function prefetch(art){
     const src=safePic(art);
     if(!src||prefetched.has(src))return;
-    const img=new Image();img.src=src;prefetched.add(src);
+    const img=new Image();
+    img.src=src;
+    if(typeof img.decode==='function')img.decode().catch(()=>{});
+    // Limit decoded look-ahead to a few neighboring frames on mobile.
+    prefetched.set(src,img);
+    if(prefetched.size>9)prefetched.delete(prefetched.keys().next().value);
   }
-  function assetSignals(img,note){
-    img.addEventListener('error',()=>{note.hidden=false;img.setAttribute('data-missing','')});
-    img.addEventListener('load',()=>{note.hidden=true;img.removeAttribute('data-missing')});
-    if(img.getAttribute('src')&&img.complete&&!img.naturalWidth){note.hidden=false;img.setAttribute('data-missing','')}
+  const titleArt=by('title-art');
+  function titleArtStatus(missing){
+    by('title-art-note').hidden=!missing;
+    if(missing)titleArt.setAttribute('data-missing','');else titleArt.removeAttribute('data-missing');
   }
-  assetSignals(by('title-art'),by('title-art-note'));
-  assetSignals(by('scene-art'),by('scene-art-note'));
+  titleArt.addEventListener('error',()=>titleArtStatus(true));
+  titleArt.addEventListener('load',()=>titleArtStatus(false));
+  if(titleArt.getAttribute('src')&&titleArt.complete&&!titleArt.naturalWidth)titleArtStatus(true);
+  let stopPictureListeners=()=>{};
+  function presentPicture(state,key){
+    stopPictureListeners();
+    const ticket=++pictureTicket, src=safePic(state.art);
+    const art=by('scene-art'),note=by('scene-art-note'),performance=by('performance'),actor=by('motion-art');
+    const motionOK=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    performance.removeAttribute('data-motion');actor.removeAttribute('src');
+    by('reaction-symbol').textContent=state.mark||'';
+    const stillCurrent=()=>ticket===pictureTicket&&current===key;
+    let expected='';
+    try{expected=new URL(src,document.baseURI).href}catch{}
+    const verified=()=>art.complete&&art.naturalWidth>0&&(!expected||!art.currentSrc||art.currentSrc===expected);
+    const show=()=>{
+      if(!stillCurrent()||!verified())return;
+      stopPictureListeners();
+      art.removeAttribute('data-loading');art.removeAttribute('data-missing');note.hidden=true;
+      if(motionOK&&state.mood&&src){actor.src=src;requestAnimationFrame(()=>{if(stillCurrent())performance.dataset.motion=state.mood;});}
+    };
+    const missing=()=>{
+      if(!stillCurrent())return;
+      stopPictureListeners();
+      art.removeAttribute('data-loading');art.setAttribute('data-missing','');note.hidden=key==='unavailable';
+    };
+    if(!src){art.removeAttribute('src');missing();return;}
+    const tryDecode=()=>{
+      if(!stillCurrent())return;
+      if(typeof art.decode==='function'){
+        art.decode().then(show,()=>{if(verified())show();else if(art.complete)missing()});
+      }else if(verified())show();else if(art.complete)missing();
+    };
+    const onError=()=>{if(stillCurrent()&&!verified())missing()};
+    stopPictureListeners=()=>{
+      art.removeEventListener?.('load',tryDecode);
+      art.removeEventListener?.('error',onError);
+      stopPictureListeners=()=>{};
+    };
+    art.addEventListener('load',tryDecode);
+    art.addEventListener('error',onError);
+    if(art.getAttribute('src')!==src){
+      // Clear the old decoded pixels before swapping source/dialogue. Both
+      // the load/error fallback and decode callbacks share the same ticket.
+      art.setAttribute('data-loading','');art.removeAttribute('data-missing');note.hidden=true;art.src=src;
+    }
+    tryDecode();
+  }
   document.addEventListener('keydown', e => {if (['Tab','Enter',' '].includes(e.key)) keyboard=true});
   document.addEventListener('pointerdown', () => {keyboard=false}, {passive:true});
   function navigate(key) {
     if(key==='title'){
-      current=key;
-      by('title').hidden=false;by('scene').hidden=true;by('comments').replaceChildren();
+      if(finished)clearSave();
+      current=key;++pictureTicket;stopPictureListeners();
+      by('title').hidden=false;by('scene').hidden=true;by('comments').replaceChildren();updateContinue();
       if(keyboard)by('start').focus();
       return;
     }
@@ -139,14 +262,14 @@
       if(finished)return;
       checkpointSubs=subs;
       if(chapter===6){
-        finished=true;
+        finished=true;applied.clear();
         key=packs[6]?.ending||'complete';
       }else{
         ++chapter;dayChoice=null;applied.clear();key=packs[chapter]?.entry||'unavailable';
       }
     }
     if(chapter===1&&(key==='set-message'||key==='set-paper')){
-      dayChoice=key==='set-message'?'message':'paper';key='flinch';
+      dayChoice=key==='set-message'?'message':'paper';key=firstLiveKey;
     }
     let base=packs[chapter]?.states?.[key];
     if(key==='complete'){
@@ -169,38 +292,29 @@
         ? [name,dayChoice==='message'?'返信は配信の後で':'待機で隠せそう']:[name,msg])
     }:base;
     current=key;
+    by('scene').dataset.beat=key;
     rendered=s;
     let gain=0;
     if(!finished&&!applied.has(key)&&Number.isFinite(s.gain)&&s.gain>0){
       gain=Math.floor(s.gain);subs+=gain;applied.add(key);
     }
     by('title').hidden=true;by('scene').hidden=false;
-    const art=by('scene-art');
-    const src=safePic(s.art);
-    if(src){
-      if(art.getAttribute('src')!==src){by('scene-art-note').hidden=true;art.removeAttribute('data-missing');art.src=src}
-    }else{
-      art.removeAttribute('src');art.setAttribute('data-missing','');by('scene-art-note').hidden=key==='unavailable';
-    }
+    presentPicture(s,key);
+    saveScene();
     const upcoming=[s.next,...(s.choices||[]).map(([,to])=>to)].filter(Boolean);
     for(const to of upcoming){
       if(to==='advance')prefetch(chapter===6?packs[6]?.states?.[packs[6]?.ending]?.art:packs[chapter+1]?.states?.[packs[chapter+1]?.entry]?.art);
       else if(to==='retry')prefetch(packs[chapter]?.states?.[packs[chapter]?.entry]?.art);
-      else if(to.startsWith('set-')&&chapter===1)prefetch(introAndOne.flinch.art);
+      else if(to.startsWith('set-')&&chapter===1)prefetch(packs[1].states[firstLiveKey].art);
       else prefetch(packs[chapter]?.states?.[to]?.art);
     }
-    const performance=by('performance'),actor=by('motion-art');
-    const motionOK=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
-    performance.removeAttribute('data-motion');
-    by('reaction-symbol').textContent=s.mark||'';
-    if(src)actor.src=src;else actor.removeAttribute('src');
-    if(motionOK&&s.mood&&src){
-      requestAnimationFrame(()=>{
-        if(current!==key)return;
-        performance.dataset.motion=s.mood;
-      });
-    }
-    by('words').textContent=s.line;by('speaker').textContent=s.speaker||'';by('speaker').hidden=!s.speaker;
+    const cue=key==='hello'?'プロローグ｜配信'
+      :key===packs[chapter]?.entry?'第'+chapter+'章｜'+workLocations[chapter]
+      :eveningStarts.has(key)?'その夜｜配信'
+      :finished&&(key===packs[6]?.ending||key==='complete')?'エピローグ':'';
+    if(cue)by('scene').setAttribute('aria-label',cue);
+    const speaking=[cue,s.speaker].filter(Boolean).join(' · ');
+    by('words').textContent=s.line;by('speaker').textContent=speaking;by('speaker').hidden=!speaking;
     by('dialogue').disabled=!s.next;by('advance').hidden=!s.next;
     const badge=by('counter');
     badge.hidden=!s.count&&gain===0;
@@ -214,7 +328,7 @@
       const li=document.createElement('li'),span=document.createElement('span');
       span.textContent=name;li.append(span,document.createTextNode(msg));return li;
     });
-    by('comments').replaceChildren(...comments);
+    by('comments').replaceChildren(...comments);by('comments').tabIndex=comments.length?0:-1;by('comments').scrollTop=0;by('scene-layout').scrollTop=0;
     const finalChoices=finished&&!s.next&&!s.choices?[['タイトルへ','title']]:s.choices;
     const boxes=(finalChoices||[]).map(([label,to],i)=>{
       const b=document.createElement('button');b.className='choice';b.type='button';
@@ -224,6 +338,8 @@
     if(keyboard)(boxes[0]||by('dialogue')).focus();
   }
   by('start').addEventListener('click',()=>navigate('again'));
+  by('continue').addEventListener('click',continueScene);
+  updateContinue();
   by('dialogue').addEventListener('click',()=>{if(rendered?.next)navigate(rendered.next)});
   requestAnimationFrame(()=>{prefetch(introAndOne.hello.art);prefetch(introAndOne.prologue.art)});
 })();

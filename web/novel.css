@@ -69,7 +69,27 @@ h1 span,h1 strong{display:block}h1 span{font-size:clamp(18px,5vw,28px);margin-bo
 @keyframes perform-light{0%{opacity:0}27%{opacity:.85}100%{opacity:0}}
 @keyframes perform-dim{0%{opacity:0}44%{opacity:1}83%{opacity:.7}100%{opacity:0}}
 #counter[hidden] + #comments{top:max(12px,env(safe-area-inset-top))}
-@media(orientation:landscape) and (max-height:520px){#comments li:nth-last-child(n+3){display:none}}
 
 .scene-art[data-missing]{visibility:hidden}
 .art-note{position:absolute;z-index:2;top:39%;left:50%;transform:translate(-50%,-50%);padding:8px 14px;margin:0;border-radius:999px;background:#fff7fb;color:#57173f;font-size:14px;font-weight:750;text-align:center}
+
+/* Owner preview: keep the same quiet action row, and size content before clipping. */
+.title-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;max-width:100%}
+#continue{min-width:124px;min-height:54px;padding:8px 16px;border:2.5px solid #ff7fb4;border-radius:999px;background:#fff7fb;font-size:18px;font-weight:800}
+#continue:hover{background:#ffe7f2}
+.scene-art[data-loading]{visibility:hidden}
+.scene-layout{position:absolute;inset:0;z-index:3;box-sizing:border-box;display:grid;grid-template-rows:minmax(min(104px,30svh),1fr) auto;gap:12px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;pointer-events:auto;scrollbar-width:thin}
+.live-ui{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;align-items:start;pointer-events:none}
+.live-ui .badge{position:static;justify-self:start;margin-bottom:6px}
+.live-ui #comments{position:static;grid-row:2;justify-self:end;align-content:start;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:auto;pointer-events:auto;scrollbar-width:thin}
+.live-ui #comments:empty{visibility:hidden;pointer-events:none}
+.live-ui #comments li{max-width:100%}
+.scene-layout .bottom-ui{position:relative;inset:auto;pointer-events:none}
+@media(orientation:landscape) and (max-height:520px){.scene-layout{gap:8px;grid-template-rows:minmax(min(75px,23svh),1fr) auto}.title-actions{justify-content:end}}
+@media(max-width:313px){#start,#continue{min-width:0;min-height:52px;padding-inline:13px}}
+
+/* Long beats remain readable without shrinking the dialogue. When the room's
+   controls exceed the visible screen, the scene's own vertical scroll takes over. */
+#words{min-width:0;word-break:normal;line-break:strict}
+#choices button{height:auto;max-width:100%;line-break:strict}
+@media(max-width:400px){#dialogue{padding-inline:15px 23px}.scene-layout{scroll-padding-bottom:12px}}

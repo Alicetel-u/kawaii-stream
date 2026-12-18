@@ -11,6 +11,10 @@
 <script defer src="chapter4.js"></script>
 <script defer src="chapter5.js"></script>
 <script defer src="chapter6.js"></script>
+<script defer src="dialogue123.js"></script>
+<script defer src="review-cuts.js"></script>
+<script defer src="milk-flow456.js"></script>
+<script defer src="milk-flow123.js"></script>
 <script defer src="novel.js"></script>
 </head><body>
 <main id="game">
@@ -19,7 +23,10 @@
     <p class="art-note" id="title-art-note" hidden>タイトル画像は未収録</p>
     <div class="title-stack">
       <h1 class="game-logo"><img src="art/logo.webp" alt="可愛い配信者なら、何したっていいよね？！" width="1860" height="845"></h1>
-      <button id="start" type="button">スタート</button>
+      <div class="title-actions">
+        <button id="start" type="button">スタート</button>
+        <button id="continue" type="button" hidden>つづきから</button>
+      </div>
     </div>
   </section>
   <section id="scene" aria-label="配信・通知事故" hidden>
@@ -30,13 +37,17 @@
       <div class="reaction-light"></div><span class="reaction-symbol" id="reaction-symbol"></span>
       <span class="reaction-spark s1">✦</span><span class="reaction-spark s2">✧</span><span class="reaction-spark s3">✦</span>
     </div>
-    <div id="counter" class="badge" hidden></div>
-    <ul id="comments" aria-live="polite" aria-label="配信コメント"></ul>
+    <div class="scene-layout" id="scene-layout">
+    <div class="live-ui">
+      <div id="counter" class="badge" hidden></div>
+      <ul id="comments" aria-live="polite" aria-label="配信コメント" tabindex="0"></ul>
+    </div>
     <div class="bottom-ui">
     <div id="choices" aria-label="選択肢" hidden></div>
     <button type="button" id="dialogue" aria-label="台詞を送る">
       <span id="speaker"></span><span id="words" aria-live="polite"></span><span id="advance" aria-hidden="true">▾</span>
     </button>
+    </div>
     </div>
   </section>
 </main>

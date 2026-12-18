@@ -1,0 +1,148 @@
+'use strict';
+const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict');
+const web=path.join(__dirname,'../web'), html=fs.readFileSync(path.join(web,'index.html'),'utf8');
+const srcs=[...html.matchAll(/<script\b[^>]+\bsrc="([^"]+)"/g)].map(m=>[m[1],fs.readFileSync(path.join(web,m[1]),'utf8')]);
+const key='milku-novel.save.v2', oldKey='milku-novel-owner-preview.v1';
+function boot(backing=new Map(),decode=false){
+ class Elem{
+  constructor(){this.attrs={};this.children=[];this.handlers={};this.dataset={};this.style={setProperty(){}};this.hidden=true;}
+  addEventListener(t,fn){(this.handlers[t]??=[]).push(fn);}
+  removeEventListener(t,fn){this.handlers[t]=(this.handlers[t]||[]).filter(x=>x!==fn);}
+  click(){assert(!this.disabled,'disabled');for(const f of this.handlers.click||[])f();}
+  emit(t){for(const f of [...this.handlers[t]||[]])f();}
+  set src(v){this.attrs.src=v;this.complete=true;this.naturalWidth=1200;this.currentSrc='https://local.dev/'+v;}
+  getAttribute(k){return this.attrs[k]??null;}
+  setAttribute(k,v){this.attrs[k]=v;}
+  removeAttribute(k){delete this.attrs[k];if(k==='data-motion')delete this.dataset.motion;}
+  replaceChildren(...x){this.children=x;}append(...x){this.children.push(...x);}focus(){}
+ }
+ const e={}, get=id=>e[id]??=new Elem(), window={}, pending=[];
+ if(decode)get('scene-art').decode=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}));
+ const localStorage={getItem:k=>backing.get(k)||null,setItem:(k,v)=>backing.set(k,v),removeItem:k=>backing.delete(k)};
+ const context=vm.createContext({window,localStorage,document:{baseURI:'https://local.dev/',getElementById:get,createElement:()=>new Elem(),createTextNode:x=>x,addEventListener(){}},Image:Elem,URL,matchMedia:()=>({matches:true}),requestAnimationFrame:f=>f()});
+ for(const [name,source] of srcs)vm.runInContext(source,context,{filename:name});
+ return {get,pending,packs:window.MILK_CHAPTERS,backing,
+  start:()=>get('start').click(),resume:()=>{assert.equal(get('continue').hidden,false);get('continue').click();},
+  next:()=>get('dialogue').click(),choose:i=>get('choices').children[i].click(),
+  text:()=>get('words').textContent, score:()=>get('counter').children[0], art:()=>get('scene-art').getAttribute('src'),
+  save:()=>JSON.parse(backing.get(key)||'null'),
+  decision(){for(let n=0;n<300;n++){if(!get('choices').hidden)return;get('dialogue').click();}assert.fail('no decision found');},
+  until(test){for(let n=0;n<300;n++){if(test())return;get('dialogue').click();}assert.fail('did not reach destination');}
+ };
+}
+function runPaths(){
+ const first=boot();assert(first.get('continue').hidden);first.start();
+ const firstSave=first.save(), revision=firstSave.story;
+ assert.equal(firstSave.v,2);assert(firstSave.story);
+ const chapters=[];
+ for(let ch=1;ch<=6;ch++){
+  const pack=first.packs[ch], result={chapter:ch,paths:0,bad:0,safe:0};
+  for(let day=0;day<2;day++)for(let select=0;select<3;select++){
+   const base=ch===1?10000:10000+(ch-1)*12000;
+   const map=new Map([[key,JSON.stringify({v:2,story:revision,chapter:ch,key:pack.entry,base,applied:[],day:null,finished:false})]]);
+   let app=boot(map);app.resume();app.decision();assert.equal(app.get('choices').children.length,2);
+   app.choose(day);app.decision();assert.equal(app.get('choices').children.length,3);
+   const before=app.save(), s=app.text();
+   app=boot(map);app.resume();assert.equal(app.text(),s);assert.deepEqual(app.save(),before);
+   app.choose(select);const badArt=new Set();
+   for(let n=0;n<300;n++){
+    badArt.add(app.art());const now=app.save();
+    if(now.applied.length||!app.get('choices').hidden)break;
+    app.next();if(n===299)assert.fail('neither result nor BAD');
+   }
+   const after=app.save();result.paths++;
+   if(after.applied.length){
+    const score=app.score();result.safe++;
+    app=boot(map);app.resume();assert.equal(app.score(),score);assert.deepEqual(app.save(),after);
+    app.until(()=>app.save().chapter>ch||app.save().finished);
+    assert.equal(app.save().applied.length,0);assert.equal(app.save().base,Number(score.match(/[0-9,]+/)[0].replaceAll(',','')));
+   }else{
+    result.bad++;assert.ok(badArt.size>=3,'BAD needs at least three distinct illustrations');assert.equal(app.get('choices').children[0].textContent,'章のはじめに戻る');
+    app=boot(map);app.resume();assert.equal(app.save().key,after.key);app.choose(0);
+    assert.equal(app.save().base,base);assert.equal(app.save().key,pack.entry);assert.equal(app.save().applied.length,0);
+   }
+  }
+  assert.deepEqual([result.paths,result.safe,result.bad],[6,4,2]);
+  chapters.push(result);
+ }
+ const map=new Map();
+ let app=boot(map);app.start();
+ for(let ch=1;ch<=6;ch++){
+  app.decision();app.choose(0);app.decision();
+  const safePick=Object.values(app.packs[ch].states).find(s=>s.choices?.length===3).choices
+    .findIndex(([,to])=>!/(bad|fail)/i.test(to));
+  assert(safePick>=0);
+  app.choose(safePick);
+  app.until(()=>app.save().chapter>ch||app.save().finished);
+ }
+ const final=app.save(), value=app.score();assert(final.finished);
+ app=boot(map);app.resume();assert.equal(app.score(),value);app.decision();app.choose(0);assert(!map.has(key));
+ const save={v:2,story:'older-edition',chapter:5,key:'old-beat-19',base:68000,applied:['old-success'],day:null,finished:false};
+ for(const [k,item] of [[key,save],[oldKey,{...save,v:1}]]){
+  const stale=new Map([[k,JSON.stringify(item)]]);
+  app=boot(stale);app.resume();assert.equal(app.save().key,app.packs[5].entry);assert.equal(app.save().base,68000);
+  assert.deepEqual(app.save().applied,[]);assert(!stale.has(oldKey));
+ }
+ const oldEnding=new Map([[oldKey,JSON.stringify({...save,v:1,chapter:6,base:101200,applied:[],finished:true})]]);
+ app=boot(oldEnding);app.resume();assert.match(app.score(),/101,200/);assert(app.save().finished);
+ for(const data of ['{', JSON.stringify({...save,v:2,story:revision,chapter:9}), JSON.stringify({...save,story:revision,key:'gone'})]){
+  const corrupted=new Map([[key,data]]);app=boot(corrupted);assert(app.get('continue').hidden);app.start();assert.equal(app.save().key,'hello');
+ }
+ return {chapters,endValue:value};
+}
+function metrics(){
+ const {packs}=boot(), chars=s=>[...(s||'')].length;
+ const art=new Set(['title','logo','epilogue']);
+ const reports=[];
+ for(let i=1;i<=6;i++){
+  const p=packs[i], states=p.states;let story=0, chat=0, max=0;
+  const artStart=art.size;
+  for(const s of Object.values(states)){
+   const count=chars(s.line);story+=count;max=Math.max(max,count);
+   for(const [name,line] of s.chat||[])chat+=chars(name)+chars(line);
+   if(s.art)art.add(s.art);
+  }
+  reports.push({chapter:i,states:Object.keys(states).length,dialogueCharactersIncludingAlternates:story,chatCharactersIncludingAlternates:chat,longestBeat:max,uniqueNewArt:art.size-artStart});
+ }
+ const unlisted=[...art].filter(k=>!fs.existsSync(path.join(web,'art',k+'.webp')));
+ const pathReports=[];
+ for(let d=0;d<2;d++)for(let strategy=0;strategy<3;strategy++){
+  const app=boot();app.start();
+  let scenes=0,characters=0,chatCharacters=0,decisions=0;
+  const beat=()=>{scenes++;characters+=chars(app.text());for(const child of app.get('comments').children)for(const x of child.children)chatCharacters+=chars(typeof x==='string'?x:x.textContent);};
+  let count=0;
+  while(true){
+   if(++count>1200)assert.fail('loop in metrics');
+   beat();
+   const buttons=app.get('choices').children;
+   if(app.get('choices').hidden){app.next();continue;}
+   if(app.save().finished)break;
+   decisions++;
+   if(buttons.length===2){app.choose(d);continue;}
+   const chapter=app.save().chapter;
+   const s=packs[chapter].states[app.save().key], choices=s.choices;
+   const safe=choices.map(([,to],i)=>({to,i})).filter(x=>!/(bad|fail)/i.test(x.to));
+   assert.equal(safe.length,2);
+   app.choose(safe[strategy===2?chapter%2:strategy].i);
+  }
+  const modeledAt=rate=>+((characters+chatCharacters)/rate+decisions*6/60+scenes*.3/60).toFixed(1);
+  const modeledMinutes={reading500:modeledAt(500),reading650:modeledAt(650),reading750:modeledAt(750)};
+  pathReports.push({day:d+1,safeStrategy:strategy+1,scenes,decisions,dialogueCharacters:characters,commentCharacters:chatCharacters,modeledMinutes,finalSubscribers:app.save().base});
+ }
+ return {assetCount:art.size,missingAssets:unlisted,reports,pathReports,minutesAssumptions:'Dialogue + comment text incl. names; 500 / 650 / 750 characters per minute, 6 seconds per choice, .3 second per send. Modeled only; no human timing claim.'};
+}
+async function pictureRace(){
+ const app=boot(new Map(),true);app.start();const previous=app.pending[0];app.next();const current=app.pending[1];
+ const frame=app.get('scene-art');assert.equal(frame.getAttribute('data-loading'),'');
+ previous.resolve();await Promise.resolve();assert.equal(frame.getAttribute('data-loading'),'');
+ const shown=frame.currentSrc;frame.currentSrc='https://local.dev/art/old.webp';current.resolve();await Promise.resolve();assert.equal(frame.getAttribute('data-loading'),'');
+ frame.currentSrc=shown;frame.emit('load');app.pending.at(-1).resolve();await Promise.resolve();assert.equal(frame.getAttribute('data-loading'),null);
+ app.next();frame.naturalWidth=0;app.pending.at(-1).reject(new Error('missing'));await Promise.resolve();
+ assert.equal(app.get('scene-art-note').hidden,false);
+}
+(async()=>{
+ const coverage=runPaths();
+ await pictureRace();
+ const stats=metrics();console.log(JSON.stringify({coverage,pictureRace:'PASS',...stats},null,2));
+ if(process.argv.includes('--strict-assets')&&stats.missingAssets.length)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1;});
