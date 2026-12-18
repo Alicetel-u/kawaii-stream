@@ -97,3 +97,27 @@
 @media(orientation:landscape) and (max-height:440px){
  #scene[data-beat=hello] #words span:last-child{font-size:clamp(18px,3.1vw,30px)}
 }
+
+/* The lettering follows the illustrated face of the panel; page breaks
+   are measured before rotation, using the same font and available width. */
+#scene[data-frame=yes]{--dialogue-h:clamp(124px,38vw,170px);--dialogue-bottom:max(38px,calc(env(safe-area-inset-bottom) + 27px));--dialogue-angle:-4.7deg}
+#scene[data-frame=yes] #scene-layout #dialogue{height:var(--dialogue-h);max-height:none;bottom:var(--dialogue-bottom)}
+#scene[data-frame=yes] #scene-layout #words{left:20%;right:15%;top:58%;font-size:clamp(21px,5.64vw,25px);line-height:1.18;transform:translateY(-50%) rotate(var(--dialogue-angle));transform-origin:50% 50%}
+#scene[data-frame=yes] #scene-layout #words[data-measure]{transform:none;animation:none}
+#scene[data-frame=yes] #scene-layout #advance{right:13%;bottom:23%}
+#scene[data-timed=yes] #scene-layout #choices{bottom:calc(var(--dialogue-bottom) + var(--dialogue-h) + 10px)}
+#scene[data-beat=hello] #scene-layout #dialogue{inset:55.5% 0 auto;height:clamp(141px,44vw,188px);animation:opening-line-full .42s ease-out both}
+#scene[data-beat=hello] #scene-layout #words{left:16%;right:13%;top:52%;animation:opening-words-full .43s ease-out both}
+#scene[data-beat=hello] #words span:first-child{font-size:clamp(34px,9.8vw,53px)}
+#scene[data-beat=hello] #words span:last-child{font-size:clamp(20px,6.8vw,37px)}
+@keyframes opening-line-full{0%{translate:0 5px;scale:1}40%{translate:0 -3px;scale:1.025}100%{translate:0 0;scale:1}}
+@keyframes opening-words-full{0%{scale:1}35%{scale:1.06}100%{scale:1}}
+@media (max-height:620px){
+ #scene[data-frame=yes]{--dialogue-h:105px;--dialogue-bottom:max(15px,env(safe-area-inset-bottom))}
+ #scene[data-beat=hello] #scene-layout #dialogue{height:135px}
+}
+@media(orientation:landscape) and (max-height:440px){
+ #scene[data-beat=hello] #scene-layout #dialogue{inset:57% 2% auto auto;width:min(46%,450px);height:128px}
+ #scene[data-beat=hello] #words span:last-child{font-size:clamp(18px,3.1vw,30px)}
+}
+@media(prefers-reduced-motion:reduce){#scene[data-beat=hello] #scene-layout :is(#dialogue,#words){animation:none}}

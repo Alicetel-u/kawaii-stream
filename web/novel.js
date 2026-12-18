@@ -282,11 +282,13 @@
     // Measure the real line wraps, including font, viewport, and Japanese punctuation.
     const chars=Array.from(line);let offsets=[0];
     for(const c of chars) offsets.push(offsets.at(-1)+c.length);
+    words.dataset.measure='yes';
     for(let i=0;i<chars.length;i++){
       rect.setStart(words.firstChild,offsets[i]);rect.setEnd(words.firstChild,offsets[i+1]);
       const top=rect.getBoundingClientRect().top;
       if(i===0||Math.abs(top-measured.at(-1).top)>2)measured.push({top,at:i});
     }
+    delete words.dataset.measure;
     return measured.filter((_,i)=>i%2===0).map(({at},i)=>chars.slice(at,measured[i*2+2]?.at).join('').trim());
   }
   function showPage(){
@@ -517,6 +519,7 @@
   if(browserClock){
     const gate=by('boot-gate'),title=by('title'),start=by('boot-start');
     title.inert=true;
+    start.disabled=false;
     start.addEventListener('click',()=>{
       if(start.disabled)return;
       start.disabled=true;start.hidden=true;by('boot-meter').hidden=false;
