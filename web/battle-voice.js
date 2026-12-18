@@ -1,10 +1,10 @@
-window.makeBattleVoice=({isMuted,setDucked})=>{
+window.makeBattleVoice=({isMuted})=>{
  const clips={'3':[0,1.01],'2':[1.078,.895],'1':[1.979,.816],zero:[2.798,1.402]};
  const AudioEngine=window.AudioContext||window.webkitAudioContext;
  let context,buffer,loading,source,playing='',launchBuffer,launchLoading,launchSource;
  function stop(){
    if(source){source.onended=null;try{source.stop()}catch{}source=null;}
-   playing='';setDucked(false);
+   playing='';
  }
  function ready(){
    if(!AudioEngine)return;
@@ -25,20 +25,18 @@ window.makeBattleVoice=({isMuted,setDucked})=>{
    const gain=context.createGain();gain.gain.value=.77;gain.connect(context.destination);
    source=context.createBufferSource();source.buffer=buffer;source.connect(gain);
    const ended=source;playing=stage;
-   source.onended=()=>{if(source===ended){source=null;playing='';setDucked(false);}ended.disconnect();gain.disconnect();};
-   setDucked(true);
+   source.onended=()=>{if(source===ended){source=null;playing='';}ended.disconnect();gain.disconnect();};
    source.start(0,from,duration);
  }
  function endLaunch(){
    if(launchSource){const active=launchSource;launchSource=null;try{active.stop();}catch{}}
-   setDucked(false,'launch');
  }
  function announce(){
    endLaunch();
    if(!launchBuffer||isMuted()||context.state!=='running')return;
    const node=context.createBufferSource();node.buffer=launchBuffer;
    const level=context.createGain();level.gain.value=.85;node.connect(level);level.connect(context.destination);
-   launchSource=node;setDucked(true,'launch');node.onended=()=>{if(launchSource===node){launchSource=null;setDucked(false,'launch');}node.disconnect();level.disconnect();};node.start();
+   launchSource=node;node.onended=()=>{if(launchSource===node){launchSource=null;}node.disconnect();level.disconnect();};node.start();
  }
  return {ready,show,stop,announce,endLaunch,get decoded(){return !!buffer;}};
 };

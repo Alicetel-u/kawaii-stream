@@ -1,9 +1,8 @@
-window.makeOpeningAudio=({isMuted,duck})=>{
+window.makeOpeningAudio=({isMuted})=>{
   const speech=document.getElementById('prologue-speech');
   if(typeof Audio!=='function')return null;
   const cues=new Set(['hello','intro-clip','intro-battle','intro-reply-a','intro-reply-b','intro-reply-c','intro-fix','intro-reclip','intro-cancel','intro-erased','intro-unsub','intro-bad','intro-wake','intro-phone','intro-coffee','intro-name','intro-offline','intro-alarm']);
-  let finishSpeech=()=>{}, done=Promise.resolve(), pending=false;
-  const voiceGain=()=>duck('speech',pending);
+  let finishSpeech=()=>{}, done=Promise.resolve();
   function stop(){
     speech.pause();finishSpeech();
   }
@@ -11,10 +10,10 @@ window.makeOpeningAudio=({isMuted,duck})=>{
     play(key){
       stop();
       if(!cues.has(key)||isMuted())return;
-      speech.src='audio/voice/'+key+'.mp3?v=4';speech.volume=.95;pending=true;voiceGain();
+      speech.src='audio/voice/'+key+'.mp3?v=4';speech.volume=.95;
       done=new Promise(resolve=>{
         const timer=setTimeout(()=>finish(),15000);
-        const finish=()=>{clearTimeout(timer);speech.removeEventListener('ended',finish);speech.removeEventListener('error',finish);pending=false;voiceGain();resolve();};
+        const finish=()=>{clearTimeout(timer);speech.removeEventListener('ended',finish);speech.removeEventListener('error',finish);resolve();};
         finishSpeech=finish;
         speech.addEventListener('ended',finish,{once:true});speech.addEventListener('error',finish,{once:true});
         speech.play().catch(finish);

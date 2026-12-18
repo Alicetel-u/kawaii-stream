@@ -114,7 +114,7 @@
   window.applyMilkChoiceLook?.(packs);
   window.applyMilkPrologue?.(packs);
   const proAudio=window.makePrologueAudio?.({button:by('game-sound')});
-  const openingAudio=window.makeOpeningAudio?.({isMuted:()=>proAudio?.muted,duck:(reason,on)=>proAudio?.duck?.(on,reason)});
+  const openingAudio=window.makeOpeningAudio?.({isMuted:()=>proAudio?.muted});
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
   let chapter = 1;
   let current = 'title';
@@ -264,7 +264,7 @@
   const browserClock=typeof performance!=='undefined'&&typeof setTimeout==='function';
   let battleTicket=0, timeoutTo='', pageList=[], pageIndex=0, afterPages, pendingCutIn=null;
   const battleVoice=browserClock?window.makeBattleVoice({
-    isMuted:()=>proAudio?.muted===true,setDucked:(on,reason)=>proAudio?.duck?.(on,reason)
+    isMuted:()=>proAudio?.muted===true
   }):null;
   const battleClock=browserClock?window.makeBattleClock({
     show(stage){

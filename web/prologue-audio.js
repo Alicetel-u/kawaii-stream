@@ -2,13 +2,12 @@ window.makePrologueAudio=({button})=>{
   if(typeof Audio!=='function')return {apply(){}};
   const storage='milku-novel.sound-off.v1';
   let muted=false,mood='',battle,opening,alarm,blocked=false,titleGate=false,gateContext,gateGain;
-  const ducks=new Set();
   const media=(id,volume)=>{const node=document.getElementById(id);node.src=node.dataset.src;node.volume=volume;return node;};
   try{muted=localStorage.getItem(storage)==='yes';}catch{}
-  function bootBattle(){if(!battle){battle=media('prologue-bgm',.26);battle.preload='auto';}return battle;}
+  function bootBattle(){if(!battle){battle=media('prologue-bgm',.72);battle.preload='auto';}return battle;}
   function bootOpening(){if(!opening){opening=media('opening-bgm',.26);opening.preload='auto';}return opening;}
   const badge=()=>{button.setAttribute('aria-pressed',String(!muted));button.textContent=muted?'音 OFF':blocked?'音を出す':'音 ON';};
-  function volumes(){for(const track of [battle,opening])if(track)track.volume=(track===opening&&titleGate&&!gateGain)?0:(ducks.size?.13:.26);}
+  function syncTitleVolume(){if(opening)opening.volume=(titleGate&&!gateGain)?0:.26;}
   function sync(){
     badge();
     if(mood==='battle'&&!muted)bootBattle().play().catch(()=>{});
@@ -16,7 +15,7 @@ window.makePrologueAudio=({button})=>{
     if(mood==='opening'&&!muted)bootOpening().play().then(()=>{blocked=false;badge();}).catch(()=>{if(mood==='opening'&&!muted){blocked=true;badge();}});
     else if(opening){opening.pause();if(mood!=='opening')opening.currentTime=0;}
     if(alarm&&muted)alarm.pause();
-    volumes();
+    syncTitleVolume();
   }
   button.addEventListener('click',()=>{
     if(blocked&&!muted){blocked=false;sync();return;}
@@ -33,7 +32,7 @@ window.makePrologueAudio=({button})=>{
       }
       if(gateContext?.state!=='running')gateContext?.resume().catch(()=>{});
     }catch{}
-    mood='opening';volumes();sync();
+    mood='opening';syncTitleVolume();sync();
   }
   function finishTitle(){
     titleGate=false;
@@ -41,7 +40,7 @@ window.makePrologueAudio=({button})=>{
     if(gateGain)gateGain.gain.value=1;
     sync();
   }
-  return {beginTitle,finishTitle,get muted(){return muted;},duck(on,reason='count'){if(on)ducks.add(reason);else ducks.delete(reason);volumes();},apply(s,key){
+  return {beginTitle,finishTitle,get muted(){return muted;},apply(s,key){
     const next=s?.music||(key==='title'?'opening':'');
     button.hidden=!next&&!(/^(?:intro-|hello$)/.test(key));
     if(key==='hello')bootBattle();
