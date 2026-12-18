@@ -1,0 +1,24 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
+const get=(p)=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const states={},window={};vm.runInNewContext(get('web/milk-prologue.js'),{window});window.applyMilkPrologue({1:{states}});
+const seq=['hello','intro-clip','intro-battle',0,1,2,'intro-reply-a','intro-reply-b','intro-reply-c','intro-fix','intro-reclip','intro-cancel','intro-erased','intro-unsub','intro-bad','intro-wake','intro-phone','intro-coffee','intro-name','intro-offline','intro-alarm'];
+const canon=get('spec/prologue-script-v2.txt').trim().split('\n').map(row=>row.match(/^([^「]+)「(.*)」$/).slice(1));
+assert.equal(canon.length,seq.length);
+seq.forEach((key,i)=>{const [speaker,line]=canon[i];if(typeof key==='number') assert.equal(states['intro-choice'].choices[key][0],line); else {assert.equal(states[key].line,line);if(['みるく','ゆい'].includes(speaker))assert.equal(states[key].speaker,speaker);}});
+assert.equal(states['intro-clip'].next,'intro-battle');
+const voices=fs.readdirSync(path.join(__dirname,'../web/audio/voice')).sort();
+assert.deepEqual(voices,seq.filter(x=>typeof x==='string').map(x=>x+'.mp3').sort());
+assert(!get('web/opening-audio.js').includes('intro-context'));
+console.log('All 21 original text strings and 18 per-scene voice assets match.');
+
+assert.equal(states['intro-battle'].next,'intro-choice');
+assert.equal(states['intro-choice'].cut,'battle');
+assert.equal(states['intro-choice'].music,'battle');
+for(const k of ['hello','intro-clip','intro-battle'])assert.equal(states[k].art,'prologue-fire');
+for(const k of ['intro-reply-a','intro-reply-b','intro-reply-c','intro-fix'])assert.equal(states[k].art,states['intro-choice'].art);
+assert.equal(states['intro-bad'].art,'prologue-empty');
+for(const k of ['intro-wake','intro-phone','intro-coffee','intro-name','intro-offline','intro-alarm'])assert.equal(states[k].mode,'room');
+const badKeys=['intro-reclip','intro-cancel','intro-unsub','intro-bad'];
+const installed=badKeys.map(k=>states[k].art).filter(Boolean);
+assert.equal(new Set(installed).size,installed.length);
+console.log('Opening art lock, battle handoff, BAD art uniqueness and room modes: PASS');

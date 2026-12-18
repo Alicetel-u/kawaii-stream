@@ -1,0 +1,30 @@
+/* Supplied frame: 720 × 186. The frame keeps its native proportions.
+   The box does not grow when dialogue pages change. */
+#scene[data-frame=yes]{
+ --frame-width:min(98vw,640px);
+ --dialogue-h:calc(var(--frame-width) * 186 / 720);
+ --dialogue-angle:-5.7deg;
+}
+#scene[data-frame=yes] #scene-layout #dialogue{
+ width:var(--frame-width);height:var(--dialogue-h);max-height:none;min-height:0;
+ background-size:contain;animation:none;scale:1;
+}
+#scene[data-frame=yes] #scene-layout #words{
+ left:23%;right:16%;top:51%;line-height:1.06;font-size:21px;letter-spacing:0;
+}
+#scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) #scene-layout #dialogue{
+ inset:56% 0 auto;transform:translateY(-50%);height:var(--dialogue-h);
+}
+#scene[data-beat=hello] #scene-layout #words{top:51%;text-shadow:1px 2px 0 #741238}
+#scene[data-beat=hello] #words span:first-child{font-size:23px;line-height:1}
+#scene[data-beat=hello] #words span:last-child{font-size:21px;line-height:1.05}
+#scene[data-frame=yes] #scene-layout #advance{right:13%;bottom:23%}
+@media(orientation:landscape) and (max-height:440px){
+ #scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) {--frame-width:min(59vw,450px)}
+ #scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) #scene-layout #dialogue{inset:57% 2% auto auto}
+}
+@media(max-width:360px){
+ #scene[data-frame=yes] #scene-layout #words{font-size:20px}
+ #scene[data-beat=hello] #words span:first-child{font-size:23px}
+ #scene[data-beat=hello] #words span:last-child{font-size:20px}
+}
