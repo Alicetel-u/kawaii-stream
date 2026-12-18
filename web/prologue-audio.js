@@ -42,9 +42,9 @@ window.makePrologueAudio=({button})=>{
     sync();
   }
   return {beginTitle,finishTitle,get muted(){return muted;},duck(on,reason='count'){if(on)ducks.add(reason);else ducks.delete(reason);volumes();},apply(s,key){
-    const next=s?.music||(['title','hello','intro-clip'].includes(key)?'opening':'');
+    const next=s?.music||(key==='title'?'opening':'');
     button.hidden=!next&&!(/^(?:intro-|hello$)/.test(key));
-    if(key==='hello'){bootBattle();if(next===mood&&!muted&&opening?.paused)sync();}
+    if(key==='hello')bootBattle();
     if(!s&&alarm){alarm.pause();alarm.currentTime=0;}
     if(next!==mood){mood=next;sync();}else if(!button.hidden)badge();
     if(s?.sound==='alarm'&&!muted){
