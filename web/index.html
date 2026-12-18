@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>可愛い配信者なら、何したっていいよね？！</title>
+<link rel="stylesheet" href="novel.css">
+<link rel="stylesheet" href="art-framing.css">
+<link rel="stylesheet" href="title-logo.css">
+<script defer src="chapter2.js"></script>
+<script defer src="chapter3.js"></script>
+<script defer src="chapter4.js"></script>
+<script defer src="chapter5.js"></script>
+<script defer src="chapter6.js"></script>
+<script defer src="novel.js"></script>
+</head><body>
+<main id="game">
+  <section id="title" aria-label="タイトル">
+    <img class="scene-art" id="title-art" src="art/title.webp" alt="ピンクのドリル髪のみるく">
+    <p class="art-note" id="title-art-note" hidden>タイトル画像は未収録</p>
+    <div class="title-stack">
+      <h1 class="game-logo"><img src="art/logo.webp" alt="可愛い配信者なら、何したっていいよね？！" width="1860" height="845"></h1>
+      <button id="start" type="button">スタート</button>
+    </div>
+  </section>
+  <section id="scene" aria-label="配信・通知事故" hidden>
+    <img class="scene-art" id="scene-art" alt="" draggable="false">
+    <p class="art-note" id="scene-art-note" hidden>この場面の画像は未収録</p>
+    <div class="performance" id="performance" aria-hidden="true">
+      <img class="scene-art actor-motion" id="motion-art" alt="" draggable="false">
+      <div class="reaction-light"></div><span class="reaction-symbol" id="reaction-symbol"></span>
+      <span class="reaction-spark s1">✦</span><span class="reaction-spark s2">✧</span><span class="reaction-spark s3">✦</span>
+    </div>
+    <div id="counter" class="badge" hidden></div>
+    <ul id="comments" aria-live="polite" aria-label="配信コメント"></ul>
+    <div class="bottom-ui">
+    <div id="choices" aria-label="選択肢" hidden></div>
+    <button type="button" id="dialogue" aria-label="台詞を送る">
+      <span id="speaker"></span><span id="words" aria-live="polite"></span><span id="advance" aria-hidden="true">▾</span>
+    </button>
+    </div>
+  </section>
+</main>
+</body></html>

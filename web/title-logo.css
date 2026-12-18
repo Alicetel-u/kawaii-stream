@@ -1,0 +1,9 @@
+#title .scene-art{height:113%;object-position:50% 0%}
+.title-stack{inset:max(8px,env(safe-area-inset-top)) 6px max(18px,env(safe-area-inset-bottom))}
+.game-logo{width:100%;margin:0;filter:none;-webkit-text-stroke:0;flex:none}
+.game-logo img{width:100%;height:auto;display:block;object-fit:contain}
+#start{min-width:154px;background:#ff7fb4;border-color:#fff7fb}
+@media(orientation:landscape) and (max-height:520px){
+  #title .scene-art{height:100%;object-position:55% 28%}
+  .game-logo{width:min(100%,390px);align-self:flex-start}
+}

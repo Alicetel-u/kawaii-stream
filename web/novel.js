@@ -1,0 +1,229 @@
+(() => {
+  'use strict';
+  const by = id => document.getElementById(id);
+  const introAndOne = {
+    hello: {
+      art:'hello', mood:'entrance', mark:'', speaker:'みるく', line:'はじめまして、みるくです！　今日から目指すは、登録者10万人！',
+      count:true, chat:[['ねむポテ','今１万人！ 一歩ずついこ'],['こむぎ','初見です！']], next:'prologue'
+    },
+    prologue: {
+      art:'prologue', mood:'evasive', mark:'♡', speaker:'みるく', line:'オフコラボ？　わたし、電波の外に出ると溶けちゃうので……！',
+      chat:[['ツン','冷蔵庫で会えませんか'],['ねむポテ','オンラインで待ってるｗ']], next:'day-setup'
+    },
+    'day-setup': {
+      art:'day-setup', mood:'entrance', mark:'', speaker:'まき', line:'倉庫の箱、台車が来るまで待とう。これ、二人でもきついよ。',
+      next:'day-lift'
+    },
+    'day-lift': {
+      art:'day-lift', mood:'joy', mark:'✦', speaker:'ゆい', line:'これ？　うん、持てた。奥の棚でいい？',
+      next:'day-react'
+    },
+    'day-react': {
+      art:'day-react', mood:'shock', mark:'', speaker:'まき', line:'台車より先に着いた！？　……明日の入荷、連絡しとく？',
+      choices:[['メッセージで知らせて','set-message'],['明日、メモを見せて','set-paper']]
+    },
+    flinch: {
+      art:'flinch', mood:'shock', mark:'💧', speaker:'みるく', line:'ピコン！　バイト先からだ。あれ、スマホ共有のランプ、まだ光ってる？',
+      chat:[['ねむポテ','切った方が安心'],['ハル','待機で隠せそう'],['こむぎ','今きた。何の音？'],['ツン','通知の方が美声']],
+      choices:[['通知をゲスト扱いする','joke'],['共有を切って本編へ','mute'],['待機画面で通知を確認する','bad-start']]
+    },
+    joke: {
+      art:'joke', mood:'joy', mark:'♡', speaker:'みるく', line:'通知さん、次の枠からゲスト料取るよ？',
+      count:true, gain:8800, chat:[['ツン','ギャラ発生するの草'],['ねむポテ','じゃあ次も音だけ出演だね']],
+      next:'advance'
+    },
+    mute: {
+      art:'mute', mood:'relief', mark:'✦', speaker:'みるく', line:'共有オフ。今の音？　知らない子ですね。……じゃ、本編！',
+      count:true, gain:6400, chat:[['ツン','切り替えだけはやい'],['ねむポテ','了解、本編いこ']],
+      next:'advance'
+    },
+    'bad-start': {
+      art:'bad-start', mood:'evasive', mark:'', speaker:'みるく', line:'待機画面にしたから大丈夫。ちょっとだけ確認を……',
+      chat:[['こむぎ','あれ、スマホの画面まだ見えるよ？']], next:'bad-escalate'
+    },
+    'bad-escalate': {
+      art:'bad-escalate', mood:'shock', mark:'💧', speaker:'みるく', line:'えっ、待機にしてもスマホ共有は止まってない！？',
+      chat:[['ねむポテ','みるく、先に共有オフ！'],['ツン','裏方の方が早いぞ']], next:'bad'
+    },
+    bad: {
+      art:'bad', mood:'fail', mark:'💢', speaker:'みるく', line:'共有を止めるつもりが、配信ごと閉じちゃった。これ、番組の終わりの音だ……。',
+      count:true, chat:[['こむぎ','終わるのそっち！？'],['ねむポテ','ゆっくり戻っておいで']],
+      choices:[['章のはじめに戻る','retry'],['タイトルへ','title']]
+    }
+  };
+  // Extend three visual shots into a short acted scene, not disconnected caption cards.
+  function insertAfter(from, suffix, beats){
+    const parent=introAndOne[from], continuation=parent.next, choices=parent.choices;
+    if(choices)delete parent.choices;
+    parent.next=suffix+'-0';
+    beats.forEach(([speaker,line,mood,extra={}],i)=>{
+      const k=suffix+'-'+i, last=i===beats.length-1;
+      introAndOne[k]={art:parent.art,speaker,line,mood,...extra};
+      if(last&&choices)introAndOne[k].choices=choices;
+      else introAndOne[k].next=last?continuation:suffix+'-'+(i+1);
+    });
+  }
+  insertAfter('hello','declaration',[
+    ['みるく','一万人って、想像すると広いな。今日の部屋には椅子、一個しかないのに。','joy',{chat:[['こむぎ','立ち見で入る'],['ツン','先に椅子を増やせｗ']]}],
+    ['みるく','じゃあ十万人になる日も、この席は私が取っとく。画面の向こうは各自で取ってね！','relief',{chat:[['ねむポテ','取った'],['ハル','オフでも会える？']]}]
+  ]);
+  insertAfter('prologue','overture',[
+    ['みるく','冷蔵庫なら会える？　……扉を閉めたら配信も終わるじゃん。却下！','joy',{chat:[['ツン','冷蔵庫コラボ、幻に'],['ねむポテ','じゃあ次もここで！']]}],
+    ['みるく','約束ね。画面の中なら、ぎゅうぎゅうでも席はあるから。','relief']
+  ]);
+  insertAfter('day-setup','cart',[
+    ['ゆい','台車、角の奥で止まってたよ。先にこの列を空けるなら、こっちから通れそう。','relief'],
+    ['まき','空の箱じゃないよ。ほら、この底、持った瞬間に手が帰りたくなるやつ。','evasive'],
+    ['ゆい','じゃ、手は置いていかないように気をつけるね。','relief']
+  ]);
+  insertAfter('day-lift','carried',[
+    ['まき','えっ待って。私、まだ持つ側を決めてない。','shock'],
+    ['ゆい','じゃあ棚の横、開けてくれる？　番号見えなくて。','evasive'],
+    ['まき','そっちが困ってるの、重さじゃなくて棚番号！？','shock']
+  ]);
+  insertAfter('day-react','shift',[
+    ['ゆい','助かる。今夜はスマホを配信に映すテストもするから、連絡来たら途中で音が鳴るかも。','relief'],
+    ['まき','じゃあメッセージで送る？　それとも明日、紙で渡そうか。どっちでも待つよ。','evasive']
+  ]);
+  insertAfter('bad-start','still-live',[
+    ['みるく','待機って出た。ほら、私の顔も映ってない。これなら……。','evasive',{chat:[['ツン','声は聞こえてる'],['こむぎ','別の四角が動いてるよ']]}],
+    ['みるく','別の四角？　私、配信画面には一人しか誘ってないけど。','shock',{chat:[['ハル','顔だけ引っ込んだみたい']]}]
+  ]);
+  insertAfter('bad-escalate','wrong-button',[
+    ['みるく','共有の停止……こっち？　なんで開くボタンと閉じるボタンが隣なの。','shock',{chat:[['ねむポテ','一呼吸！'],['ツン','止めるのは共有だけ']]}],
+    ['みるく','押せた。赤い点も消えた。……共有の点、赤だったっけ？','evasive',{chat:[['こむぎ','配信の点が消えた']]}]
+  ]);
+  insertAfter('bad','after-air',[
+    ['みるく','あっ。リスナーのみんなに、おつかれって言う前に私だけ帰っちゃった。','fail',{chat:[['ツン','一番先に帰った配信者'],['ねむポテ','戻ってきたら挨拶しよ']],count:true}],
+    ['みるく','通知さん、本日の進行ありがとう。次回は私に返してください。','relief',{chat:[['こむぎ','次回も来る。通知目当てじゃないよ']],count:true}]
+  ]);
+  const packs = window.MILK_CHAPTERS || {};
+  packs[1] = {entry:'day-setup', states:introAndOne};
+  let chapter = 1;
+  let current = 'title';
+  let rendered = null;
+  let keyboard = false;
+  let checkpointSubs = 10000;
+  let subs = checkpointSubs;
+  let dayChoice = null;
+  let finished = false;
+  const applied = new Set();
+  const prefetched = new Set();
+  const safePic = art => typeof art==='string' && /^[A-Za-z0-9_-]+$/.test(art) ? 'art/'+art+'.webp' : '';
+  function prefetch(art){
+    const src=safePic(art);
+    if(!src||prefetched.has(src))return;
+    const img=new Image();img.src=src;prefetched.add(src);
+  }
+  function assetSignals(img,note){
+    img.addEventListener('error',()=>{note.hidden=false;img.setAttribute('data-missing','')});
+    img.addEventListener('load',()=>{note.hidden=true;img.removeAttribute('data-missing')});
+    if(img.getAttribute('src')&&img.complete&&!img.naturalWidth){note.hidden=false;img.setAttribute('data-missing','')}
+  }
+  assetSignals(by('title-art'),by('title-art-note'));
+  assetSignals(by('scene-art'),by('scene-art-note'));
+  document.addEventListener('keydown', e => {if (['Tab','Enter',' '].includes(e.key)) keyboard=true});
+  document.addEventListener('pointerdown', () => {keyboard=false}, {passive:true});
+  function navigate(key) {
+    if(key==='title'){
+      current=key;
+      by('title').hidden=false;by('scene').hidden=true;by('comments').replaceChildren();
+      if(keyboard)by('start').focus();
+      return;
+    }
+    if(key==='again'){
+      chapter=1;checkpointSubs=10000;subs=checkpointSubs;dayChoice=null;finished=false;applied.clear();key='hello';
+    }else if(key==='retry'){
+      subs=checkpointSubs;dayChoice=null;applied.clear();key=packs[chapter]?.entry||'unavailable';
+    }else if(key==='advance'){
+      if(finished)return;
+      checkpointSubs=subs;
+      if(chapter===6){
+        finished=true;
+        key=packs[6]?.ending||'complete';
+      }else{
+        ++chapter;dayChoice=null;applied.clear();key=packs[chapter]?.entry||'unavailable';
+      }
+    }
+    if(chapter===1&&(key==='set-message'||key==='set-paper')){
+      dayChoice=key==='set-message'?'message':'paper';key='flinch';
+    }
+    let base=packs[chapter]?.states?.[key];
+    if(key==='complete'){
+      base={art:'epilogue', mood:'relief', speaker:'ゆい', count:true,
+        line:subs>=100000?'十万人。明日も、ちゃんと最初の一人に「こんばんは」って言おう。':'目標まではもう少し。明日も、最初の一人に「こんばんは」って言おう。',
+        mark:'♡', next:'epilogue-last'};
+    }else if(key==='epilogue-last'){
+      base={art:'epilogue', mood:'evasive', speaker:'ゆい',line:'よし、今日こそ本当に配信は切った。……麦茶まで配信したわけじゃないよね？',
+        choices:[['タイトルへ','title']]};
+    }else if(!base){
+      key='unavailable';
+      base={speaker:'',line:'第'+chapter+'章のシーンデータが見つかりません。',choices:[['タイトルへ','title']]};
+    }
+    const s=chapter===1&&key==='flinch'?{
+      ...base,
+      line:dayChoice==='message'
+        ? 'ピコン！　頼んでた入荷の連絡だ。……スマホ共有のランプ、まだ光ってる？'
+        : 'ピコン！　バイト先のシフト通知だ。……スマホ共有のランプ、まだ光ってる？',
+      chat:base.chat.map(([name,msg])=>name==='ハル'
+        ? [name,dayChoice==='message'?'返信は配信の後で':'待機で隠せそう']:[name,msg])
+    }:base;
+    current=key;
+    rendered=s;
+    let gain=0;
+    if(!finished&&!applied.has(key)&&Number.isFinite(s.gain)&&s.gain>0){
+      gain=Math.floor(s.gain);subs+=gain;applied.add(key);
+    }
+    by('title').hidden=true;by('scene').hidden=false;
+    const art=by('scene-art');
+    const src=safePic(s.art);
+    if(src){
+      if(art.getAttribute('src')!==src){by('scene-art-note').hidden=true;art.removeAttribute('data-missing');art.src=src}
+    }else{
+      art.removeAttribute('src');art.setAttribute('data-missing','');by('scene-art-note').hidden=key==='unavailable';
+    }
+    const upcoming=[s.next,...(s.choices||[]).map(([,to])=>to)].filter(Boolean);
+    for(const to of upcoming){
+      if(to==='advance')prefetch(chapter===6?packs[6]?.states?.[packs[6]?.ending]?.art:packs[chapter+1]?.states?.[packs[chapter+1]?.entry]?.art);
+      else if(to==='retry')prefetch(packs[chapter]?.states?.[packs[chapter]?.entry]?.art);
+      else if(to.startsWith('set-')&&chapter===1)prefetch(introAndOne.flinch.art);
+      else prefetch(packs[chapter]?.states?.[to]?.art);
+    }
+    const performance=by('performance'),actor=by('motion-art');
+    const motionOK=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    performance.removeAttribute('data-motion');
+    by('reaction-symbol').textContent=s.mark||'';
+    if(src)actor.src=src;else actor.removeAttribute('src');
+    if(motionOK&&s.mood&&src){
+      requestAnimationFrame(()=>{
+        if(current!==key)return;
+        performance.dataset.motion=s.mood;
+      });
+    }
+    by('words').textContent=s.line;by('speaker').textContent=s.speaker||'';by('speaker').hidden=!s.speaker;
+    by('dialogue').disabled=!s.next;by('advance').hidden=!s.next;
+    const badge=by('counter');
+    badge.hidden=!s.count&&gain===0;
+    badge.replaceChildren(document.createTextNode((key==='bad'||(s.choices||[]).some(([,t])=>t==='retry')?'配信中断　':'')+'登録者 '+subs.toLocaleString('ja-JP')+'人'));
+    if(gain){
+      const delta=document.createElement('span');
+      delta.className='delta';delta.textContent='＋'+gain.toLocaleString('ja-JP');
+      badge.append(delta);
+    }
+    const comments=(s.chat||[]).slice(0,4).map(([name,msg])=>{
+      const li=document.createElement('li'),span=document.createElement('span');
+      span.textContent=name;li.append(span,document.createTextNode(msg));return li;
+    });
+    by('comments').replaceChildren(...comments);
+    const finalChoices=finished&&!s.next&&!s.choices?[['タイトルへ','title']]:s.choices;
+    const boxes=(finalChoices||[]).map(([label,to],i)=>{
+      const b=document.createElement('button');b.className='choice';b.type='button';
+      b.textContent=label;b.style.setProperty('--i', i);b.addEventListener('click',()=>navigate(to));return b;
+    });
+    by('choices').replaceChildren(...boxes);by('choices').hidden=!boxes.length;
+    if(keyboard)(boxes[0]||by('dialogue')).focus();
+  }
+  by('start').addEventListener('click',()=>navigate('again'));
+  by('dialogue').addEventListener('click',()=>{if(rendered?.next)navigate(rendered.next)});
+  requestAnimationFrame(()=>{prefetch(introAndOne.hello.art);prefetch(introAndOne.prologue.art)});
+})();
