@@ -337,8 +337,8 @@
       const bad=source?.choices?.find(([,to])=>/bad/.test(to))?.[1];
       const next=intro?'intro-reclip':bad;
       if(source&&next)packs[chapter].states[key]={
-        art:source.art,mode:'live',speaker:'みるく',mood:'fail',pro:'timed-out',music:'battle',
-        line:intro?'待って、まだ何も答えてない。……私が黙ったところだけ、もう切り抜かれてる。':'待って、まだ話すから！　……だめだ。私が説明する前に、コメント欄が結論を決めちゃった。',
+        art:source.art,mode:'live',speaker:intro?'':'みるく',mood:'fail',pro:'timed-out',music:'battle',
+        line:intro?'時間内に選べなかった。':'待って、まだ話すから！　……だめだ。私が説明する前に、コメント欄が結論を決めちゃった。',
         chat:[['ツン','……返事なし？'],['通り雨',intro?'黙ったとこだけ回ってる':'もう答え出たでしょ'],['ねむポテ','待って。話す時間くらいあげようよ']],
         next
       };
@@ -459,7 +459,7 @@
       b.style.setProperty('--i',i);
       const card=s.choiceLook?.rows[i];
       if(card&&timed){
-        b.className+=' image-choice';b.textContent=card[2];b.setAttribute('aria-label',card[1]+'：'+card[2]);
+        b.className+=' image-choice';b.textContent=key==='intro-battle'?label:card[2];b.setAttribute('aria-label',key==='intro-battle'?label:card[1]+'：'+card[2]);
       }else if(card){
         const [tile,name,line]=card;
         b.className+=' opponent-choice';
