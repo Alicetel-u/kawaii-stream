@@ -50,6 +50,12 @@ function runPaths(){
    assert.match(app.save().key,new RegExp('^talk20-\\d-'+(reply?'b':'a')+'$'));
    assert.equal(app.get('comments').children.length,2);
    app.decision();assert.equal(app.get('choices').children.length,3);
+   const intendedLook=ch<5?'chat':'collab';
+   assert.equal(app.get('choices').dataset.look,intendedLook);
+   const proposals=app.get('choices').children.map(b=>b.getAttribute('aria-label'));
+   assert.equal(new Set(proposals).size,3);
+   assert.ok(proposals.every(v=>v?.includes('：')));
+   if(intendedLook==='collab')assert.ok(proposals.every(v=>v.startsWith('しおり：')));
    const before=app.save(), s=app.text();
    app=boot(map);app.resume();assert.equal(app.text(),s);assert.deepEqual(app.save(),before);
    app.choose(select);const badArt=new Set();

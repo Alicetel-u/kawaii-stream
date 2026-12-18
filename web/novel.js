@@ -111,9 +111,11 @@
   window.applyMilk20Early?.(packs);
   window.applyMilk20Late?.(packs);
   window.applyMilkTalkBattle?.(packs);
+  window.applyMilkChoiceLook?.(packs);
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
   let chapter = 1;
   let current = 'title';
+  let viewMode='';
   let rendered = null;
   let keyboard = false;
   let checkpointSubs = 10000;
@@ -255,7 +257,7 @@
   function navigate(key) {
     if(key==='title'){
       if(finished)clearSave();
-      current=key;++pictureTicket;stopPictureListeners();
+      current=key;viewMode='';by('game').dataset.cut='';++pictureTicket;stopPictureListeners();
       by('title').hidden=false;by('scene').hidden=true;by('comments').replaceChildren();updateContinue();
       if(keyboard)by('start').focus({preventScroll:true});
       return;
@@ -320,6 +322,12 @@
       :eveningStarts.has(key)?'その夜｜配信'
       :finished&&(key===packs[6]?.ending||key==='complete')?'エピローグ':'';
     const mode=s.mode||'room';
+    const cut=!viewMode||viewMode===mode?'':mode==='work'?'work':viewMode==='live'?'off':mode==='live'?'live':'';
+    if(cut){
+      by('cut-transition-word').textContent=({off:'配信終了',work:'バイトへ',live:'配信開始'})[cut];
+      by('game').dataset.cut=cut;
+    }else by('game').dataset.cut='';
+    viewMode=mode;
     by('scene').dataset.mode=mode;
     by('scene').setAttribute('aria-label',cue||({live:'配信',work:'バイト中',room:'ゆいの日常'}[mode]));
     by('work-cue').hidden=mode!=='work';
@@ -356,9 +364,26 @@
     });
     by('comments').replaceChildren(...comments);by('comments').tabIndex=comments.length?0:-1;by('comments').scrollTop=0;by('scene-layout').scrollTop=0;
     const finalChoices=finished&&!s.next&&!s.choices?[['タイトルへ','title']]:s.choices;
+    by('choices').dataset.look=s.choiceLook?.kind||'';
+    if(s.duel)prefetch('choice-faces');
     const boxes=(finalChoices||[]).map(([label,to],i)=>{
       const b=document.createElement('button');b.className='choice';b.type='button';
-      b.textContent=label;b.style.setProperty('--i', i);b.addEventListener('click',()=>navigate(to));return b;
+      b.style.setProperty('--i',i);
+      const card=s.choiceLook?.rows[i];
+      if(card){
+        const [tile,name,line]=card;
+        b.className+=' opponent-choice';
+        const avatar=document.createElement('span');avatar.className='opponent-avatar';
+        avatar.setAttribute('aria-hidden','true');
+        avatar.style.setProperty('--face-x',(tile%3)*50+'%');
+        avatar.style.setProperty('--face-y',tile<3?'0%':'100%');
+        const body=document.createElement('span');body.className='opponent-copy';
+        const author=document.createElement('span');author.className='opponent-name';author.textContent=name;
+        const words=document.createElement('span');words.className='opponent-line';words.textContent=line;
+        body.append(author,words);b.append(avatar,body);
+        b.setAttribute('aria-label',name+'：'+line);
+      }else b.textContent=label;
+      b.addEventListener('click',()=>navigate(to));return b;
     });
     by('choices').replaceChildren(...boxes);by('choices').hidden=!boxes.length;
     if(keyboard)(boxes[0]||by('dialogue')).focus({preventScroll:true});
