@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
-<meta name="game-build" content="2026-12-18-comment-battle-r5">
+<meta name="game-build" content="2026-12-18-opening-r1">
 <title>可愛い配信者なら、何したっていいよね？！</title>
 <link rel="stylesheet" href="novel.css">
 <link rel="stylesheet" href="art-framing.css">
@@ -31,6 +31,7 @@
 <script defer src="milk-prologue.js"></script>
 <script defer src="prologue-audio.js"></script>
 <script defer src="battle-voice.js"></script>
+<script defer src="opening-audio.js"></script>
 <script defer src="battle-clock.js"></script>
 <script defer src="novel.js"></script>
 <script defer src="title-compose.js"></script>
@@ -59,7 +60,7 @@
     <div id="talk-portrait" aria-hidden="true" hidden></div>
     <p id="talk-phase" hidden></p>
     <div id="battle-count" role="timer" hidden><img id="battle-count-art" alt=""></div>
-    <button id="game-sound" type="button" aria-label="ゲームの音" aria-pressed="true" hidden>音 ON</button>
+    <div id="battle-launch" aria-hidden="true" hidden><img id="battle-launch-art" alt=""></div>
     <p id="prologue-result" hidden></p>
     <p id="work-cue" hidden>バイト中</p>
     <div class="scene-layout" id="scene-layout">
@@ -75,7 +76,10 @@
     </div>
     </div>
   </section>
+      <button id="game-sound" type="button" aria-label="ゲームの音" aria-pressed="true" hidden>音 ON</button>
   <div id="cut-transition" aria-hidden="true"><div id="cut-transition-word"></div></div>
+  <audio id="opening-bgm" loop preload="none" data-src="audio/opening-bgm.mp3"></audio>
+  <audio id="prologue-speech" preload="none"></audio>
   <audio id="prologue-bgm" loop preload="none" data-src="audio/battle-song-yuki-20261218.mp3"></audio>
   <audio id="prologue-alarm" preload="none" data-src="audio/prologue-alarm.mp3"></audio>
 </main>

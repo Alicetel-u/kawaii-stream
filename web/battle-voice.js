@@ -1,7 +1,7 @@
 window.makeBattleVoice=({isMuted,setDucked})=>{
  const clips={'3':[0,1.01],'2':[1.078,.895],'1':[1.979,.816],zero:[2.798,1.402]};
  const AudioEngine=window.AudioContext||window.webkitAudioContext;
- let context,buffer,loading,source,playing='';
+ let context,buffer,loading,source,playing='',launchBuffer,launchLoading,launchSource;
  function stop(){
    if(source){source.onended=null;try{source.stop()}catch{}source=null;}
    playing='';setDucked(false);
@@ -10,6 +10,7 @@ window.makeBattleVoice=({isMuted,setDucked})=>{
    if(!AudioEngine)return;
    context??=new AudioEngine();
    if(context.state!=='running')context.resume().catch(()=>{});
+   launchLoading??=fetch('audio/ready-go.mp3').then(res=>{if(!res.ok)throw Error('Missing READY/GO audio');return res.arrayBuffer();}).then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{launchBuffer=decoded;}).catch(()=>{});
    loading??=fetch('audio/countdown-se.wav').then(res=>{
      if(!res.ok)throw Error('Missing countdown voice');
      return res.arrayBuffer();
@@ -28,5 +29,16 @@ window.makeBattleVoice=({isMuted,setDucked})=>{
    setDucked(true);
    source.start(0,from,duration);
  }
- return {ready,show,stop,get decoded(){return !!buffer;}};
+ function endLaunch(){
+   if(launchSource){const active=launchSource;launchSource=null;try{active.stop();}catch{}}
+   setDucked(false,'launch');
+ }
+ function announce(){
+   endLaunch();
+   if(!launchBuffer||isMuted()||context.state!=='running')return;
+   const node=context.createBufferSource();node.buffer=launchBuffer;
+   const level=context.createGain();level.gain.value=.85;node.connect(level);level.connect(context.destination);
+   launchSource=node;setDucked(true,'launch');node.onended=()=>{if(launchSource===node){launchSource=null;setDucked(false,'launch');}node.disconnect();level.disconnect();};node.start();
+ }
+ return {ready,show,stop,announce,endLaunch,get decoded(){return !!buffer;}};
 };

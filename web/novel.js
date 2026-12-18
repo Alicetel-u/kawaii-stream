@@ -114,6 +114,7 @@
   window.applyMilkChoiceLook?.(packs);
   window.applyMilkPrologue?.(packs);
   const proAudio=window.makePrologueAudio?.({button:by('game-sound')});
+  const openingAudio=window.makeOpeningAudio?.({isMuted:()=>proAudio?.muted,duck:(reason,on)=>proAudio?.duck?.(on,reason)});
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
   let chapter = 1;
   let current = 'title';
@@ -256,14 +257,14 @@
   }
   document.addEventListener('keydown', e => {if (['Tab','Enter',' '].includes(e.key)) keyboard=true});
   document.addEventListener('pointerdown', () => {keyboard=false}, {passive:true});
-  const battleFiles=['count-3','count-2','count-1','count-zero','card-01','card-02','card-03','dialogue-miruku'];
+  const battleFiles=['count-3','count-2','count-1','count-zero','card-01','card-02','card-03','dialogue-miruku','ready','go'];
   const battleReady=Promise.all(battleFiles.map(name=>{
     const img=new Image();img.src='battle-assets/'+name+'.webp';return img.decode?.().catch(()=>{});
   }));
   const browserClock=typeof performance!=='undefined'&&typeof setTimeout==='function';
   let battleTicket=0, timeoutTo='', pageList=[], pageIndex=0, afterPages, pendingCutIn=null;
   const battleVoice=browserClock?window.makeBattleVoice({
-    isMuted:()=>proAudio?.muted===true,setDucked:on=>proAudio?.duck?.(on)
+    isMuted:()=>proAudio?.muted===true,setDucked:(on,reason)=>proAudio?.duck?.(on,reason)
   }):null;
   const battleClock=browserClock?window.makeBattleClock({
     show(stage){
@@ -289,14 +290,21 @@
     return measured.filter((_,i)=>i%2===0).map(({at},i)=>chars.slice(at,measured[i*2+2]?.at).join('').trim());
   }
   function showPage(){
-    by('words').textContent=pageList[pageIndex];
+    const words=by('words');
+    if(browserClock&&current==='hello'){
+      const [,first,last]=pageList[pageIndex].match(/^(.*？)(.*)$/)||[];
+      if(first&&last){
+        const a=document.createElement('span'),b=document.createElement('span');
+        a.textContent=first;b.textContent=last;words.replaceChildren(a,b);
+      }else words.textContent=pageList[pageIndex];
+    }else words.textContent=pageList[pageIndex];
     const more=pageIndex+1<pageList.length;
     by('dialogue').disabled=!more&&!rendered?.next;
     by('advance').hidden=!more&&!rendered?.next;
     if(!more&&afterPages){const fire=afterPages;afterPages=null;fire();}
   }
   function navigate(key) {
-    const round=++battleTicket;battleClock?.stop();timeoutTo='';afterPages=null;pageList=[];pageIndex=0;
+    const round=++battleTicket;battleClock?.stop();battleVoice?.endLaunch();by('battle-launch').hidden=true;by('game').dataset.launch='';openingAudio?.stop();timeoutTo='';afterPages=null;pageList=[];pageIndex=0;
     if(key==='title'){
       battleVoice?.stop();
       if(finished)clearSave();
@@ -432,12 +440,12 @@
     if(s.duel)prefetch('choice-faces');
     const failure=finalChoices?.find(([,to])=>/bad/.test(to));
     const timed=s.choiceLook?.kind==='chat'&&finalChoices?.length===3&&(key==='intro-battle'||!!failure);
-    const visualDialogue=s.speaker==='みるく'&&(timed||key==='intro-timeout'||key.startsWith('chat-timeout:')||(key.startsWith('intro-')&&s.mode==='live')||s.duel==='answer');
+    const visualDialogue=s.speaker==='みるく'&&(key==='hello'||timed||key==='intro-timeout'||key.startsWith('chat-timeout:')||(key.startsWith('intro-')&&s.mode==='live')||s.duel==='answer');
     by('scene').dataset.timed=timed?'yes':'';
     by('scene').dataset.frame=visualDialogue?'yes':'';
     if(visualDialogue){
       by('speaker').hidden=true;
-      pageList=pageDialogue(s.line||'');
+      pageList=key==='hello'?[s.line]:pageDialogue(s.line||'');
     }
     if(timed&&key!=='intro-battle'){
       proAudio?.apply({...s,music:'battle'},key);
@@ -469,29 +477,43 @@
         if(timed&&battleClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches){b.dataset.picked='yes';setTimeout(select,130);}else select();}});return b;
     });
     by('choices').replaceChildren(...boxes);by('choices').hidden=!boxes.length;
+    openingAudio?.play(key);
     if(timed&&battleClock){
       by('choices').hidden=true;
       afterPages=()=>{
-        battleReady.then(()=>{
+        Promise.all([battleReady,key==='intro-battle'?openingAudio?.done():null]).then(()=>{
+          if(round!==battleTicket)return;
           const enter=()=>{
             if(round!==battleTicket)return;
             timeoutTo=key==='intro-battle'?'intro-timeout':'chat-timeout:'+key;
-            by('choices').hidden=false;battleClock.start();
+            by('battle-launch').hidden=true;by('game').dataset.launch='';by('choices').hidden=false;battleClock.start();
             if(keyboard)boxes[0].focus({preventScroll:true});
           };
           const cut=by('game').dataset.cut==='battle';
           const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(cut&&!reduced)setTimeout(()=>requestAnimationFrame(enter),640);else requestAnimationFrame(()=>requestAnimationFrame(enter));
+          const launch=()=>{
+            if(round!==battleTicket)return;
+            const wrap=by('battle-launch'),img=by('battle-launch-art');
+            img.src='battle-assets/ready.webp';wrap.hidden=false;by('game').dataset.launch='ready';
+            battleVoice?.announce();
+            // The supplied GO hit begins around 1.348 s into the original.
+            setTimeout(()=>{
+              if(round!==battleTicket)return;
+              img.src='battle-assets/go.webp';by('game').dataset.launch='go';
+              setTimeout(enter,650);
+            },1348);
+          };
+          if(cut&&!reduced)setTimeout(()=>requestAnimationFrame(launch),640);else requestAnimationFrame(launch);
         });
       };
     }
     if(pageList.length)showPage();else if(afterPages){const fire=afterPages;afterPages=null;fire();}
     if(keyboard)(by('choices').hidden?by('dialogue'):boxes[0]||by('dialogue')).focus({preventScroll:true});
   }
-  by('game-sound').addEventListener('click',()=>{if(proAudio?.muted)battleVoice?.stop();else battleVoice?.ready();});
+  by('game-sound').addEventListener('click',()=>{if(proAudio?.muted){battleVoice?.stop();battleVoice?.endLaunch();openingAudio?.stop();}else{battleVoice?.ready();if(/^intro-|^hello$/.test(current)&&by('game').dataset.launch==='')openingAudio?.play(current);}});
   by('start').addEventListener('click',()=>{battleVoice?.ready();navigate('again');});
   by('continue').addEventListener('click',()=>{battleVoice?.ready();continueScene();});
-  updateContinue();
+  updateContinue();proAudio?.apply(null,'title');
   by('dialogue').addEventListener('click',()=>{if(pageIndex+1<pageList.length){pageIndex++;showPage();return;}if(rendered?.next)navigate(rendered.next)});
   requestAnimationFrame(()=>{prefetch(introAndOne.hello.art);prefetch('prologue-wake')});
 })();
