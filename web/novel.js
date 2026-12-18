@@ -298,6 +298,7 @@
   function navigate(key) {
     const round=++battleTicket;battleClock?.stop();timeoutTo='';afterPages=null;pageList=[];pageIndex=0;
     if(key==='title'){
+      battleVoice?.stop();
       if(finished)clearSave();
       proAudio?.apply(null,key);current=key;viewMode='';by('game').dataset.cut='';++pictureTicket;stopPictureListeners();
       by('title').hidden=false;by('scene').hidden=true;by('comments').replaceChildren();updateContinue();
