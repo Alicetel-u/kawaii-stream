@@ -106,6 +106,7 @@
   window.applyMilkFlow456?.(packs);
   const workLocations=['','倉庫','中古機材店','引っ越し先','イベント会場','工事現場','夜明けの市場'];
   const eveningStarts=new Set(['c1-live-entry','c2-start','c3-start','c4-start','c5-ls','c5-lb','c6-lp','c6-lc']);
+  window.applyMilkBlocks?.(packs, eveningStarts);
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
   let chapter = 1;
   let current = 'title';
@@ -309,22 +310,32 @@
       else prefetch(packs[chapter]?.states?.[to]?.art);
     }
     const cue=key==='hello'?'プロローグ｜配信'
+      :key==='prologue-room'?'プロローグ｜ゆいの部屋'
       :key===packs[chapter]?.entry?'第'+chapter+'章｜'+workLocations[chapter]
       :eveningStarts.has(key)?'その夜｜配信'
       :finished&&(key===packs[6]?.ending||key==='complete')?'エピローグ':'';
-    if(cue)by('scene').setAttribute('aria-label',cue);
+    const mode=s.mode||'room';
+    by('scene').dataset.mode=mode;
+    by('scene').setAttribute('aria-label',cue||({live:'配信',work:'バイト中',room:'ゆいの日常'}[mode]));
+    by('work-cue').hidden=mode!=='work';
+    by('live-ui').hidden=mode!=='live';
     const speaking=[cue,s.speaker].filter(Boolean).join(' · ');
     by('words').textContent=s.line;by('speaker').textContent=speaking;by('speaker').hidden=!speaking;
     by('dialogue').disabled=!s.next;by('advance').hidden=!s.next;
     const badge=by('counter');
-    badge.hidden=!s.count&&gain===0;
-    badge.replaceChildren(document.createTextNode((key==='bad'||(s.choices||[]).some(([,t])=>t==='retry')?'配信中断　':'')+'登録者 '+subs.toLocaleString('ja-JP')+'人'));
+    badge.hidden=mode!=='live';
+    const watchers=Math.round(subs*[0,.024,.034,.051,.042,.061,.069][chapter])+(s.chat?.length||0)*7;
+    const stats=[['同接',watchers],['登録者',subs]].map(([label,num])=>{
+      const stat=document.createElement('span');stat.className='live-stat';
+      stat.textContent=label+' '+num.toLocaleString('ja-JP')+'人';return stat;
+    });
+    badge.replaceChildren(...stats);
     if(gain){
       const delta=document.createElement('span');
       delta.className='delta';delta.textContent='＋'+gain.toLocaleString('ja-JP');
       badge.append(delta);
     }
-    const comments=(s.chat||[]).slice(0,4).map(([name,msg])=>{
+    const comments=(mode==='live'?(s.chat||[]):[]).slice(0,4).map(([name,msg])=>{
       const li=document.createElement('li'),span=document.createElement('span');
       span.textContent=name;li.append(span,document.createTextNode(msg));return li;
     });

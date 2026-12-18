@@ -24,7 +24,7 @@ function boot(backing=new Map(),decode=false){
  return {get,pending,packs:window.MILK_CHAPTERS,backing,
   start:()=>get('start').click(),resume:()=>{assert.equal(get('continue').hidden,false);get('continue').click();},
   next:()=>get('dialogue').click(),choose:i=>get('choices').children[i].click(),
-  text:()=>get('words').textContent, score:()=>get('counter').children[0], art:()=>get('scene-art').getAttribute('src'),
+  text:()=>get('words').textContent, score:()=>get('counter').children.find(e=>String(e.textContent).startsWith('登録者'))?.textContent, art:()=>get('scene-art').getAttribute('src'),
   save:()=>JSON.parse(backing.get(key)||'null'),
   decision(){for(let n=0;n<300;n++){if(!get('choices').hidden)return;get('dialogue').click();}assert.fail('no decision found');},
   until(test){for(let n=0;n<300;n++){if(test())return;get('dialogue').click();}assert.fail('did not reach destination');}
@@ -132,12 +132,12 @@ function metrics(){
  return {assetCount:art.size,missingAssets:unlisted,reports,pathReports,minutesAssumptions:'Dialogue + comment text incl. names; 500 / 650 / 750 characters per minute, 6 seconds per choice, .3 second per send. Modeled only; no human timing claim.'};
 }
 async function pictureRace(){
- const app=boot(new Map(),true);app.start();const previous=app.pending[0];app.next();const current=app.pending[1];
+ const app=boot(new Map(),true);app.start();const previous=app.pending[0];app.until(()=>app.pending.length>1);const current=app.pending[1];
  const frame=app.get('scene-art');assert.equal(frame.getAttribute('data-loading'),'');
  previous.resolve();await Promise.resolve();assert.equal(frame.getAttribute('data-loading'),'');
  const shown=frame.currentSrc;frame.currentSrc='https://local.dev/art/old.webp';current.resolve();await Promise.resolve();assert.equal(frame.getAttribute('data-loading'),'');
  frame.currentSrc=shown;frame.emit('load');app.pending.at(-1).resolve();await Promise.resolve();assert.equal(frame.getAttribute('data-loading'),null);
- app.next();frame.naturalWidth=0;app.pending.at(-1).reject(new Error('missing'));await Promise.resolve();
+ const seen=app.pending.length;app.until(()=>app.pending.length>seen);frame.naturalWidth=0;app.pending.at(-1).reject(new Error('missing'));await Promise.resolve();
  assert.equal(app.get('scene-art-note').hidden,false);
 }
 (async()=>{
