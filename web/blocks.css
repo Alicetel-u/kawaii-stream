@@ -217,3 +217,12 @@
  37%,59%{transform:translate3d(0,0,0)}
  100%{visibility:hidden;transform:translate3d(0,-118%,0)}
 }
+
+/* When a short viewport cannot fit the card stack, scroll from its start
+   beneath the live HUD. Never align a tall stack above the scroller's origin. */
+@media(max-height:700px){
+ #scene-layout:has(#choices:not([hidden])){
+  grid-template-rows:minmax(84px,1fr) auto;
+ }
+ #scene-layout:has(#choices:not([hidden])) .bottom-ui{align-self:start}
+}
