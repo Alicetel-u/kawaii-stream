@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
-<meta name="game-build" content="2026-12-18-opening-r2">
+<meta name="game-build" content="2026-12-18-opening-r3">
 <title>可愛い配信者なら、何したっていいよね？！</title>
 <link rel="stylesheet" href="novel.css">
 <link rel="stylesheet" href="art-framing.css">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="title-supplied.css">
 <link rel="stylesheet" href="prologue.css">
 <link rel="stylesheet" href="battle-assets.css">
+<link rel="stylesheet" href="opening-progress.css">
 <link rel="preload" href="title-assets/title-art-final.jpg" as="image">
 <script defer src="chapter2.js"></script>
 <script defer src="chapter3.js"></script>
@@ -37,6 +38,14 @@
 <script defer src="title-compose.js"></script>
 </head><body>
 <main id="game">
+  <section id="boot-gate" aria-label="ゲームを起動">
+    <img id="boot-art" src="title-assets/title-art-final.jpg" alt="" aria-hidden="true">
+    <button id="boot-start" type="button">タップして起動</button>
+    <div id="boot-meter" role="progressbar" aria-label="起動中" hidden>
+      <img class="boot-frame" src="battle-assets/progress-bar-cute.webp" alt="">
+      <div class="boot-channel"><div class="boot-reveal"><img src="battle-assets/progress-fill-blood.webp" alt=""></div></div>
+    </div>
+  </section>
   <section id="title" aria-label="タイトル">
     <img class="scene-art" id="title-art" src="title-assets/title-art-final.jpg" alt="こちらへ身を乗り出す、みるくとゆい">
     <p class="art-note" id="title-art-note" hidden>タイトル画像は未収録</p>
