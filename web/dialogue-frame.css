@@ -1,30 +1,41 @@
-/* Supplied frame: 720 × 186. The frame keeps its native proportions.
-   The box does not grow when dialogue pages change. */
-#scene[data-frame=yes]{
- --frame-width:min(98vw,640px);
- --dialogue-h:calc(var(--frame-width) * 186 / 720);
- --dialogue-angle:-5.7deg;
+/* New illustration composed at the reference proportions (368 × 274 CSS px
+   at 390 × 844). Uniformly scale the graphic only; text never changes its size. */
+#scene[data-frame=yes] {
+ --frame-width:min(94.36vw,550px,calc(44svh * 368 / 274));
+ --dialogue-h:calc(var(--frame-width) * 274 / 368);
+ --dialogue-bottom:max(21px,calc(env(safe-area-inset-bottom) + 9px));
 }
-#scene[data-frame=yes] #scene-layout #dialogue{
- width:var(--frame-width);height:var(--dialogue-h);max-height:none;min-height:0;
+#scene[data-frame=yes] #scene-layout #dialogue {
+ width:var(--frame-width);height:var(--dialogue-h);min-height:0;max-height:none;
+ background-image:url("battle-assets/dialogue-miruku-tall.webp");
  background-size:contain;animation:none;scale:1;
 }
-#scene[data-frame=yes] #scene-layout #words{
- left:23%;right:16%;top:51%;line-height:1.06;font-size:21px;letter-spacing:0;
+#scene[data-frame=yes] #scene-layout #speaker {
+ position:absolute;top:2.8%;left:13%;margin:0;padding:0;border:0;box-shadow:none;
+ background:none;color:#fff6e8;font-size:16px;line-height:1.3;font-weight:900;
+ transform:rotate(-4deg);
 }
-#scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) #scene-layout #dialogue{
- inset:56% 0 auto;transform:translateY(-50%);height:var(--dialogue-h);
+#scene[data-frame=yes] #scene-layout #words {
+ left:6%;right:6%;top:24%;transform:none;text-align:left;
+ font-size:clamp(21px,5.9vw,24px);line-height:1.47;letter-spacing:0;
 }
-#scene[data-beat=hello] #scene-layout #words{top:51%;text-shadow:1px 2px 0 #741238}
-#scene[data-beat=hello] #words span:first-child{font-size:23px;line-height:1}
-#scene[data-beat=hello] #words span:last-child{font-size:21px;line-height:1.05}
-#scene[data-frame=yes] #scene-layout #advance{right:13%;bottom:23%}
-@media(orientation:landscape) and (max-height:440px){
- #scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) {--frame-width:min(59vw,450px)}
- #scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) #scene-layout #dialogue{inset:57% 2% auto auto}
+#scene[data-frame=yes] #scene-layout #advance {
+ right:6%;bottom:7%;color:#ffe0a8;line-height:1;
 }
-@media(max-width:360px){
- #scene[data-frame=yes] #scene-layout #words{font-size:20px}
- #scene[data-beat=hello] #words span:first-child{font-size:23px}
- #scene[data-beat=hello] #words span:last-child{font-size:20px}
+#scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) #scene-layout #dialogue {
+ inset:49.5% 0 auto;transform:none;height:var(--dialogue-h);
+}
+#scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) #scene-layout #words {
+ top:24%;text-align:left;
+}
+#scene[data-beat=hello] #scene-layout #words {text-shadow:1px 2px 0 #741238}
+#scene[data-beat=hello] #words span:first-child {font-size:clamp(25px,7vw,31px);line-height:1.16}
+#scene[data-beat=hello] #words span:last-child {font-size:clamp(21px,5.9vw,24px);line-height:1.38}
+@media(orientation:landscape) and (max-height:440px) {
+ #scene[data-frame=yes] {--frame-width:min(49vw,calc(57svh * 368 / 274))}
+ #scene:is([data-beat=hello],[data-beat=intro-clip],[data-beat=intro-battle]) #scene-layout #dialogue {
+  inset:auto 2% var(--dialogue-bottom) auto;
+ }
+ #scene[data-frame=yes] #scene-layout #speaker {font-size:13px}
+ #scene[data-frame=yes] #scene-layout #words {line-height:1.29}
 }

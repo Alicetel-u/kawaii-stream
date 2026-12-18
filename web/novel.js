@@ -257,7 +257,7 @@
   }
   document.addEventListener('keydown', e => {if (['Tab','Enter',' '].includes(e.key)) keyboard=true});
   document.addEventListener('pointerdown', () => {keyboard=false}, {passive:true});
-  const battleFiles=['count-3','count-2','count-1','count-zero','card-01','card-02','card-03','dialogue-miruku','ready','go'];
+  const battleFiles=['count-3','count-2','count-1','count-zero','card-01','card-02','card-03','dialogue-miruku-tall','ready','go'];
   const battleReady=Promise.all(battleFiles.map(name=>{
     const img=new Image();img.src='battle-assets/'+name+'.webp';return img.decode?.().catch(()=>{});
   }));
@@ -446,7 +446,7 @@
     const visualDialogue=s.speaker==='みるく'&&(key==='hello'||timed||key==='intro-timeout'||key.startsWith('chat-timeout:')||(key.startsWith('intro-')&&s.mode==='live')||s.duel==='answer');
     by('scene').dataset.timed=timed?'yes':'';
     by('scene').dataset.frame=visualDialogue?'yes':'';
-    if(visualDialogue)by('speaker').hidden=true;
+    if(visualDialogue)by('speaker').textContent=s.speaker;
     if((visualDialogue||mode==='room'&&key.startsWith('intro-'))&&s.line){
       pageList=key==='hello'?[s.line]:pageDialogue(s.line);
     }
