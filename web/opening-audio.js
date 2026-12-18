@@ -10,7 +10,7 @@ window.makeOpeningAudio=({isMuted})=>{
     play(key){
       stop();
       if(!cues.has(key)||isMuted())return;
-      speech.src='audio/voice/'+key+'.mp3?v=4';speech.volume=.95;
+      speech.src='audio/voice/'+key+'.mp3?v=5';speech.volume=.95;
       done=new Promise(resolve=>{
         const timer=setTimeout(()=>finish(),15000);
         const finish=()=>{clearTimeout(timer);speech.removeEventListener('ended',finish);speech.removeEventListener('error',finish);resolve();};
@@ -22,7 +22,7 @@ window.makeOpeningAudio=({isMuted})=>{
     stop, done:()=>done,
     preload(key){
       if(!cues.has(key))return;
-      const img=new Audio();img.preload='auto';img.src='audio/voice/'+key+'.mp3?v=4';
+      const img=new Audio();img.preload='auto';img.src='audio/voice/'+key+'.mp3?v=5';
     }
   };
 };
