@@ -3,12 +3,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
-<meta name="game-build" content="2026-12-18-first-loop-r3">
+<meta name="game-build" content="2026-12-18-supplied-title-r1">
 <title>可愛い配信者なら、何したっていいよね？！</title>
 <link rel="stylesheet" href="novel.css">
 <link rel="stylesheet" href="art-framing.css">
 <link rel="stylesheet" href="title-logo.css">
 <link rel="stylesheet" href="blocks.css">
+<link rel="stylesheet" href="title-supplied.css">
 <script defer src="chapter2.js"></script>
 <script defer src="chapter3.js"></script>
 <script defer src="chapter4.js"></script>
@@ -25,15 +26,16 @@
 <script defer src="milk-talk-battle.js"></script>
 <script defer src="milk-choice-look.js"></script>
 <script defer src="novel.js"></script>
+<script defer src="title-compose.js"></script>
 </head><body>
 <main id="game">
   <section id="title" aria-label="タイトル">
-    <img class="scene-art" id="title-art" src="art/title.webp" alt="ピンクのドリル髪のみるく">
+    <img class="scene-art" id="title-art" src="title-assets/title-art-final.jpg" alt="こちらへ身を乗り出す、みるくとゆい">
     <p class="art-note" id="title-art-note" hidden>タイトル画像は未収録</p>
     <div class="title-stack">
-      <h1 class="game-logo"><img src="art/logo.webp" alt="可愛い配信者なら、何したっていいよね？！" width="1860" height="845"></h1>
+      <h1 class="game-logo"><span class="title-visually-hidden">可愛い配信者なら、何したっていいよね？！</span><canvas aria-hidden="true" id="title-mark" width="900" height="478" data-src="title-assets/logo-nb.jpg"></canvas></h1>
       <div class="title-actions">
-        <button id="start" type="button">スタート</button>
+        <button id="start" type="button" aria-label="スタート"><span>PRESS START</span><canvas aria-hidden="true" id="title-start-mark" width="900" height="220" data-src="title-assets/press-start-nb.jpg"></canvas></button>
         <button id="continue" type="button" hidden>つづきから</button>
       </div>
     </div>
