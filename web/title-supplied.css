@@ -14,7 +14,7 @@
 #title .game-logo{width:min(96%,500px);margin:0;text-align:center;align-self:center}
 #title .game-logo canvas{display:block;margin:auto;width:100%;height:auto;max-height:25svh;object-fit:contain;filter:drop-shadow(0 3px 4px #3a074cbe)}
 #title .game-logo canvas:not([data-ready]){
- background:url('art/logo.webp') center bottom / contain no-repeat;
+ visibility:hidden;
 }
 #title .title-actions{display:grid;justify-items:center;gap:5px;width:100%}
 #title #start{

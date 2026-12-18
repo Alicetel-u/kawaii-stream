@@ -112,6 +112,8 @@
   window.applyMilk20Late?.(packs);
   window.applyMilkTalkBattle?.(packs);
   window.applyMilkChoiceLook?.(packs);
+  window.applyMilkPrologue?.(packs);
+  const proAudio=window.makePrologueAudio?.({button:by('game-sound')});
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
   let chapter = 1;
   let current = 'title';
@@ -257,7 +259,7 @@
   function navigate(key) {
     if(key==='title'){
       if(finished)clearSave();
-      current=key;viewMode='';by('game').dataset.cut='';++pictureTicket;stopPictureListeners();
+      proAudio?.apply(null,key);current=key;viewMode='';by('game').dataset.cut='';++pictureTicket;stopPictureListeners();
       by('title').hidden=false;by('scene').hidden=true;by('comments').replaceChildren();updateContinue();
       if(keyboard)by('start').focus({preventScroll:true});
       return;
@@ -322,12 +324,17 @@
       :eveningStarts.has(key)?'その夜｜配信'
       :finished&&(key===packs[6]?.ending||key==='complete')?'エピローグ':'';
     const mode=s.mode||'room';
-    const cut=!viewMode||viewMode===mode?'':mode==='work'?'work':viewMode==='live'?'off':mode==='live'?'live':'';
+    const cut=s.cut||(!viewMode||viewMode===mode?'':mode==='work'?'work':viewMode==='live'?'off':mode==='live'?'live':'');
     if(cut){
-      by('cut-transition-word').textContent=({off:'配信終了',work:'バイトへ',live:'配信開始'})[cut];
+      by('cut-transition-word').textContent=({off:'配信終了',work:'バイトへ',live:'配信開始',battle:'反論開始',wake:'翌朝'})[cut];
       by('game').dataset.cut=cut;
     }else by('game').dataset.cut='';
     viewMode=mode;
+    proAudio?.apply(s,key);
+    by('scene').dataset.pro=s.pro||'';
+    const outcome=by('prologue-result');
+    outcome.hidden=!['bad','alarm','reclip'].includes(s.pro);
+    outcome.textContent=({bad:'ゲスト未接続　｜　BAD END',alarm:'早番・出発のアラーム',reclip:'新着の切り抜き'})[s.pro]||'';
     by('scene').dataset.mode=mode;
     by('scene').setAttribute('aria-label',cue||({live:'配信',work:'バイト中',room:'ゆいの日常'}[mode]));
     by('work-cue').hidden=mode!=='work';
@@ -347,8 +354,9 @@
     by('dialogue').disabled=!s.next;by('advance').hidden=!s.next;
     const badge=by('counter');
     badge.hidden=mode!=='live';
-    const watchers=Math.round(subs*[0,.024,.034,.051,.042,.061,.069][chapter])+(s.chat?.length||0)*7;
-    const stats=[['同接',watchers],['登録者',subs]].map(([label,num])=>{
+    const displayedSubs=s.demoSubs??subs;
+    const watchers=Math.round(displayedSubs*[0,.024,.034,.051,.042,.061,.069][chapter])+(s.chat?.length||0)*7;
+    const stats=[['同接',watchers],['登録者',displayedSubs]].map(([label,num])=>{
       const stat=document.createElement('span');stat.className='live-stat';
       stat.textContent=label+' '+num.toLocaleString('ja-JP')+'人';return stat;
     });
@@ -392,5 +400,5 @@
   by('continue').addEventListener('click',continueScene);
   updateContinue();
   by('dialogue').addEventListener('click',()=>{if(rendered?.next)navigate(rendered.next)});
-  requestAnimationFrame(()=>{prefetch(introAndOne.hello.art);prefetch(introAndOne.prologue.art)});
+  requestAnimationFrame(()=>{prefetch(introAndOne.hello.art);prefetch('prologue-wake')});
 })();

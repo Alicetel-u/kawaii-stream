@@ -1,0 +1,12 @@
+#game-sound{position:absolute;z-index:5;right:10px;top:max(7px,env(safe-area-inset-top));min-width:50px;min-height:34px;padding:2px 7px;border-radius:999px;background:#401530df;color:#fff7fb;border:1px solid #ffa8d0;font-size:12px;font-weight:800}
+#prologue-result{position:absolute;z-index:4;max-width:95%;margin:0;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-6deg);padding:9px 14px;text-align:center;color:#fff7fb;background:#3a0c2deb;border:1px solid #ffafcd;white-space:nowrap;font-weight:900;line-height:1.2;font-size:clamp(15px,4.2vw,23px);pointer-events:none}
+[data-pro="bad"] #prologue-result{top:47%;padding:13px 17px;border:2px solid #ffa4bd}
+[data-pro="alarm"] #prologue-result{top:18%;font-size:15px;background:#26364ae8;transform:translate(-50%,-50%);animation:alarm-jolt .45s ease-out both}
+@keyframes alarm-jolt{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-54%,-50%)}50%{transform:translate(-46%,-50%)}75%{transform:translate(-52%,-50%)}}
+[data-pro="bad"] #scene-art{filter:brightness(.72) saturate(.66)}
+[data-pro="wake"] #scene-art{animation:wake-art .55s cubic-bezier(.2,.7,.25,1) both}
+@keyframes wake-art{0%{transform:scale(1.12) translateY(5px)}30%{transform:scale(1.035) translateY(-4px)}100%{transform:none}}
+#game[data-cut="battle"] #cut-transition{--swipe-color:#700d38;--swipe-edge:#ffcf76;animation:cut-battle .63s cubic-bezier(.45,0,.4,1) both}
+#game[data-cut="wake"] #cut-transition{--swipe-color:#2d284d;--swipe-edge:#ffcbaf;animation:cut-wake .71s cubic-bezier(.4,0,.4,1) both}
+@keyframes cut-battle{0%{visibility:visible;transform:translate3d(123%,10%,0) scale(1.1)}35%,57%{transform:translate3d(0,0,0) scale(1)}100%{visibility:hidden;transform:translate3d(-121%,-8%,0) scale(1)}}
+@keyframes cut-wake{0%{visibility:visible;transform:translate3d(0,-118%,0)}34%,53%{transform:translate3d(0,0,0)}100%{visibility:hidden;transform:translate3d(0,118%,0)}}

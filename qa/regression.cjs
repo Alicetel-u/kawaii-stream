@@ -80,10 +80,10 @@ function runPaths(){
   chapters.push(result);
  }
  const map=new Map();
- let app=boot(map);app.start();
+ let app=boot(map);app.start();app.decision();assert.equal(app.save().key,'intro-battle');app.choose(0);
  for(let ch=1;ch<=6;ch++){
   app.decision();app.choose(0);app.decision();app.choose(0);app.decision();
-  const safePick=Object.values(app.packs[ch].states).find(s=>s.choices?.length===3).choices
+  const safePick=app.packs[ch].states[app.save().key].choices
     .findIndex(([,to])=>!/(bad|fail)/i.test(to));
   assert(safePick>=0);
   app.choose(safePick);
@@ -132,6 +132,7 @@ function metrics(){
    if(app.get('choices').hidden){app.next();continue;}
    if(app.save().finished)break;
    decisions++;
+   if(app.save().key==='intro-battle'){app.choose(strategy);continue;}
    if(buttons.length===2){app.choose(app.save().key.startsWith('talk20-')?strategy%2:d);continue;}
    const chapter=app.save().chapter;
    const s=packs[chapter].states[app.save().key], choices=s.choices;
@@ -145,6 +146,30 @@ function metrics(){
  }
  return {assetCount:art.size,missingAssets:unlisted,reports,pathReports,minutesAssumptions:'Dialogue + comment text incl. names; 500 / 650 / 750 / 1000 / 1200 characters per minute, 6 seconds per choice, .3 second per send. Modeled only; no human timing claim.'};
 }
+function prologue(){
+ const responses=[],ending=[];
+ for(let i=0;i<3;i++){
+  let app=boot();app.start();
+  assert.equal(app.text(),'はぁ？炎上してるんだけど！');
+  app.decision();assert.equal(app.save().key,'intro-battle');
+  assert.equal(app.get('choices').dataset.look,'chat');
+  assert.equal(app.get('game').dataset.cut,'battle');
+  assert.equal(app.get('comments').children.length,4);
+  app.choose(i);responses.push(app.text());
+  app.until(()=>app.save().key==='intro-bad');ending.push(app.text());
+  assert.match(app.get('prologue-result').textContent,/BAD END/);
+  assert.equal(app.save().applied.length,0);
+  app.next();assert.equal(app.save().key,'intro-wake');
+  assert.equal(app.get('game').dataset.cut,'wake');
+  app.until(()=>app.save().key==='intro-alarm');assert.match(app.text(),/アラーム/);
+  app.next();assert.equal(app.save().key,app.packs[1].entry);
+  assert.equal(app.get('game').dataset.cut,'work');assert.equal(app.save().base,10000);
+ }
+ assert.equal(new Set(responses).size,3);assert.equal(new Set(ending).size,1);
+ const css=fs.readFileSync(path.join(web,'title-supplied.css'),'utf8');
+ assert.ok(!css.includes('art/logo.webp'));
+ return {responses:3,sharedBad:1};
+}
 async function pictureRace(){
  const app=boot(new Map(),true);app.start();const previous=app.pending[0];app.until(()=>app.pending.length>1);const current=app.pending[1];
  const frame=app.get('scene-art');assert.equal(frame.getAttribute('data-loading'),'');
@@ -155,8 +180,8 @@ async function pictureRace(){
  assert.equal(app.get('scene-art-note').hidden,false);
 }
 (async()=>{
- const coverage=runPaths();
+ const intro=prologue(),coverage=runPaths();
  await pictureRace();
- const stats=metrics();console.log(JSON.stringify({coverage,pictureRace:'PASS',...stats},null,2));
+ const stats=metrics();console.log(JSON.stringify({intro,coverage,pictureRace:'PASS',...stats},null,2));
  if(process.argv.includes('--strict-assets')&&stats.missingAssets.length)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});
