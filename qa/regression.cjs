@@ -37,11 +37,19 @@ function runPaths(){
  const chapters=[];
  for(let ch=1;ch<=6;ch++){
   const pack=first.packs[ch], result={chapter:ch,paths:0,bad:0,safe:0};
-  for(let day=0;day<2;day++)for(let select=0;select<3;select++){
+  for(let day=0;day<2;day++)for(let reply=0;reply<2;reply++)for(let select=0;select<3;select++){
    const base=ch===1?10000:10000+(ch-1)*12000;
    const map=new Map([[key,JSON.stringify({v:2,story:revision,chapter:ch,key:pack.entry,base,applied:[],day:null,finished:false})]]);
    let app=boot(map);app.resume();app.decision();assert.equal(app.get('choices').children.length,2);
-   app.choose(day);app.decision();assert.equal(app.get('choices').children.length,3);
+   app.choose(day);app.decision();assert.match(app.save().key,/^talk20-\d$/);
+   assert.equal(app.get('choices').children.length,2);
+   const split=app.save(), firstReply=app.get('choices').children[reply].textContent;
+   app=boot(map);app.resume();assert.deepEqual(app.save(),split);
+   assert.equal(app.get('choices').children[reply].textContent,firstReply);
+   app.choose(reply);
+   assert.match(app.save().key,new RegExp('^talk20-\\d-'+(reply?'b':'a')+'$'));
+   assert.equal(app.get('comments').children.length,2);
+   app.decision();assert.equal(app.get('choices').children.length,3);
    const before=app.save(), s=app.text();
    app=boot(map);app.resume();assert.equal(app.text(),s);assert.deepEqual(app.save(),before);
    app.choose(select);const badArt=new Set();
@@ -62,13 +70,13 @@ function runPaths(){
     assert.equal(app.save().base,base);assert.equal(app.save().key,pack.entry);assert.equal(app.save().applied.length,0);
    }
   }
-  assert.deepEqual([result.paths,result.safe,result.bad],[6,4,2]);
+  assert.deepEqual([result.paths,result.safe,result.bad],[12,8,4]);
   chapters.push(result);
  }
  const map=new Map();
  let app=boot(map);app.start();
  for(let ch=1;ch<=6;ch++){
-  app.decision();app.choose(0);app.decision();
+  app.decision();app.choose(0);app.decision();app.choose(0);app.decision();
   const safePick=Object.values(app.packs[ch].states).find(s=>s.choices?.length===3).choices
     .findIndex(([,to])=>!/(bad|fail)/i.test(to));
   assert(safePick>=0);
@@ -118,7 +126,7 @@ function metrics(){
    if(app.get('choices').hidden){app.next();continue;}
    if(app.save().finished)break;
    decisions++;
-   if(buttons.length===2){app.choose(d);continue;}
+   if(buttons.length===2){app.choose(app.save().key.startsWith('talk20-')?strategy%2:d);continue;}
    const chapter=app.save().chapter;
    const s=packs[chapter].states[app.save().key], choices=s.choices;
    const safe=choices.map(([,to],i)=>({to,i})).filter(x=>!/(bad|fail)/i.test(x.to));
@@ -126,10 +134,10 @@ function metrics(){
    app.choose(safe[strategy===2?chapter%2:strategy].i);
   }
   const modeledAt=rate=>+((characters+chatCharacters)/rate+decisions*6/60+scenes*.3/60).toFixed(1);
-  const modeledMinutes={reading500:modeledAt(500),reading650:modeledAt(650),reading750:modeledAt(750)};
+  const modeledMinutes={reading500:modeledAt(500),reading650:modeledAt(650),reading750:modeledAt(750),reading1000:modeledAt(1000),reading1200:modeledAt(1200)};
   pathReports.push({day:d+1,safeStrategy:strategy+1,scenes,decisions,dialogueCharacters:characters,commentCharacters:chatCharacters,modeledMinutes,finalSubscribers:app.save().base});
  }
- return {assetCount:art.size,missingAssets:unlisted,reports,pathReports,minutesAssumptions:'Dialogue + comment text incl. names; 500 / 650 / 750 characters per minute, 6 seconds per choice, .3 second per send. Modeled only; no human timing claim.'};
+ return {assetCount:art.size,missingAssets:unlisted,reports,pathReports,minutesAssumptions:'Dialogue + comment text incl. names; 500 / 650 / 750 / 1000 / 1200 characters per minute, 6 seconds per choice, .3 second per send. Modeled only; no human timing claim.'};
 }
 async function pictureRace(){
  const app=boot(new Map(),true);app.start();const previous=app.pending[0];app.until(()=>app.pending.length>1);const current=app.pending[1];

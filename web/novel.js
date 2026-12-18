@@ -108,6 +108,9 @@
   const eveningStarts=new Set(['c1-live-entry','c2-start','c3-start','c4-start','c5-ls','c5-lb','c6-lp','c6-lc']);
   window.applyMilkBlocks?.(packs, eveningStarts);
   window.applyMilkLiteral123?.(packs);
+  window.applyMilk20Early?.(packs);
+  window.applyMilk20Late?.(packs);
+  window.applyMilkTalkBattle?.(packs);
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
   let chapter = 1;
   let current = 'title';
@@ -119,6 +122,7 @@
   let finished = false;
   const applied = new Set();
   const prefetched = new Map();
+  let duelArtPrefetched=false;
   const saveKey='milku-novel.save.v2';
   // Read a prior preview save only if it happens to be on this same origin.
   const legacySaveKey='milku-novel-owner-preview.v1';
@@ -319,6 +323,16 @@
     by('scene').dataset.mode=mode;
     by('scene').setAttribute('aria-label',cue||({live:'配信',work:'バイト中',room:'ゆいの日常'}[mode]));
     by('work-cue').hidden=mode!=='work';
+    const phase=by('talk-phase'), portrait=by('talk-portrait');
+    by('scene').dataset.duel=s.duel||'';
+    phase.hidden=!s.duel;
+    phase.textContent=({claim:'みるくの先手',challenge:'どのコメントに返す？',answer:'みるくの反論',decision:'配信をどう切り抜ける？'})[s.duel]||'';
+    portrait.hidden=!Number.isInteger(s.portrait);
+    if(!portrait.hidden){
+      portrait.style.setProperty('--tile-x',((s.portrait%4)*100/3)+'%');
+      portrait.style.setProperty('--tile-y',(Math.floor(s.portrait/4)*50)+'%');
+    }
+    if(s.duel&&!duelArtPrefetched){duelArtPrefetched=true;prefetch('talk-reactions');}
     by('live-ui').hidden=mode!=='live';
     const speaking=[cue,s.speaker].filter(Boolean).join(' · ');
     by('words').textContent=s.line;by('speaker').textContent=speaking;by('speaker').hidden=!speaking;
