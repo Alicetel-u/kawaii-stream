@@ -257,7 +257,7 @@
   }
   document.addEventListener('keydown', e => {if (['Tab','Enter',' '].includes(e.key)) keyboard=true});
   document.addEventListener('pointerdown', () => {keyboard=false}, {passive:true});
-  const battleFiles=['count-3','count-2','count-1','count-zero','card-01','card-02','card-03','dialogue-miruku','ready','go'];
+  const battleFiles=['count-3','count-2','count-1','count-zero','card-01','card-02','card-03','dialogue-miruku','ready','go','game-over-final'];
   const battleReady=Promise.all(battleFiles.map(name=>{
     const img=new Image();img.src='battle-assets/'+name+'.webp';return img.decode?.().catch(()=>{});
   }));
@@ -278,18 +278,33 @@
   }):null;
   function pageDialogue(line){
     if(!document.createRange)return [line];
-    const words=by('words'), rect=document.createRange(), measured=[];
-    // Measure the real line wraps, including font, viewport, and Japanese punctuation.
-    const chars=Array.from(line);let offsets=[0];
-    for(const c of chars) offsets.push(offsets.at(-1)+c.length);
+    const words=by('words'), rect=document.createRange(), pages=[];
+    let chars=Array.from(line);
     words.dataset.measure='yes';
-    for(let i=0;i<chars.length;i++){
-      rect.setStart(words.firstChild,offsets[i]);rect.setEnd(words.firstChild,offsets[i+1]);
-      const top=rect.getBoundingClientRect().top;
-      if(i===0||Math.abs(top-measured.at(-1).top)>2)measured.push({top,at:i});
+    while(chars.length){
+      words.textContent=chars.join('');
+      const node=words.firstChild;
+      let offset=0,lines=0,lastTop=null,end=chars.length;
+      for(let i=0;i<chars.length;i++){
+        rect.setStart(node,offset);offset+=chars[i].length;rect.setEnd(node,offset);
+        const top=rect.getBoundingClientRect().top;
+        if(lastTop===null||Math.abs(top-lastTop)>2){
+          if(++lines===3){end=i;break;}
+          lastTop=top;
+        }
+      }
+      if(/^(?:hello|intro-)/.test(current)&&end<chars.length){
+        // Start the next page on a complete thought when it fits. Never leave one or
+        // two characters alone on a new page just because the viewport wrapped.
+        for(let i=end-1;i>=Math.max(8,Math.floor(end*.5));i--){
+          if(/[。！？]/.test(chars[i])&&chars.length-i>3){end=i+1;break;}
+        }
+      }
+      pages.push(chars.splice(0,Math.max(1,end)).join('').trim());
+      while(chars[0]===' '||chars[0]==='　')chars.shift();
     }
     delete words.dataset.measure;
-    return measured.filter((_,i)=>i%2===0).map(({at},i)=>chars.slice(at,measured[i*2+2]?.at).join('').trim());
+    return pages;
   }
   function showPage(){
     const words=by('words');
@@ -339,8 +354,8 @@
       const bad=source?.choices?.find(([,to])=>/bad/.test(to))?.[1];
       const next=intro?'intro-reclip':bad;
       if(source&&next)packs[chapter].states[key]={
-        art:source.art,mode:'live',speaker:intro?'':'みるく',mood:'fail',pro:'timed-out',music:'battle',
-        line:intro?'時間内に選べなかった。':'待って、まだ話すから！　……だめだ。私が説明する前に、コメント欄が結論を決めちゃった。',
+        art:source.art,mode:'live',speaker:'みるく',mood:'fail',pro:'timed-out',music:'battle',
+        line:intro?'待って、まだ何も答えてない！':'待って、まだ話すから！　……だめだ。私が説明する前に、コメント欄が結論を決めちゃった。',
         chat:[['ツン','……返事なし？'],['通り雨',intro?'黙ったとこだけ回ってる':'もう答え出たでしょ'],['ねむポテ','待って。話す時間くらいあげようよ']],
         next
       };
@@ -390,16 +405,16 @@
       :eveningStarts.has(key)?'その夜｜配信'
       :finished&&(key===packs[6]?.ending||key==='complete')?'エピローグ':'';
     const mode=s.mode||'room';
-    const cut=s.cut||(!viewMode||viewMode===mode?'':mode==='work'?'work':viewMode==='live'?'off':mode==='live'?'live':'');
+    const cut=s.cut||(!viewMode||viewMode===mode||s.pro==='gameover'?'':mode==='work'?'work':viewMode==='live'?'off':mode==='live'?'live':'');
     if(cut){
-      by('cut-transition-word').textContent=({off:'配信終了',work:'バイトへ',live:'配信開始',battle:'反論開始',wake:'翌朝'})[cut];
+      by('cut-transition-word').textContent=({off:'配信終了',work:'バイトへ',live:'配信開始',battle:'反論開始',wake:''})[cut];
       by('game').dataset.cut=cut;
     }else by('game').dataset.cut='';
     viewMode=mode;
     proAudio?.apply(s,key);
     by('scene').dataset.pro=s.pro||'';
     const outcome=by('prologue-result');
-    outcome.hidden=!['bad','alarm','reclip'].includes(s.pro);
+    outcome.hidden=!['bad','reclip'].includes(s.pro);
     outcome.textContent=({bad:'ゲスト未接続　｜　BAD END',alarm:'早番・出発のアラーム',reclip:'新着の切り抜き'})[s.pro]||'';
     by('scene').dataset.mode=mode;
     by('scene').setAttribute('aria-label',cue||({live:'配信',work:'バイト中',room:'ゆいの日常'}[mode]));
@@ -417,13 +432,15 @@
     by('live-ui').hidden=mode!=='live';
     const speaking=[cue,s.speaker].filter(Boolean).join(' · ');
     by('words').textContent=s.line;by('speaker').textContent=speaking;by('speaker').hidden=!speaking;
-    by('dialogue').hidden=key==='intro-choice';
+    by('dialogue').hidden=key==='intro-choice'||s.pro==='gameover';
+    by('game-over').hidden=s.pro!=='gameover';
+    if(s.pro==='gameover'&&keyboard)by('game-over').focus({preventScroll:true});
     by('dialogue').disabled=!s.next;by('advance').hidden=!s.next;
     const badge=by('counter');
     badge.hidden=mode!=='live';
     const displayedSubs=s.demoSubs??subs;
     const watchers=Math.round(displayedSubs*[0,.024,.034,.051,.042,.061,.069][chapter])+(s.chat?.length||0)*7;
-    const stats=[['同接',watchers],['登録者',displayedSubs]].map(([label,num])=>{
+    const stats=(/^(hello|intro-)/.test(key)?[['登録者',displayedSubs]]:[['同接',watchers],['登録者',displayedSubs]]).map(([label,num])=>{
       const stat=document.createElement('span');stat.className='live-stat';
       stat.textContent=label+' '+num.toLocaleString('ja-JP')+'人';return stat;
     });
@@ -503,17 +520,22 @@
             setTimeout(()=>{
               if(round!==battleTicket)return;
               img.src='battle-assets/go.webp';by('game').dataset.launch='go';
-              setTimeout(enter,650);
+              setTimeout(enter,key==='intro-choice'?250:650);
             },1348);
           };
-          if(cut&&!reduced)setTimeout(()=>requestAnimationFrame(launch),640);else requestAnimationFrame(launch);
+          if(cut&&!reduced)setTimeout(()=>requestAnimationFrame(launch),key==='intro-choice'?400:640);else requestAnimationFrame(launch);
         });
       };
     }
     if(pageList.length)showPage();else if(afterPages){const fire=afterPages;afterPages=null;fire();}
-    if(keyboard)(by('choices').hidden?by('dialogue'):boxes[0]||by('dialogue')).focus({preventScroll:true});
+    if(keyboard&&s.pro!=='gameover')(by('choices').hidden?by('dialogue'):boxes[0]||by('dialogue')).focus({preventScroll:true});
   }
   by('game-sound').addEventListener('click',()=>{if(proAudio?.muted){battleVoice?.stop();battleVoice?.endLaunch();openingAudio?.stop();}else{battleVoice?.ready();if(/^intro-|^hello$/.test(current)&&by('game').dataset.launch==='')openingAudio?.play(current);}});
+  by('game-over').addEventListener('click',()=>{if(current==='intro-gameover')navigate('intro-wake')});
+  if(browserClock){
+    for(const art of ['hello','intro-choice','intro-wake','intro-reclip','intro-cancel','intro-unsub','intro-bad'].map(key=>packs[1].states[key].art))prefetch(art);
+    document.fonts?.load('700 23px Kaisei Decol').catch(()=>{});
+  }
   by('start').addEventListener('click',()=>{battleVoice?.ready();navigate('again');});
   by('continue').addEventListener('click',()=>{battleVoice?.ready();continueScene();});
   updateContinue();

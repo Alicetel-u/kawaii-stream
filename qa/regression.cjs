@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict');
 const web=path.join(__dirname,'../web'), html=fs.readFileSync(path.join(web,'index.html'),'utf8');
-const srcs=[...html.matchAll(/<script\b[^>]+\bsrc="([^"]+)"/g)].map(m=>[m[1],fs.readFileSync(path.join(web,m[1]),'utf8')]);
+const srcs=[...html.matchAll(/<script\b[^>]+\bsrc="([^"]+)"/g)].map(m=>[m[1],fs.readFileSync(path.join(web,m[1].split('?')[0]),'utf8')]);
 const key='milku-novel.save.v2', oldKey='milku-novel-owner-preview.v1';
 function boot(backing=new Map(),decode=false){
  class Elem{
@@ -23,11 +23,11 @@ function boot(backing=new Map(),decode=false){
  for(const [name,source] of srcs)vm.runInContext(source,context,{filename:name});
  return {get,pending,packs:window.MILK_CHAPTERS,backing,
   start:()=>get('start').click(),resume:()=>{assert.equal(get('continue').hidden,false);get('continue').click();},
-  next:()=>get('dialogue').click(),choose:i=>get('choices').children[i].click(),
+  next:()=>!get('game-over').hidden?get('game-over').click():get('dialogue').click(),choose:i=>get('choices').children[i].click(),
   text:()=>get('words').textContent, score:()=>get('counter').children.find(e=>String(e.textContent).startsWith('登録者'))?.textContent, art:()=>get('scene-art').getAttribute('src'),
   save:()=>JSON.parse(backing.get(key)||'null'),
-  decision(){for(let n=0;n<300;n++){if(!get('choices').hidden)return;get('dialogue').click();}assert.fail('no decision found');},
-  until(test){for(let n=0;n<300;n++){if(test())return;get('dialogue').click();}assert.fail('did not reach destination');}
+  decision(){for(let n=0;n<300;n++){if(!get('choices').hidden)return;(!get('game-over').hidden?get('game-over'):get('dialogue')).click();}assert.fail('no decision found');},
+  until(test){for(let n=0;n<300;n++){if(test())return;(!get('game-over').hidden?get('game-over'):get('dialogue')).click();}assert.fail('did not reach destination');}
  };
 }
 function runPaths(){
@@ -154,14 +154,18 @@ function prologue(){
   app.decision();assert.equal(app.save().key,'intro-choice');
   assert.equal(app.get('choices').dataset.look,'chat');
   assert.equal(app.get('game').dataset.cut,'battle');
-  assert.equal(app.get('comments').children.length,4);
+  assert.equal(app.get('comments').children.length,3);
   app.choose(i);responses.push(app.text());
   app.until(()=>app.save().key==='intro-bad');ending.push(app.text());
   assert.match(app.get('prologue-result').textContent,/BAD END/);
   assert.equal(app.save().applied.length,0);
+  app.next();assert.equal(app.save().key,'intro-gameover');
+  assert.equal(app.get('game-over').hidden,false);
+  const stored=app.backing;app=boot(stored);app.resume();
+  assert.equal(app.save().key,'intro-gameover');
   app.next();assert.equal(app.save().key,'intro-wake');
   assert.equal(app.get('game').dataset.cut,'wake');
-  app.until(()=>app.save().key==='intro-alarm');assert.match(app.text(),/アラーム/);
+  app.until(()=>app.save().key==='intro-alarm');assert.match(app.text(),/バイトの時間/);
   app.next();assert.equal(app.save().key,app.packs[1].entry);
   assert.equal(app.get('game').dataset.cut,'work');assert.equal(app.save().base,10000);
  }

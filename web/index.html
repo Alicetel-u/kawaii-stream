@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
-<meta name="game-build" content="2026-12-18-miruku-original-frame">
+<meta name="game-build" content="2026-12-18-opening-final">
 <title>可愛い配信者なら、何したっていいよね？！</title>
 <link rel="stylesheet" href="novel.css">
 <link rel="stylesheet" href="art-framing.css">
@@ -32,13 +32,14 @@
 <script defer src="milk20-late.js"></script>
 <script defer src="milk-talk-battle.js"></script>
 <script defer src="milk-choice-look.js"></script>
-<script defer src="milk-prologue.js"></script>
+<script defer src="milk-prologue.js?v=opening-final"></script>
 <script defer src="prologue-audio.js"></script>
 <script defer src="battle-voice.js"></script>
-<script defer src="opening-audio.js"></script>
+<script defer src="opening-audio.js?v=opening-final"></script>
 <script defer src="battle-clock.js"></script>
-<script defer src="novel.js"></script>
+<script defer src="novel.js?v=opening-final"></script>
 <script defer src="title-compose.js"></script>
+<link rel="stylesheet" href="opening-final.css?v=1">
 </head><body>
 <main id="game">
   <section id="boot-gate" aria-label="ゲームを起動">
@@ -74,6 +75,7 @@
     <div id="battle-count" role="timer" hidden><img id="battle-count-art" alt=""></div>
     <div id="battle-launch" aria-hidden="true" hidden><img id="battle-launch-art" alt=""></div>
     <p id="prologue-result" hidden></p>
+    <button type="button" id="game-over" aria-label="ゲームオーバー。タップして進む" hidden><img src="battle-assets/game-over-final.webp" alt="GAME OVER"><span>タップして進む</span></button>
     <p id="work-cue" hidden>バイト中</p>
     <div class="scene-layout" id="scene-layout">
     <div class="live-ui" id="live-ui">
