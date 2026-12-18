@@ -18,7 +18,7 @@ window.makePrologueAudio=({button})=>{
   button.addEventListener('click',()=>{
     muted=!muted;try{localStorage.setItem(storage,muted?'yes':'no');}catch{}sync();
   });
-  return {apply(s,key){
+  return {get muted(){return muted;},duck(on){if(battle)battle.volume=on?.13:.26;},apply(s,key){
     const next=s?.music||'';
     button.hidden=!next&&!(/^(?:intro-|hello$)/.test(key));
     if(key==='hello')bootBattle();
