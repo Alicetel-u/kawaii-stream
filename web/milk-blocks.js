@@ -4,9 +4,9 @@ window.applyMilkBlocks = (packs, liveStarts) => {
   const milk = (line,chat,next,art='hello') => ({art,speaker:'みるく',line,chat,next,mode:'live'});
   const room = (line,next,speaker='ゆい') => ({art:'prologue-yui-room',speaker,line,next,mode:'room'});
   Object.assign(p,{
-    hello:milk('せーの、最後に残った人の勝ち！ ……って、みんな残る気じゃん！',
+    hello:milk('最後まで残った人の勝ち！ ……って、一万人のお祝い配信、まだ誰も帰らないの？',
       [['ねむポテ','勝ちです'],['ツン','終われない枠きた'],['こむぎ','初見だけど残ります'],['ハル','アンコール！']],'flow1-intro'),
-    'flow1-intro':milk('お、初見さん！ ピンクのドリルが目印、みるくです。帰る前の一杯ぶんだけ、付き合ってね。',
+    'flow1-intro':milk('初めましての人もこんばんは！ ピンクのドリル髪が目印、みるくです。最後に、次の目標を発表します！',
       [['こむぎ','こんばんは！'],['ツン','一杯で終わるとは言っていない']],'declaration-0'),
     'declaration-0':milk('みんなのおかげで登録者一万人！ で、次の目標も今言っちゃう。みるく、十万人を目指します！',
       [['ねむポテ','おめでとう！'],['ハル','十万人宣言きた'],['こはる餅','記念コラボやる？']],'declaration-1'),
@@ -18,10 +18,10 @@ window.applyMilkBlocks = (packs, liveStarts) => {
       [['こむぎ','じゃあ寝て！'],['ツン','冷蔵庫コラボ閉店']],'overture-1','prologue'),
     'overture-1':milk('今夜はここまで。十万人まで、一緒に来てくれたらうれしいな。おつみる！',
       [['ねむポテ','おつみる！'],['ハル','明日の朝がんばって'],['こむぎ','次も来る！']],'prologue-room','prologue'),
-    'prologue-room':room('配信終了。モニターの赤いランプが消え、ヘッドホンを外すと、部屋には時計の音だけが残った。','prologue-yui',''),
-    'prologue-yui':room('……ふう。こっちでは、ゆい。昼はバイト、夜はみるく。さっきの十万人、最後まで聞いてくれてよかった。','prologue-goal'),
+    'prologue-room':room('配信が終わった。ゆいはモニターの配信終了を確認して、ヘッドホンを外した。','prologue-yui',''),
+    'prologue-yui':room('配信ではみるく、普段はゆい。昼は倉庫でバイトをしてる。明日も早番だから、今日はもう寝よう。','prologue-goal'),
     'prologue-goal':room('十万人、言ったからには目指す。でも今の私にいちばん近い目標は……明日の早番に寝坊しないこと！','prologue-morning'),
-    'prologue-morning':room('目覚まし、よし。軍手、よし。……これ、配信の前より真剣に指差し確認してる。','day-setup')
+    'prologue-morning':room('目覚ましと軍手を用意した。明日の朝は、届いた箱を棚に運ぶところから。','day-setup')
   });
   const exits = [
     null,

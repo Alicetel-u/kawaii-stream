@@ -107,6 +107,7 @@
   const workLocations=['','倉庫','中古機材店','引っ越し先','イベント会場','工事現場','夜明けの市場'];
   const eveningStarts=new Set(['c1-live-entry','c2-start','c3-start','c4-start','c5-ls','c5-lb','c6-lp','c6-lc']);
   window.applyMilkBlocks?.(packs, eveningStarts);
+  window.applyMilkLiteral123?.(packs);
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
   let chapter = 1;
   let current = 'title';
@@ -252,7 +253,7 @@
       if(finished)clearSave();
       current=key;++pictureTicket;stopPictureListeners();
       by('title').hidden=false;by('scene').hidden=true;by('comments').replaceChildren();updateContinue();
-      if(keyboard)by('start').focus();
+      if(keyboard)by('start').focus({preventScroll:true});
       return;
     }
     if(key==='again'){
@@ -346,7 +347,7 @@
       b.textContent=label;b.style.setProperty('--i', i);b.addEventListener('click',()=>navigate(to));return b;
     });
     by('choices').replaceChildren(...boxes);by('choices').hidden=!boxes.length;
-    if(keyboard)(boxes[0]||by('dialogue')).focus();
+    if(keyboard)(boxes[0]||by('dialogue')).focus({preventScroll:true});
   }
   by('start').addEventListener('click',()=>navigate('again'));
   by('continue').addEventListener('click',continueScene);
