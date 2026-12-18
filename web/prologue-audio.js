@@ -5,7 +5,7 @@ window.makePrologueAudio=({button})=>{
   const media=(id,volume)=>{const node=document.getElementById(id);node.src=node.dataset.src;node.volume=volume;return node;};
   try{muted=localStorage.getItem(storage)==='yes';}catch{}
   const bootBattle=()=>{
-    if(!battle){battle=media('prologue-bgm',.4);battle.preload='auto';battle.loop=true;battle.volume=.4;}
+    if(!battle){battle=media('prologue-bgm',.26);battle.preload='auto';battle.loop=true;battle.volume=.26;}
     return battle;
   };
   const badge=()=>{button.setAttribute('aria-pressed',String(!muted));button.textContent=muted?'音 OFF':'音 ON';};
@@ -20,7 +20,7 @@ window.makePrologueAudio=({button})=>{
   });
   return {apply(s,key){
     const next=s?.music||'';
-    button.hidden=!(/^(?:intro-|hello$)/.test(key));
+    button.hidden=!next&&!(/^(?:intro-|hello$)/.test(key));
     if(key==='hello')bootBattle();
     if(!s&&alarm){alarm.pause();alarm.currentTime=0;}
     if(next!==mood){mood=next;sync();}else if(!button.hidden)badge();

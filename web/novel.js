@@ -158,7 +158,7 @@
       if(!key)return null;
       return {v:2,story:storyRevision,chapter:i,key,base:item.base,applied:[],day:null,finished:item.finished};
     }
-    if(!Object.hasOwn(k,item.key)&&!(i===6&&item.finished&&completeKeys.has(item.key)))return null;
+    if(!Object.hasOwn(k,item.key)&&!(item.key==='intro-timeout'&&i===1)&&!(item.key.startsWith('chat-timeout:')&&k[item.key.slice(13)]?.choiceLook?.kind==='chat')&&!(i===6&&item.finished&&completeKeys.has(item.key)))return null;
     if(new Set(item.applied).size!==item.applied.length||item.applied.some(name=>!Object.hasOwn(k,name)||!Number.isFinite(k[name].gain)||k[name].gain<1))return null;
     return item;
   }
@@ -256,7 +256,43 @@
   }
   document.addEventListener('keydown', e => {if (['Tab','Enter',' '].includes(e.key)) keyboard=true});
   document.addEventListener('pointerdown', () => {keyboard=false}, {passive:true});
+  const battleFiles=['count-3','count-2','count-1','count-zero','card-01','card-02','card-03','dialogue-miruku'];
+  const battleReady=Promise.all(battleFiles.map(name=>{
+    const img=new Image();img.src='battle-assets/'+name+'.webp';return img.decode?.().catch(()=>{});
+  }));
+  const browserClock=typeof performance!=='undefined'&&typeof setTimeout==='function';
+  let battleTicket=0, timeoutTo='', pageList=[], pageIndex=0, afterPages, pendingCutIn=null;
+  const battleClock=browserClock?window.makeBattleClock({
+    show(stage){
+      const slot=by('battle-count'),img=by('battle-count-art');
+      slot.hidden=!stage;
+      if(stage){img.src='battle-assets/count-'+stage+'.webp';img.alt=stage==='zero'?'ZERO':stage;slot.dataset.stage=stage;}
+      else slot.dataset.stage='';
+    },
+    expire(){if(timeoutTo)navigate(timeoutTo);}
+  }):null;
+  function pageDialogue(line){
+    if(!document.createRange)return [line];
+    const words=by('words'), rect=document.createRange(), measured=[];
+    // Measure the real line wraps, including font, viewport, and Japanese punctuation.
+    const chars=Array.from(line);let offsets=[0];
+    for(const c of chars) offsets.push(offsets.at(-1)+c.length);
+    for(let i=0;i<chars.length;i++){
+      rect.setStart(words.firstChild,offsets[i]);rect.setEnd(words.firstChild,offsets[i+1]);
+      const top=rect.getBoundingClientRect().top;
+      if(i===0||Math.abs(top-measured.at(-1).top)>2)measured.push({top,at:i});
+    }
+    return measured.filter((_,i)=>i%2===0).map(({at},i)=>chars.slice(at,measured[i*2+2]?.at).join('').trim());
+  }
+  function showPage(){
+    by('words').textContent=pageList[pageIndex];
+    const more=pageIndex+1<pageList.length;
+    by('dialogue').disabled=!more&&!rendered?.next;
+    by('advance').hidden=!more&&!rendered?.next;
+    if(!more&&afterPages){const fire=afterPages;afterPages=null;fire();}
+  }
   function navigate(key) {
+    const round=++battleTicket;battleClock?.stop();timeoutTo='';afterPages=null;pageList=[];pageIndex=0;
     if(key==='title'){
       if(finished)clearSave();
       proAudio?.apply(null,key);current=key;viewMode='';by('game').dataset.cut='';++pictureTicket;stopPictureListeners();
@@ -281,6 +317,19 @@
     if(chapter===1&&(key==='set-message'||key==='set-paper')){
       dayChoice=key==='set-message'?'message':'paper';key=firstLiveKey;
     }
+    if(key==='intro-timeout'||key.startsWith('chat-timeout:')){
+      const intro=key==='intro-timeout';
+      const original=intro?'intro-battle':key.slice(13);
+      const source=packs[chapter].states[original];
+      const bad=source?.choices?.find(([,to])=>/bad/.test(to))?.[1];
+      const next=intro?'intro-reclip':bad;
+      if(source&&next)packs[chapter].states[key]={
+        art:source.art,mode:'live',speaker:'みるく',mood:'fail',pro:'timed-out',music:'battle',
+        line:intro?'待って、まだ何も答えてない。……私が黙ったところだけ、もう切り抜かれてる。':'待って、まだ話すから！　……だめだ。私が説明する前に、コメント欄が結論を決めちゃった。',
+        chat:[['ツン','……返事なし？'],['通り雨',intro?'黙ったとこだけ回ってる':'もう答え出たでしょ'],['ねむポテ','待って。話す時間くらいあげようよ']],
+        next
+      };
+    }
     let base=packs[chapter]?.states?.[key];
     if(key==='complete'){
       base={art:'epilogue', mood:'relief', speaker:'ゆい', count:true,
@@ -293,6 +342,8 @@
       key='unavailable';
       base={speaker:'',line:'第'+chapter+'章のシーンデータが見つかりません。',choices:[['タイトルへ','title']]};
     }
+    const cutIn=pendingCutIn;pendingCutIn=null;
+    if(cutIn!==null)base={...base,duel:'answer',portrait:cutIn};
     const s=chapter===1&&key==='flinch'?{
       ...base,
       line:dayChoice==='message'
@@ -374,11 +425,29 @@
     const finalChoices=finished&&!s.next&&!s.choices?[['タイトルへ','title']]:s.choices;
     by('choices').dataset.look=s.choiceLook?.kind||'';
     if(s.duel)prefetch('choice-faces');
+    const failure=finalChoices?.find(([,to])=>/bad/.test(to));
+    const timed=s.choiceLook?.kind==='chat'&&finalChoices?.length===3&&(key==='intro-battle'||!!failure);
+    const visualDialogue=s.speaker==='みるく'&&(timed||key==='intro-timeout'||key.startsWith('chat-timeout:')||(key.startsWith('intro-')&&s.mode==='live')||s.duel==='answer');
+    by('scene').dataset.timed=timed?'yes':'';
+    by('scene').dataset.frame=visualDialogue?'yes':'';
+    if(visualDialogue){
+      by('speaker').hidden=true;
+      pageList=pageDialogue(s.line||'');
+    }
+    if(timed&&key!=='intro-battle'){
+      proAudio?.apply({...s,music:'battle'},key);
+      by('game').dataset.cut='battle';by('cut-transition-word').textContent='反論開始';
+    }
+    if(s.pro==='timed-out'){
+      outcome.hidden=false;outcome.textContent='時間切れ';
+    }
     const boxes=(finalChoices||[]).map(([label,to],i)=>{
       const b=document.createElement('button');b.className='choice';b.type='button';
       b.style.setProperty('--i',i);
       const card=s.choiceLook?.rows[i];
-      if(card){
+      if(card&&timed){
+        b.className+=' image-choice';b.textContent=card[2];b.setAttribute('aria-label',card[1]+'：'+card[2]);
+      }else if(card){
         const [tile,name,line]=card;
         b.className+=' opponent-choice';
         const avatar=document.createElement('span');avatar.className='opponent-avatar';
@@ -391,14 +460,32 @@
         body.append(author,words);b.append(avatar,body);
         b.setAttribute('aria-label',name+'：'+line);
       }else b.textContent=label;
-      b.addEventListener('click',()=>navigate(to));return b;
+      b.addEventListener('click',()=>{if(!timed||!battleClock||battleClock.accept()){const select=()=>{if(round!==battleTicket)return;if(timed&&key!=='intro-battle')pendingCutIn=[6,9,10][i];navigate(to);};
+        if(timed&&battleClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches){b.dataset.picked='yes';setTimeout(select,130);}else select();}});return b;
     });
     by('choices').replaceChildren(...boxes);by('choices').hidden=!boxes.length;
-    if(keyboard)(boxes[0]||by('dialogue')).focus({preventScroll:true});
+    if(timed&&battleClock){
+      by('choices').hidden=true;
+      afterPages=()=>{
+        battleReady.then(()=>{
+          const enter=()=>{
+            if(round!==battleTicket)return;
+            timeoutTo=key==='intro-battle'?'intro-timeout':'chat-timeout:'+key;
+            by('choices').hidden=false;battleClock.start();
+            if(keyboard)boxes[0].focus({preventScroll:true});
+          };
+          const cut=by('game').dataset.cut==='battle';
+          const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(cut&&!reduced)setTimeout(()=>requestAnimationFrame(enter),640);else requestAnimationFrame(()=>requestAnimationFrame(enter));
+        });
+      };
+    }
+    if(pageList.length)showPage();else if(afterPages){const fire=afterPages;afterPages=null;fire();}
+    if(keyboard)(by('choices').hidden?by('dialogue'):boxes[0]||by('dialogue')).focus({preventScroll:true});
   }
   by('start').addEventListener('click',()=>navigate('again'));
   by('continue').addEventListener('click',continueScene);
   updateContinue();
-  by('dialogue').addEventListener('click',()=>{if(rendered?.next)navigate(rendered.next)});
+  by('dialogue').addEventListener('click',()=>{if(pageIndex+1<pageList.length){pageIndex++;showPage();return;}if(rendered?.next)navigate(rendered.next)});
   requestAnimationFrame(()=>{prefetch(introAndOne.hello.art);prefetch('prologue-wake')});
 })();

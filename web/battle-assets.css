@@ -1,0 +1,53 @@
+#battle-count{position:absolute;z-index:7;top:max(20px,env(safe-area-inset-top));inset-inline:0;margin:auto;width:min(62%,260px);height:clamp(55px,17svh,146px);pointer-events:none}
+#battle-count img{display:block;width:100%;height:100%;object-fit:contain}
+#scene[data-timed=yes] #talk-phase,#scene[data-timed=yes] #comments{display:none}
+#scene[data-timed=yes] #counter{visibility:hidden}
+#scene[data-timed=yes] #scene-art{filter:brightness(.58)}
+#scene[data-timed=yes] .actor-motion{visibility:hidden}
+#scene:is([data-frame=yes],[data-timed=yes]) #scene-layout{position:absolute;inset:0;display:block;padding:0;overflow:visible}
+#scene:is([data-frame=yes],[data-timed=yes]) .bottom-ui{position:absolute;inset:0;display:block;height:100%;width:100%;align-self:stretch}
+#scene[data-frame=yes] #scene-layout #dialogue{
+ position:absolute;inset:auto 0 max(38px,calc(env(safe-area-inset-bottom) + 27px));margin-inline:auto;
+ width:min(98%,640px);height:clamp(80px,25vw,136px);min-height:0;max-height:136px;
+ padding:0;border:0;border-radius:0;box-shadow:none;background:transparent url('battle-assets/dialogue-miruku.webp') center/100% 100% no-repeat;
+ transform:none;color:white;
+}
+#scene[data-frame=yes] #scene-layout #words{position:absolute;top:58%;left:15%;right:9%;transform:translateY(-50%);font-size:20px;line-height:1.18;font-weight:800;color:white;min-width:0}
+#scene[data-frame=yes] #scene-layout #advance{right:9%;bottom:18%;color:white}
+#scene[data-timed=yes] #scene-layout #choices{
+ position:absolute;top:20%;bottom:calc(max(38px,env(safe-area-inset-bottom) + 27px) + clamp(80px,25vw,136px) + 13px);
+ left:50%;translate:-50% 0;width:min(100%,650px);
+ display:grid;grid-template-rows:1fr 1fr 1fr;gap:0;align-items:center;justify-items:stretch;
+}
+#scene #scene-layout #choices[hidden]{display:none}
+#scene[data-timed=yes] #scene-layout #choices .image-choice{
+ position:relative;isolation:isolate;margin:0;display:grid;place-items:center;background:transparent;
+ border:0;border-radius:0;box-shadow:none;min-height:0;height:100%;max-height:154px;
+ width:88%;max-width:none;padding:0 8% 0 23%;font-size:clamp(18px,4.8vw,25px);line-height:1.18;font-weight:950;color:#fff;
+ animation:none;transform:none;transition:transform .36s cubic-bezier(.18,.9,.23,1.5);pointer-events:auto;
+}
+#choices .image-choice::before{
+ content:"";position:absolute;z-index:-1;inset:0;background:var(--skin) center/100% 100% no-repeat;pointer-events:none;
+}
+#scene[data-timed=yes] #scene-layout #choices .image-choice:nth-child(1){--skin:url('battle-assets/card-01.webp');--x:6px;--y:7px;--r:3deg;--base:-4deg;--d:2.35s;--delay:-.3s;--jump:-10px;--spin:5deg;justify-self:end;margin-right:1%;translate:0 -2px}
+#scene[data-timed=yes] #scene-layout #choices .image-choice:nth-child(2){--skin:url('battle-assets/card-02.webp');--x:4px;--y:4px;--r:-2deg;--base:3deg;--d:1.62s;--delay:-.85s;--jump:7px;--spin:-5deg;justify-self:start;margin-left:1%;translate:0 6px;color:#301222}
+#scene[data-timed=yes] #scene-layout #choices .image-choice:nth-child(3){--skin:url('battle-assets/card-03.webp');--x:7px;--y:9px;--r:2deg;--base:-2deg;--d:2.85s;--delay:-1.63s;--jump:-8px;--spin:4deg;justify-self:end;margin-right:3%;translate:0 11px;color:#301222}
+#scene[data-timed=yes] #scene-layout #choices .image-choice{rotate:var(--base);animation:card-float var(--d) var(--delay) ease-in-out infinite alternate}
+@keyframes card-float{from{transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y))) rotate(calc(-1 * var(--r)))}to{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@media(hover:hover){#scene[data-timed=yes] #scene-layout #choices .image-choice:hover{animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.09);z-index:2}}
+#scene[data-timed=yes] #scene-layout #choices .image-choice:is(:active,:focus-visible){animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.09);z-index:2}
+#scene[data-timed=yes] #scene-layout #choices .image-choice:active{transition-duration:.12s}
+@media(max-height:620px){
+ #battle-count{top:5px;height:13svh}
+ #scene[data-frame=yes] #scene-layout #dialogue{bottom:max(15px,env(safe-area-inset-bottom));height:78px}
+ #scene[data-timed=yes] #scene-layout #choices{top:16%;bottom:99px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #scene[data-timed=yes] #scene-layout #choices{width:min(95%,870px);grid-template:1fr / repeat(3,1fr);align-items:center;top:22%;bottom:87px}
+ #scene[data-timed=yes] #scene-layout #choices .image-choice{width:97%;height:82%;padding:0 5% 0 15%;font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ #scene[data-timed=yes] #scene-layout #choices .image-choice{animation:none;transition:none}
+ #scene[data-timed=yes] #scene-layout #choices .image-choice:is(:active,:focus-visible,:hover){transform:none}
+}
+#scene[data-timed=yes] #scene-layout #choices .image-choice[data-picked=yes]{animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.12);transition-duration:.13s;z-index:4}
