@@ -1,0 +1,31 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
+const root=path.join(__dirname,'../web'),file=p=>path.join(root,p),states={},window={};
+vm.runInNewContext(fs.readFileSync(file('milk-prologue.js'),'utf8'),{window});
+window.applyMilkPrologue({1:{states}});
+const expected=['intro-wake','intro-phone','morning-invite','morning-hesitate','morning-reply-thread','morning-okay','intro-coffee','morning-sticky','intro-alarm','morning-go'];
+let next=states['intro-gameover'].next;
+for (const key of expected) {
+ assert.equal(next,key);
+ const beat=states[key];
+ assert.equal(beat.morning,true); assert.equal(beat.mode,'room');
+ for (const k of ['music','choices','chat']) assert.equal(beat[k],undefined,key+' '+k);
+ assert.ok(fs.existsSync(file('art/'+beat.art+'.webp')),beat.art);
+ if(beat.voice)assert.ok(fs.statSync(file('audio/message53/'+beat.voice.slice(10)+'.mp3')).size>1000);
+ next=beat.next;
+}
+assert.equal(next,'day-setup');
+assert.match(states['morning-hesitate'].line,/オフコラボ、かぁ/);
+assert.match(states['morning-okay'].line,/ごまかせたかな。よかった/);
+assert.equal(states['intro-phone'].insert.history,0);
+assert.equal(states['morning-invite'].insert.history,1);
+assert.equal(states['morning-invite'].insert.messages.length,2);
+assert.equal(states['morning-reply-thread'].insert.history,2);
+assert.deepEqual(Array.from(states['morning-reply-thread'].insert.messages,x=>x[0]),['collab','collab','yui','collab']);
+assert.equal(expected.filter(k=>states[k].insert?.messages.slice(states[k].insert.history).some(x=>x[0]==='collab')).length,3);
+assert.ok(fs.statSync(file('audio/message53/arrive.mp3')).size>500);
+assert.equal(states['morning-sticky'].insert,undefined);
+assert.match(states['morning-sticky'].artAlt,/登録者10万人/);
+assert.equal(states['intro-alarm'].sound,'alarm');
+assert.equal(states['morning-go'].art,'prologue-alarm-final');
+assert.equal(states['morning-reply'].restoreAs,'morning-reply-thread');
+console.log('Morning: 3 unique incoming messages, chat history, hesitation before reply, relief and alarm: PASS');

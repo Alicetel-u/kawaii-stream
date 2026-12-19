@@ -1,0 +1,292 @@
+/* Two remote feeds: preserve the characters' eye-line above the controls. */
+#scene[data-collab]:not([data-collab=""]) .scene-art{object-position:84% 33%}
+#scene[data-collab]:not([data-collab=""]) #comments{
+ top:auto;right:12px;bottom:calc(var(--dialogue-bottom,30px) + 148px);
+ max-width:49%;gap:5px
+}
+#scene[data-collab][data-collab="meters"] #comments{bottom:calc(var(--dialogue-bottom,30px) + 158px)}
+#scene[data-collab-phase]:not([data-collab-phase=""]) #collab-caption{
+ position:absolute;z-index:5;left:12px;top:max(48px,calc(env(safe-area-inset-top) + 36px));margin:0;
+ padding:6px 10px;color:#fff8ee;background:#28152de8;border-left:4px solid #edac63;
+ box-shadow:0 3px 12px #140b1e55;border-radius:3px 10px 10px 3px;
+ font-weight:800;font-size:clamp(14px,4.1vw,20px)
+}
+#collab-caption[hidden],#collab-mixer[hidden],#collab-verdict[hidden]{display:none}
+#scene[data-collab-choices=yes] #scene-art{filter:brightness(.74)}
+#scene[data-collab-choices=yes] #comments{display:none}
+#scene[data-collab-choices=yes] #scene-layout{display:block;inset:0;padding:0;overflow:visible}
+#scene[data-collab-choices=yes] .bottom-ui{position:absolute;inset:0;display:block;pointer-events:none}
+#scene[data-collab-choices=yes] #choices{
+ position:absolute;pointer-events:none;inset:auto 0 max(40px,calc(env(safe-area-inset-bottom) + 22px));
+ display:grid;gap:12px;width:min(95%,560px);margin:0 auto;justify-items:center
+}
+#scene[data-collab-choices=yes] #choices .opponent-choice{
+ min-height:56px;width:90%;max-width:none;justify-self:start;pointer-events:auto;
+ padding:7px 12px;transition:transform .18s cubic-bezier(.18,.93,.3,1.24)
+}
+#scene[data-collab-choices=yes] #choices .opponent-choice:nth-child(2){justify-self:end}
+#scene[data-collab-choices=yes] #choices .opponent-choice:nth-child(3){justify-self:start;width:92%;margin-inline-start:3%}
+#scene[data-collab-choices=yes] .opponent-avatar{
+ width:44px;height:44px;border:1.5px solid #edac63;border-radius:9px;background:url("art/collab50-rino.webp") center/cover no-repeat;flex:none
+}
+#scene[data-collab-choices=yes] .opponent-name{display:none}
+#scene[data-collab-choices=yes] .opponent-line{
+ color:#25162a;font:800 clamp(18px,5.15vw,24px)/1.23 "Hiragino Sans","Yu Gothic",sans-serif
+}
+#scene[data-collab-choices=yes] #choices .opponent-choice::before{
+ border-color:#d284c1;border-radius:13px;box-shadow:0 4px 0 #57285075;background:#fff5f3;animation:none
+}
+#scene[data-collab-choices=yes] #choices .opponent-choice:nth-child(2)::before{border-color:#7bb8ab;background:#e9f8ef;rotate:1.35deg}
+#scene[data-collab-choices=yes] #choices .opponent-choice:nth-child(3)::before{border-color:#e4b977;background:#fff3da;rotate:-1.25deg}
+#scene[data-collab-choices=yes] #choices .opponent-choice:is(:active,:focus-visible){transform:translateY(-3px) scale(1.045)}
+#scene[data-collab-choices=yes] #choices[hidden]{display:none}
+#collab-mixer{
+ position:absolute;z-index:4;left:14px;top:48%;width:min(51%,280px);padding:7px 9px;
+ border:1px solid #77d9c2;border-radius:10px;background:#17212bed;color:#f6faf8;box-shadow:0 6px 16px #071b2455;
+ font:800 clamp(12px,3.2vw,15px)/1.3 sans-serif
+}
+#collab-mixer .collab-meter-row{display:grid;grid-template-columns:max-content 1fr;gap:8px;align-items:center}
+.collab-meter-row+.collab-meter-row{margin-top:6px}
+.collab-meter-row i{display:block;position:relative;height:6px;border-radius:2px;background:#444553;overflow:hidden}
+.collab-meter-row i::before{
+ content:"";position:absolute;inset:0 8% 0 0;background:repeating-linear-gradient(90deg,#6beebd 0 7px,#17212b 8px 10px);
+ transform-origin:left;animation:mic50 .56s steps(6,end) alternate infinite
+}
+#collab-mixer[data-meter=call] .collab-meter-row:first-child i::before,
+#collab-mixer[data-meter=desktop] .collab-meter-row:last-child i::before{display:none}
+#collab-mixer[data-meter=quiet] .collab-meter-row i::before{scale:.38 1}
+@keyframes mic50{from{transform:scaleX(.32)}to{transform:scaleX(1)}}
+#collab-verdict{
+ position:absolute;z-index:4;top:50%;left:50%;translate:-50%;width:min(75%,460px);height:clamp(65px,15svh,112px);object-fit:contain;pointer-events:none;
+ animation:collab-verdict-in 330ms cubic-bezier(.16,.9,.32,1.13) both
+}
+@keyframes collab-verdict-in{from{opacity:0;transform:scale(.66) rotate(-7deg)}to{opacity:1;transform:none}}
+@media(max-height:670px){#scene[data-collab-choices=yes] #choices{bottom:max(16px,env(safe-area-inset-bottom));gap:8px}#scene[data-collab-choices=yes] #choices .opponent-choice{min-height:51px}#collab-mixer{top:44%}}
+@media(orientation:landscape) and (max-height:520px){
+ #scene[data-collab-choices=yes] #choices{width:min(47%,455px);margin-inline:0 2%;left:auto;gap:7px}
+ #scene[data-collab-choices=yes] #choices .opponent-choice{width:100%;margin-inline:0}
+ #collab-mixer{top:auto;bottom:24%;max-width:36%}
+}
+@media(prefers-reduced-motion:reduce){.collab-meter-row i::before,#collab-verdict{animation:none}}
+
+#scene[data-collab-response=yes] #scene-art:not([data-loading]){
+ animation:collab-reply-snap .28s cubic-bezier(.2,.78,.36,1) both
+}
+@keyframes collab-reply-snap{
+ from{scale:1.052;translate:3px 0;filter:saturate(1.29)}
+ to{scale:1;translate:0;filter:none}
+}
+@media(prefers-reduced-motion:reduce){#scene[data-collab-response=yes] #scene-art:not([data-loading]){animation:none}}
+#scene[data-night-yui=yes] #scene-layout #choices:not([hidden]){
+ position:absolute;left:50%;bottom:calc(var(--morning-height) + max(42px,env(safe-area-inset-bottom) + 20px) + 11px);
+ translate:-50% 0;z-index:6;width:min(81%,450px);display:grid;gap:7px
+}
+#scene[data-night-yui=yes] #choices button{min-height:44px;pointer-events:auto}
+@media(orientation:landscape) and (max-height:500px){
+ #scene[data-night-yui=yes] #scene-layout #choices:not([hidden]){
+  left:22%;width:min(38vw,320px);bottom:max(18px,env(safe-area-inset-bottom));
+ }
+}
+
+/* Keep the cut-in frame in all three rounds, with the speaking character's plate. */
+#scene[data-frame=yes][data-battle-speaker=rino] #scene-layout #dialogue::before{
+ border-image-source:url("battle-assets/dialogue-rino53.webp");
+}
+#scene[data-collab-phase]:not([data-collab-phase=""]) #dialogue[aria-label="三択へ進む"] #advance{
+ font-size:16px;line-height:1.1;font-weight:800;color:#ffe1a9;letter-spacing:.05em;
+}
+#scene[data-frame=yes][data-battle-speaker=rino] #scene-layout #advance{color:#dcffba}
+/* The Rino art has deeper diagonal cuts than Milk's: keep the text within
+   its dark body, including the rotated lines on a 390px phone. */
+#scene[data-frame=yes][data-battle-speaker=rino] #scene-layout #words{
+ left:14%;right:14%;top:25%;
+}
+#scene[data-frame=yes][data-battle-speaker=rino] #scene-layout #advance{right:12%}
+
+/* Battle choices live outside the dialogue scroller: no inherited overflow,
+   shrink-to-fit, or bottom padding can move all three below the visible area. */
+#collab-choice-dock{position:absolute;inset:0;z-index:8;pointer-events:none}
+#collab-choice-dock #choices{
+ inset:auto 0 26px;inset-block-end:max(26px,calc(env(safe-area-inset-bottom) + 16px));
+ width:min(94%,526px);transform:none;translate:none;
+}
+#collab-choice-dock #choices .opponent-choice{
+ display:flex;align-items:center;text-align:left;gap:9px;position:relative;
+ isolation:isolate;background:none;border:0;box-shadow:none;
+ animation:none;touch-action:manipulation;
+}
+#collab-choice-dock .opponent-choice:focus-visible{outline-color:#edac63}
+@media(orientation:landscape) and (max-height:520px){
+ #collab-choice-dock #choices{top:auto;right:2%;left:auto;width:min(48%,500px);margin:0;bottom:max(16px,env(safe-area-inset-bottom))}
+}
+/* Use the same dialogue geometry as Miruku. Compensate only for the
+   clear margin (roughly 86/84px on the sides, 11/23px vertically) in Rino's
+   authored raster; leave the art, aspect ratio and nameplate intact. */
+#scene[data-frame=yes][data-battle-speaker=rino] #scene-layout #dialogue::before{
+ --rino-source-unit:calc(var(--frame-width) / 550);
+ left:calc(-86 * var(--rino-source-unit));right:calc(-84 * var(--rino-source-unit));
+ top:calc(-11 * var(--rino-source-unit));bottom:calc(-23 * var(--rino-source-unit));
+ --top-band:calc(91 * var(--rino-source-unit));
+ --bottom-band:calc(42 * var(--rino-source-unit));
+ border-image-width:calc(109 * var(--rino-source-unit)) 0 calc(76 * var(--rino-source-unit)) 0;
+ mask-image:linear-gradient(to bottom,#000 0 var(--top-band),transparent calc(var(--top-band) + 12px) calc(100% - var(--bottom-band) - 12px),#000 calc(100% - var(--bottom-band))),
+ linear-gradient(to right,#000 0 14%,#000c 20% 80%,#000 86%);
+}
+
+/* Wrong thumbnail is the live feed itself; not a sticker over a character's face. */
+#scene[data-collab=teaser] #scene-art{
+ object-fit:contain;object-position:50% 34%;background:#12051b;
+}
+#scene[data-collab=teaser] #comments{bottom:calc(var(--dialogue-bottom,22px) + var(--dialogue-h,246px) + 7px)}
+#collab-vs{
+ position:absolute;z-index:10;inset:0;overflow:hidden;isolation:isolate;
+ background:#101120;animation:collab-vs-out .92s ease-out both;
+}
+#collab-vs > div{
+ position:absolute;inset:0;background:url('battle-assets/collab55-vs-art.webp') center center / cover no-repeat;
+}
+.collab-vs-milk{clip-path:polygon(0 0,65% 0,37% 100%,0 100%);animation:vs-from-left .44s cubic-bezier(.12,.95,.26,1.05) both}
+.collab-vs-rino{clip-path:polygon(65% 0,100% 0,100% 100%,37% 100%);animation:vs-from-right .44s cubic-bezier(.12,.95,.26,1.05) both}
+.collab-vs-logo{
+ position:absolute;left:50%;top:58%;width:min(87%,510px);max-height:47%;object-fit:contain;
+ translate:-50% -50%;animation:vs-rino-logo .61s .12s cubic-bezier(.15,.8,.3,1) both;
+}
+@keyframes vs-from-left{0%{transform:translate3d(-112%,-13%,0) rotate(-9deg)}75%{transform:translate3d(2%,0,0)}100%{transform:none}}
+@keyframes vs-from-right{0%{transform:translate3d(112%,13%,0) rotate(9deg)}75%{transform:translate3d(-2%,0,0)}100%{transform:none}}
+@keyframes vs-rino-logo{
+ 0%{opacity:0;transform:scale(.35) rotate(-12deg)}
+ 40%{opacity:1;transform:scale(1.10) rotate(2deg)}
+ 65%{transform:scale(.99) rotate(-1deg)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes collab-vs-out{0%,83%{opacity:1}100%{opacity:0}}
+#scene[data-collab-choices=yes] #collab-caption{
+ max-width:calc(100% - 24px);overflow-wrap:anywhere;
+}
+
+@font-face{
+ font-family:"Dela Rino";src:url("fonts/DelaGothicOne-Rino58.woff") format("woff");
+ font-style:normal;font-weight:400;font-display:swap
+}
+#scene[data-collab-choices=yes] .decision-word{
+ font:400 clamp(19px,5.5vw,36px)/1.16 "Dela Rino","Hiragino Sans",sans-serif;
+ white-space:normal;overflow-wrap:anywhere;max-width:78%;padding:0;
+}
+#scene[data-collab-choices=yes] .decision-answer{width:min(calc(100% - 12px),590px)}
+/* Same accepted battle grammar as opening: art-led brief and timer, while
+   this opponent keeps her own portrait on the three illustrated cards. */
+@font-face{
+ font-family:"Dela Round";src:url("fonts/DelaGothicOne-Round60.woff") format("woff");
+ font-weight:400;font-style:normal;font-display:swap;
+}
+#collab-round{display:none}
+#battle-brief[data-rino]:not([data-rino=""]) #collab-round:not([hidden]){
+ display:flex;gap:clamp(2px,2vw,12px);justify-content:center;align-items:baseline;
+ margin:0 auto clamp(11px,2.1svh,18px);padding:0 4px;
+ color:#fff1c5;letter-spacing:.015em;
+ font:400 clamp(15px,4.25vw,23px)/1.15 "Dela Round","Kaisei Decol",sans-serif;
+ paint-order:stroke fill;-webkit-text-stroke:2px #23122e;
+ text-shadow:0 2px 0 #5f2449,0 3px 7px #09020c;
+}
+.collab-round-opponent{color:#a8fff2;transform:skewX(-7deg)}
+.collab-round-split{color:#ffa9d0}
+#scene[data-collab-choices=yes][data-timed=yes] #collab-caption{
+ top:max(calc(17svh + 23px),calc(env(safe-area-inset-top) + 86px));left:50%;translate:-50% 0;
+ width:max-content;white-space:normal;text-align:center;
+}
+#scene[data-collab-choices=yes] #collab-choice-dock #choices:not([hidden]){
+ inset:auto 0 max(18px,calc(env(safe-area-inset-bottom) + 12px));
+ width:min(94%,540px);height:clamp(196px,38svh,328px);display:grid;
+ grid-template:repeat(3,minmax(0,1fr)) / 1fr;gap:clamp(7px,1.2svh,13px);
+ align-items:stretch;justify-items:stretch;overflow:visible
+}
+#collab-choice-dock .rino-timed-choice{
+ --skin:url('battle-assets/card-01.webp');--spin:-3deg;--x:3px;--y:4px;--r:.75deg;
+ --d:1.63s;--delay:-.2s;--lift:-8px;--press:2deg;--anchor:58%;
+ position:relative;display:block;pointer-events:auto;touch-action:manipulation;
+ width:91%;max-width:none;min-height:0;height:100%;margin:0;padding:0;
+ align-self:stretch;justify-self:start;background:none;color:white;border:none;
+ filter:none;box-shadow:none;transform:none;animation:none;transition:none;
+ -webkit-tap-highlight-color:transparent
+}
+#collab-choice-dock .rino-timed-choice:nth-child(2){
+ --skin:url('battle-assets/card-02.webp');--spin:2.7deg;--x:3px;--y:7px;--r:1.2deg;
+ --d:2.17s;--delay:-.72s;--lift:-10px;--press:-3deg;--anchor:45%;
+ width:87%;justify-self:end
+}
+#collab-choice-dock .rino-timed-choice:nth-child(3){
+ --skin:url('battle-assets/card-03.webp');--spin:-1.6deg;--x:6px;--y:3px;--r:-1deg;
+ --d:2.62s;--delay:-1.42s;--lift:-7px;--press:3deg;--anchor:52%;
+ width:93%;justify-self:center
+}
+#collab-choice-dock .rino-timed-choice::before{content:none}
+.rino-card-face{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ padding:0 12% 0 11%;gap:clamp(5px,1.6vw,10px);background:var(--skin) center/100% 100% no-repeat;
+ transform-origin:var(--anchor) center;rotate:var(--spin);pointer-events:none;
+ animation:card-float var(--d) var(--delay) ease-in-out infinite alternate;
+ transition:transform .23s cubic-bezier(.18,.9,.24,1.35)
+}
+.rino-card-avatar{
+ width:clamp(33px,9.5vw,49px);aspect-ratio:1;object-fit:cover;object-position:center;
+ flex:none;border-radius:23%;border:1.5px solid #ffe9b0;box-shadow:0 2px 7px #150721b3;
+}
+#collab-choice-dock .rino-timed-choice:nth-child(2) .rino-card-label{color:#27162f;-webkit-text-stroke:1.4px #fff4e9;text-shadow:none}
+.rino-card-label{
+ color:#fff;line-height:1.16;text-align:center;overflow-wrap:anywhere;
+ font:400 clamp(18px,4.7vw,25px)/1.16 'Dela Rino','Hiragino Sans',sans-serif;
+ paint-order:stroke fill;-webkit-text-stroke:2.5px #211125;
+ text-shadow:0 2px 3px #1a0b21;max-width:100%;
+}
+@media(hover:hover){
+ #collab-choice-dock .rino-timed-choice:hover .rino-card-face{animation:none;transform:translateY(var(--lift)) rotate(var(--press)) scale(1.075)}
+}
+#collab-choice-dock .rino-timed-choice:is(:active,:focus-visible) .rino-card-face{
+ animation:none;transform:translateY(var(--lift)) rotate(var(--press)) scale(1.075)
+}
+#collab-choice-dock .rino-timed-choice:focus-visible{outline:2px solid #ffe8a1;outline-offset:2px}
+@media(orientation:landscape) and (max-height:520px){
+ #scene[data-collab-choices=yes] #collab-choice-dock #choices:not([hidden]){
+  inset:auto 0 max(13px,env(safe-area-inset-bottom));margin:auto;width:min(93%,1024px);
+  height:clamp(61px,25svh,116px);grid-template:1fr / repeat(3,minmax(0,1fr));gap:8px
+ }
+ #collab-choice-dock #choices .rino-timed-choice{width:100%}
+ #scene[data-collab-choices=yes][data-timed=yes] #collab-caption{top:max(17svh,58px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #collab-choice-dock .rino-card-face{animation:none;transition:none}
+ #collab-choice-dock .rino-timed-choice:is(:active,:focus-visible) .rino-card-face{transform:none}
+}
+
+/* Stage rhythm matches the first battle: staggered cards in the playfield,
+   not a stack pinned to the floor. Space around the eyes stays open. */
+#scene[data-collab-choices=yes][data-timed=yes] #collab-caption{
+ top:max(7.4%,calc(env(safe-area-inset-top) + 41px));left:50%;translate:-50% 0;
+ z-index:6;width:min(93%,510px);min-height:clamp(42px,7.1svh,66px);
+ display:grid;place-items:center;padding:6px 9% 8px;margin:0;
+ border:0;border-radius:0;box-shadow:none;
+ background:transparent url('battle-assets/decision-plate.webp') center / 100% 100% no-repeat;
+ color:#fff6e9;paint-order:stroke fill;-webkit-text-stroke:1.7px #2c1121;
+ text-shadow:0 2px 0 #661345;
+ font:400 clamp(16px,4.35vw,24px)/1.15 'Dela Rino','Hiragino Sans',sans-serif;
+ letter-spacing:-.035em;text-wrap:balance;text-align:center;pointer-events:none;
+}
+#scene[data-collab-choices=yes]:has(#decision:not([hidden])) #collab-caption{visibility:hidden}
+#scene[data-collab-choices=yes] #collab-choice-dock #choices:not([hidden]){
+ inset:36.5% 0 max(12.25%,calc(env(safe-area-inset-bottom) + 22px));height:auto;
+ align-items:center;gap:0;
+}
+#collab-choice-dock #choices .rino-timed-choice{
+ height:min(12.15svh,124px);align-self:center;
+}
+#collab-choice-dock #choices .rino-timed-choice:nth-child(1){width:91%;margin-inline-start:2%}
+#collab-choice-dock #choices .rino-timed-choice:nth-child(2){width:86%;margin-inline-end:1%}
+#collab-choice-dock #choices .rino-timed-choice:nth-child(3){width:95%;margin-inline-start:0}
+.rino-card-label{font-size:clamp(18px,4.55vw,24px);letter-spacing:-.025em;text-wrap:balance}
+@media(orientation:landscape) and (max-height:520px){
+ #scene[data-collab-choices=yes] #collab-choice-dock #choices:not([hidden]){
+  inset:auto 0 max(13px,env(safe-area-inset-bottom));height:clamp(61px,25svh,116px);gap:8px;
+ }
+ #collab-choice-dock #choices .rino-timed-choice:nth-child(n){height:100%;width:100%;margin-inline:0}
+ #scene[data-collab-choices=yes][data-timed=yes] #collab-caption{top:max(15px,4svh);width:min(58%,420px)}
+}

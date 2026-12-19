@@ -1,64 +1,80 @@
-window.applyMilkPrologue=packs=>{
+window.applyMilkPrologue = packs => {
  const s=packs[1].states;
- // Owner's assignment table, by scene rather than by matching on dialogue.
- // Null means a dedicated source is missing. Do not borrow from another scene.
- const art=Object.freeze({opening:'prologue-fire', battle:null, spread:null,
-   postpone:null, unsub:null, empty:'prologue-empty', wake:'prologue-wake', coffee:'prologue-coffee'});
- const script={
- "hello": "はぁ？炎上してるんだけど！",
- "intro-clip": "切り抜き動画が回ってる。私が『初見は黙って』って言ったところだけ切り取られてる",
- "intro-battle": "私に言ってるなら、私が返す！",
- "choice1": "コメントを読み上げただけ。私の意見じゃない",
- "choice2": "元動画を見て。前後があるから",
- "choice3": "初見の子を守るために注意した",
- "intro-reply-a": "コメントを読み上げただけ。私の意見じゃない。読み上げたあと、やめてって言った",
- "intro-reply-b": "元動画を見て。前後があるから。……あれ、今開いたら『処理中』って出る。消してないのに",
- "intro-reply-c": "初見の子を守るために注意した。その子が黙っちゃったから、私が言ったの",
- "intro-fix": "元動画が見られるようになったら、該当するところを固定する。ちょっと待って",
- "intro-reclip": "え、もう一本？　『炎上中のみるく、初見にキレる』……今の私じゃん",
- "intro-cancel": "ごめん。明日のコラボ配信、延期させて",
- "intro-erased": "二人で練習して、告知も出したのに……",
- "intro-unsub": "登録者が減ってる。常連さんまで『もう見に来ない』って言ってる",
- "intro-bad": "こんばんは、みるくです。……あれ、隣の席、空っぽのまま",
- "intro-wake": "……っ！",
- "intro-phone": "夢か。スマホを見ても、コラボ延期の連絡なんて来てない。よかった",
- "intro-coffee": "コーヒー熱い。落ち着こう。私はゆい。大学がない日はバイトしてる。今日は倉庫",
- "intro-name": "夜は『みるく』って名前で配信してる。登録者は1万人。目標は10万人",
- "intro-offline": "オフコラボはしない。聞かれたら『電波の外では溶けちゃう』って答える",
- "intro-alarm": "うわ、バイトのアラーム！　軍手、鍵、よし。行ってきます！"
-};
- const live=(line,next,chat=[],extra={})=>({art:art.opening,speaker:'みるく',mode:'live',mood:'shock',line,next,chat,...extra});
- const room=(art,line,next,extra={})=>({art,speaker:'ゆい',mode:'room',mood:'relief',line,next,...extra});
- s.hello=live(script["hello"],'intro-clip',[
-  ['通り雨','切り抜きから来た'],['ツン','今めっちゃ回ってる'],['ねむポテ','みるく、一回落ち着こ'],['初見しずく','これ、本人の枠？']],{mark:'💢'});
- s['intro-clip']=live(script["intro-clip"],'intro-battle',[
-  ['初見しずく','声、本人だよね？'],['ハル','前後も見たい'],['ツン','じゃあ元配信どこ？'],['通り雨','常連だけ残したいんでしょ']]);
- s['intro-battle']=live(script["intro-battle"],'intro-choice',[
-  ['初見しずく','どう聞いても本人の声じゃん'],['ツン','なんで元配信が見られないの？'],['通り雨','常連だけ残したいんでしょ'],['ハル','一人ずつ聞こうよ']
- ]);
- s['intro-choice']=live('',undefined,s['intro-battle'].chat,{art:art.battle,pro:'battle',duel:'challenge',music:'battle',cut:'battle',choices:[
-  [script.choice1,'intro-reply-a'],[script.choice2,'intro-reply-b'],[script.choice3,'intro-reply-c']
- ],choiceLook:{kind:'chat',rows:[
-  [2,'初見しずく','どう聞いても本人の声じゃん'],[0,'ツン','なんで元配信が見られないの？'],[1,'通り雨','常連だけ残したいんでしょ']
- ]}});
+ const A={open:'prologue-fire',fight:'prologue-battle-final',clip:'prologue-spread-final',
+   cancel:'prologue-cancel-final',drop:'prologue-drop-final',empty:'prologue-empty',
+   wake:'prologue-wake',room:'prologue-coffee',alarm:'prologue-alarm-final'};
+ const milk=(art,line,next,chat=[],extra={})=>({art,line,next,chat,mode:'live',speaker:'みるく',mood:'shock',...extra});
+ const yui=(art,line,next,extra={})=>({art,line,next,mode:'room',speaker:'ゆい',mood:'relief',...extra});
+ // Only the dream battle is revised. The wake and day paths keep their v6 lines.
+ const headline={type:'news',label:'切り抜き',title:'みるく、初見を出禁に',thumb:'arashi-prior-clip'};
+ const critics=[['初見しずく','初見って出禁になるの？'],['ツン','どうせ言い訳でしょ'],['通り雨','切り抜き見て来た']];
+ s.hello=milk(A.open,'はぁ？炎上してるんだけど！','intro-clip',[],{mark:'💢',music:'battle'});
+ s['intro-clip']=milk(A.open,'出禁にしたの、荒らしだよ！\n初見さんじゃない！','intro-choice',[],{storyFlash:headline,music:'battle'});
+ s['intro-battle']={...s['intro-clip']}; // Existing saves at the old setup line.
+ s['intro-choice']=milk(A.fight,'',undefined,critics,{
+   pro:'battle',duel:'challenge',music:'battle',cut:'battle',
+   choices:[['元動画をぶつける！','intro-reply-a'],['煽りに噛みつく！','intro-reply-b'],['出禁をネタにする！','intro-reply-c']],
+   choiceLook:{kind:'chat',rows:[[2,...critics[0]],[0,...critics[1]],[1,...critics[2]]]}
+ });
  const replies=[
-  [script["intro-reply-a"],[['初見しずく','え、続きあるの？'],['ねむポテ','そう、そこが切れてる']]],
-  [script["intro-reply-b"],[['ハル','こっちでも処理中だ'],['ツン','削除じゃないなら待つ']]],
-  [script["intro-reply-c"],[['通り雨','守ろうとしてたの？'],['ねむポテ','その子の名前は探さなくていいよ']]]
+   {id:'a',line:'元動画、今から流すから。おまえら逃げんなよ！',quote:'おまえら逃げんなよ！',headline:'みるく、リスナーに「おまえら逃げんなよ！」',chat:[['ハル','元動画きた'],['ツン','え、こっち見た？']]},
+   {id:'b',line:'まだ何も見てないだろ！ 一回黙って見ろ！',quote:'黙って見ろ！',headline:'みるく、意見したリスナーに「黙って見ろ！」',chat:[['ツン','どうせ言い訳でしょ'],['ねむポテ','おお、真正面から返した']]},
+   {id:'c',line:'本日、出禁祭りでーす！ 荒らし限定ね！',quote:'本日、出禁祭りでーす！',headline:'みるく、炎上中に「出禁祭り」開催',chat:[['初見しずく','初見だけど残るｗ'],['ハル','荒らし限定なの草']]}
  ];
- replies.forEach(([line,chat],i)=>s['intro-reply-'+['a','b','c'][i]]=live(line,'intro-fix',chat,{art:art.battle,pro:'battle',duel:'answer',music:'battle',portrait:[6,9,10][i],mood:'evasive'}));
- s['intro-fix']=live(script["intro-fix"],'intro-reclip',[
-  ['ハル','待ってる'],['ツン','え、いまの場面も切り抜かれてる'],['初見しずく','また？']],{art:art.battle,pro:'battle',music:'battle'});
- s['intro-reclip']=live(script["intro-reclip"],'intro-cancel',[
-  ['通り雨','元の動画を探してたのに、こっちが先に出た'],['ねむポテ','いったん閉じよう'],['ツン','また切り抜かれてる'],['初見しずく','今の配信まで回ってきた']],{art:art.spread,pro:'reclip',music:'battle',mark:'💧'});
- s['intro-cancel']=live(script["intro-cancel"],'intro-erased',[],{art:art.postpone,pro:'cancel',mood:'fail'});
- s['intro-erased']=live(script["intro-erased"],'intro-unsub',[],{art:art.postpone,pro:'cancel',mood:'fail'});
- s['intro-unsub']=live(script["intro-unsub"],'intro-bad',[['ハル','戻ってきたら話そう']],{art:art.unsub,pro:'cancel',mood:'fail',demoSubs:8600});
- s['intro-bad']=live(script["intro-bad"],'intro-wake',[],{art:art.empty,pro:'bad',mood:'fail',demoSubs:8600});
- s['intro-wake']=room(art.wake,script["intro-wake"],'intro-phone',{pro:'wake',cut:'wake',mood:'shock',mark:'💧'});
- s['intro-phone']=room(art.wake,script["intro-phone"],'intro-coffee');
- s['intro-coffee']=room(art.coffee,script["intro-coffee"],'intro-name');
- s['intro-name']=room(art.coffee,script["intro-name"],'intro-offline');
- s['intro-offline']=room(art.coffee,script["intro-offline"],'intro-alarm');
- s['intro-alarm']=room(art.coffee,script["intro-alarm"],'day-setup',{pro:'alarm',sound:'alarm',mood:'shock',mark:'💧'});
+ for(const reply of replies){
+   const k='intro-reclip-'+reply.id;
+   s['intro-reply-'+reply.id]=milk('arashi-reply-'+reply.id,reply.line,k,reply.chat,{pro:'battle',duel:'answer',music:'battle',replyImpact:true});
+   s[k]=milk('arashi-reclip','切り抜き早すぎんだろ！','intro-spill',[
+     ['ねむポテ','今の配信も切られた'],['通り雨','もう回ってる'],
+   ],{pro:'rapid-clip',music:'battle',storyFlash:{type:'news',label:'新着の切り抜き',title:reply.headline,quote:reply.quote,thumb:'arashi-reply-'+reply.id}});
+ }
+ s['intro-timeout']=milk('arashi-reclip','黙ってても切り抜くの！？','intro-spill',[
+   ['ツン','返事なし？'],['ねむポテ','まだ話してないよ'],
+ ],{pro:'rapid-clip',music:'battle',storyFlash:{type:'news',label:'新着の切り抜き',title:'みるく、炎上にだんまり',thumb:A.fight}});
+ s['intro-spill']=milk('arashi-spill','待って。あの子は関係ないでしょ！','intro-cancel',[
+   ['通り雨','さっきのも切り抜かれてる'],
+   ['初見しずく','コラボ相手の枠まで荒れてる'],
+   ['ねむポテ','なんで相手まで叩くの？'],
+ ],{pro:'spill',music:'battle',mood:'shock'});
+ // The next scene intentionally has no music: cut the battle track as the mail appears.
+ const cancelled={type:'dm',label:'リノからの通知',title:'ごめん。明日の配信、いったんなしで'};
+ s['intro-cancel']=milk('arashi-cancel','……え。明日、楽しみにしてたのに','intro-gameover',[],{pro:'cancel',mood:'fail',storyFlash:cancelled});
+ // Safely resume old saves without reintroducing obsolete story sentences.
+ for(const k of ['intro-erased','intro-unsub','intro-bad'])s[k]={...s['intro-cancel']};
+ for(const k of ['intro-fix','intro-reclip'])s[k]={...s['intro-reclip-a']};
+ s['intro-gameover']={art:'arashi-cancel',line:'',next:'intro-wake',mode:'room',pro:'gameover',mood:'fail'};
+ const room={wake:'yui-morning-wake56',relief:'yui-morning-relief56',desk:'yui-morning-desk56',alarm:'yui-morning-alarm56',
+   phone:'yui-morning-chat-phone',goal:'yui-morning-goal-written',door:'prologue-alarm-final'};
+ const beat=(art,line,next,more={})=>yui(art,line,next,{morning:true,...more});
+ const collabGreeting='今日のコラボ、よろしく！\n夜に通話つなぐね';
+ const collabAsk='そうだ、今度オフコラボしない？';
+ const collabAnswer='オフはごめん！\nみるく、電波の外だと溶けちゃうから。\n今日みたいに通話で遊ぼ！';
+ const collabYes='じゃあ電波で！ 夜ね〜';
+ const fromRino=line=>['collab',line];
+ const inbox=[fromRino(collabGreeting),fromRino(collabAsk)];
+ const phone=(kind,messages,history,arrivals)=>({kind,label:'リノ',messages,history,arrivals});
+ s['intro-wake']=beat(room.wake,'……っ！ スマホ、どこ！？','intro-phone',{
+   pro:'wake',cut:'wake',mood:'shock'});
+ s['intro-phone']=beat(room.phone,'……よかった。中止になってない。夢か……','morning-invite',{
+   insert:phone('phone',[inbox[0]],0,[0])});
+ s['morning-invite']=beat(room.phone,'','morning-hesitate',{insert:phone('thread',inbox,1,[560])});
+ s['morning-hesitate']=beat('yui-morning-hesitate56','オフコラボ、かぁ……。どう返そ。','morning-reply-thread',{
+   voice:'morning53-hesitate',mood:'evasive'});
+ s['morning-reply-thread']=beat(room.phone,'','morning-okay',{insert:phone('thread',
+   [...inbox,['yui',collabAnswer],fromRino(collabYes)],2,[250,1100])});
+ s['morning-okay']=beat(room.relief,'……ごまかせたかな。よかった。','intro-coffee',{voice:'morning53-relief'});
+ s['intro-coffee']=beat(room.desk,'……熱っ。\nはぁ、やっと目ぇ覚めた。','morning-sticky');
+ s['morning-sticky']=beat(room.goal,'十万人。……口に出すと、まだ遠いな','intro-alarm',{artAlt:'モニターの付箋に、手書きで登録者10万人と書いてある。'});
+ s['intro-alarm']=beat(room.alarm,'おっ！ バイトの時間だっ！','morning-go',{
+   pro:'morning-alarm',sound:'alarm',mood:'shock'});
+ s['morning-go']=beat(room.door,'軍手、鍵、よし。行ってきます！','day-setup',{pro:'morning-door'});
+ // Map outgoing beat keys to the revised scene instead of restoring deleted narration.
+ const retired={
+   'morning-relief':'intro-phone','morning-type':'morning-hesitate','morning-reply':'morning-reply-thread',
+   'morning-agree':'morning-reply-thread','intro-offline':'morning-invite','intro-mug':'intro-coffee',
+   'intro-name':'morning-sticky','morning-count':'morning-sticky',
+   'morning-entry':'morning-go','morning-promise':'morning-go',
+ };
+ for(const [old,current] of Object.entries(retired))s[old]={...s[current],restoreAs:current};
+
 };

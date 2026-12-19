@@ -3,20 +3,27 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
-<meta name="game-build" content="2026-12-18-miruku-original-frame">
+<script>
+  // A true portrait viewport on desktops, not desktop CSS squeezed narrower.
+  if (window.top === window && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.documentElement.style.visibility = 'hidden';
+    location.replace(new URL('desktop.html' + location.search + location.hash, location.href));
+  }
+</script>
+<meta name="game-build" content="2026-12-18-arashi-fate-logo">
 <title>可愛い配信者なら、何したっていいよね？！</title>
 <link rel="stylesheet" href="novel.css">
 <link rel="stylesheet" href="art-framing.css">
 <link rel="stylesheet" href="title-logo.css">
 <link rel="stylesheet" href="blocks.css">
 <link rel="stylesheet" href="title-supplied.css">
-<link rel="stylesheet" href="battle-assets.css">
+<link rel="stylesheet" href="battle-assets.css?v=touch1">
 <link rel="stylesheet" href="prologue.css?v=art-map">
 <link rel="stylesheet" href="opening-progress.css">
 <link rel="preload" href="fonts/KaiseiDecol-Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="dialogue-font.css">
 <link rel="stylesheet" href="dialogue-frame.css?v=original-frame">
-<link rel="preload" href="title-assets/title-art-final.jpg" as="image">
+<link rel="preload" href="title-assets/title-art-arashi43.webp" as="image">
 <script defer src="chapter2.js"></script>
 <script defer src="chapter3.js"></script>
 <script defer src="chapter4.js"></script>
@@ -32,17 +39,36 @@
 <script defer src="milk20-late.js"></script>
 <script defer src="milk-talk-battle.js"></script>
 <script defer src="milk-choice-look.js"></script>
-<script defer src="milk-prologue.js"></script>
-<script defer src="prologue-audio.js"></script>
-<script defer src="battle-voice.js"></script>
-<script defer src="opening-audio.js"></script>
-<script defer src="battle-clock.js"></script>
-<script defer src="novel.js"></script>
+<script defer src="milk-prologue.js?v=yui56"></script>
+<script defer src="work-shifts50.js?v=spoken51"></script>
+<script defer src="collab50-data.js?v=round58"></script>
+<script defer src="collab56-speech.js?v=56"></script>
+<script defer src="collab50.js?v=faceoff57"></script>
+<script defer src="prologue-audio.js?v=collab50"></script>
+<script defer src="battle-voice.js?v=launch57"></script>
+<script defer src="opening-audio.js?v=faceoff57"></script>
+<script defer src="battle-launch.js?v=60"></script>
+<script defer src="decision.js?v=48"></script>
+<script defer src="novel.js?v=rino60"></script>
 <script defer src="title-compose.js"></script>
+<link rel="stylesheet" href="opening-final.css?v=pick42">
+<link rel="stylesheet" href="arashi-battle.css?v=spill41">
+<link rel="stylesheet" href="rich-pip.css?v=priorclip44">
+<link rel="stylesheet" href="battle-gate.css?v=1">
+<link rel="stylesheet" href="fate-logo.css?v=59">
+<link rel="stylesheet" href="morning.css?v=yui59">
+<link rel="stylesheet" href="collab50.css?v=rino60">
+<link rel="stylesheet" href="decision.css?v=48">
+<link rel="preload" href="fonts/DelaGothicOne-Rino58.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/DelaGothicOne-Decision.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="morning-assets/dialogue-yui.webp" as="image">
+<link rel="preload" href="battle-assets/fate57-crest.webp" as="image">
+<link rel="preload" href="art/arashi-prior-clip.webp" as="image">
+<link rel="preload" href="fonts/DelaGothicOne-Choices.woff" as="font" type="font/woff" crossorigin>
 </head><body>
 <main id="game">
   <section id="boot-gate" aria-label="ゲームを起動">
-    <img id="boot-art" src="title-assets/title-art-final.jpg" alt="" aria-hidden="true">
+    <img id="boot-art" src="title-assets/title-art-arashi43.webp" alt="" aria-hidden="true">
     <button id="boot-start" type="button" disabled>タップして起動</button>
     <div id="boot-meter" role="progressbar" aria-label="起動中" hidden>
       <img class="boot-frame" src="battle-assets/progress-bar-cute-transparent.webp" alt="">
@@ -50,7 +76,7 @@
     </div>
   </section>
   <section id="title" aria-label="タイトル">
-    <img class="scene-art" id="title-art" src="title-assets/title-art-final.jpg" alt="こちらへ身を乗り出す、みるくとゆい">
+    <img class="scene-art" id="title-art" src="title-assets/title-art-arashi43.webp" alt="こちらへ身を乗り出す、みるくとゆい">
     <p class="art-note" id="title-art-note" hidden>タイトル画像は未収録</p>
     <div class="title-stack">
       <h1 class="game-logo"><span class="title-visually-hidden">可愛い配信者なら、何したっていいよね？！</span><canvas aria-hidden="true" id="title-mark" width="900" height="478" data-src="title-assets/logo-nb.jpg"></canvas></h1>
@@ -69,18 +95,65 @@
       <span class="reaction-spark s1">✦</span><span class="reaction-spark s2">✧</span><span class="reaction-spark s3">✦</span>
     </div>
     <div class="stream-frame" aria-hidden="true"></div>
+    <aside id="opening-story-flash" aria-live="polite" aria-atomic="true" hidden>
+      <div id="opening-story-inset" aria-hidden="true" hidden>
+        <div class="clip-display"><img id="opening-story-thumb" alt=""></div>
+        <span class="clip-screen-mark">▶</span><i class="clip-ui-progress"></i>
+      </div>
+      <div class="story-envelope" aria-hidden="true"></div>
+      <div class="story-copy">
+        <span id="opening-story-source"></span>
+        <strong id="opening-story-title"></strong>
+      </div>
+      <span id="opening-story-quote" aria-hidden="true"></span>
+    </aside>
+    <div id="morning-insert" role="group" aria-label="スマホのメッセージ" hidden>
+      <div class="morning-phone-header"><span class="morning-phone-notch" aria-hidden="true"></span><div class="morning-phone-contact"><span class="morning-contact-icon" aria-hidden="true"></span><strong id="morning-insert-label"></strong></div></div>
+      <ol id="morning-thread" aria-live="polite" aria-relevant="additions text" aria-label="チャットの履歴"></ol>
+      <div class="morning-phone-footer" aria-hidden="true"><span>＋</span><span class="morning-phone-input"><span class="message-idle">メッセージ</span><span class="message-typing">リノが入力中<span aria-hidden="true">…</span></span></span><span>➤</span></div>
+    </div>
     <div id="talk-portrait" aria-hidden="true" hidden></div>
     <p id="talk-phase" hidden></p>
-    <div id="battle-count" role="timer" hidden><img id="battle-count-art" alt=""></div>
+    <div id="battle-count" aria-hidden="true" hidden><img id="battle-count-art" alt=""></div>
+    <section id="battle-brief" aria-label="運命の3択" hidden>
+      <div class="battle-brief-copy fate-copy">
+        <p id="collab-round" aria-live="polite" hidden><span class="collab-round-opponent">VS RINO</span><span class="collab-round-split">／</span><span id="collab-round-number"></span></p>
+        <h2 id="battle-brief-title" aria-label="運命の3択"><img id="battle-brief-art" class="fate-logo" src="battle-assets/fate57-crest.webp" alt="運命の3択" width="1000" height="640" draggable="false"></h2>
+        <p class="fate-instruction">GO! のあと、好きな返しを選んでね。</p>
+      </div>
+      <button type="button" id="brief-start" aria-label="バトル開始"><img src="battle-assets/arashi-fate-start.webp" alt="" draggable="false"></button>
+    </section>
     <div id="battle-launch" aria-hidden="true" hidden><img id="battle-launch-art" alt=""></div>
+    <aside id="decision" aria-label="選択確定" hidden>
+      <div class="decision-stage">
+        <img class="decision-sticker" src="battle-assets/miruku-decides.webp" alt="" draggable="false">
+        <p class="decision-call">これに決めた！</p>
+        <div class="decision-answer" id="decision-answer" role="status" aria-atomic="true" hidden>
+          <img src="battle-assets/decision-plate.webp" alt="" draggable="false">
+          <span id="decision-word" class="decision-word"></span>
+        </div>
+      </div>
+    </aside>
     <p id="prologue-result" hidden></p>
+    <button type="button" id="game-over" aria-label="ゲームオーバー。タップして進む" hidden><img src="battle-assets/game-over-final.webp" alt="GAME OVER"><span>タップして進む</span></button>
     <p id="work-cue" hidden>バイト中</p>
+    <p id="collab-caption" hidden></p>
+    <div id="collab-vs" aria-label="みるく VS RINO" hidden>
+      <div class="collab-vs-milk"></div><div class="collab-vs-rino"></div>
+      <img class="collab-vs-logo" src="battle-assets/collab55-vs-logo.webp" alt="VS RINO">
+    </div>
+    <div id="collab-mixer" hidden aria-label="同時に反応する二本の音量バー">
+      <div class="collab-meter-row"><span>PC全体音</span><i aria-hidden="true"></i></div>
+      <div class="collab-meter-row"><span>通話</span><i aria-hidden="true"></i></div>
+    </div>
+    <img id="collab-verdict" src="battle-assets/game-over-final.webp" alt="GAME OVER" hidden>
+    <div id="collab-choice-dock"></div>
     <div class="scene-layout" id="scene-layout">
     <div class="live-ui" id="live-ui">
       <div id="counter" class="badge" hidden></div>
       <ul id="comments" aria-live="polite" aria-label="配信コメント" tabindex="0"></ul>
     </div>
-    <div class="bottom-ui">
+    <div class="bottom-ui" id="novel-choice-dock">
     <div id="choices" aria-label="選択肢" hidden></div>
     <button type="button" id="dialogue" aria-label="台詞を送る">
       <span id="speaker"></span><span id="words" aria-live="polite"></span><span id="advance" aria-hidden="true">▾</span>
@@ -89,10 +162,10 @@
     </div>
   </section>
       <button id="game-sound" type="button" aria-label="ゲームの音" aria-pressed="true" hidden>音 ON</button>
-  <div id="cut-transition" aria-hidden="true"><div id="cut-transition-word"></div></div>
+  <div id="cut-transition" aria-hidden="true"><div id="cut-transition-word"></div><img id="cut-battle-art" src="battle-assets/arashi-strike.webp" alt=""></div>
   <audio id="opening-bgm" loop preload="none" data-src="audio/opening-bgm.mp3"></audio>
   <audio id="prologue-speech" preload="none"></audio>
-  <audio id="prologue-bgm" loop preload="none" data-src="audio/battle-song-yuki-20261218.mp3"></audio>
+  <audio id="prologue-bgm" loop preload="none" data-src="audio/battle-song-yuki-mix38.mp3"></audio>
   <audio id="prologue-alarm" preload="none" data-src="audio/prologue-alarm.mp3"></audio>
 </main>
 </body></html>

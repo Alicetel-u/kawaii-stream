@@ -1,0 +1,167 @@
+/* Story objects, not notifications styled alike: one clip player, one opened letter. */
+#opening-story-flash:not([hidden]) {
+  position:absolute; z-index:4; pointer-events:none;
+  isolation:isolate; padding:0; min-height:0; gap:0;
+}
+#opening-story-flash::before{display:none}
+#opening-story-flash[data-kind=news] {
+  left:auto; right:4.5%; top:max(59px,calc(env(safe-area-inset-top) + 51px));
+  translate:none; width:clamp(161px,53%,278px); display:grid;
+  grid-template-rows:auto auto; overflow:visible; rotate:4deg;
+  color:#fff7ee; filter:drop-shadow(6px 8px 3px #1306159c);
+}
+#opening-story-flash[data-kind=news] .story-copy{
+  position:relative; z-index:2; display:grid; gap:3px;
+  margin:-3px 4% 0; padding:8px 11px 10px;
+  border:1px solid #fa83b3; border-top-color:#ef6a9e;
+  border-radius:0 0 8px 8px; background:#240d22f5;
+}
+#opening-story-flash[data-kind=news] #opening-story-source{
+  color:#ffb9d3;font-size:12px;letter-spacing:.08em;
+}
+#opening-story-flash[data-kind=news] #opening-story-title{
+  color:#fff7ef;font-size:clamp(15px,4.1vw,19px);line-height:1.3;
+}
+#opening-story-flash[data-kind=news].impact{animation:clip-hits .46s cubic-bezier(.18,.79,.26,1) both}
+#opening-story-flash[data-kind=news] #opening-story-inset:not([hidden]){
+  position:relative; inset:auto; width:100%; margin:0 auto;
+  border:0; border-radius:0; box-shadow:none; rotate:0deg;
+  overflow:visible;background:none;aspect-ratio:4/3; animation:none;
+}
+#opening-story-flash[data-kind=news] #opening-story-inset::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:url("battle-assets/pip-player.webp") center / 100% 100% no-repeat;
+}
+#opening-story-inset .clip-display{
+  position:absolute;inset:12% 8% 23% 8%;
+  border-radius:2px;overflow:hidden;background:#3c1534;
+}
+#opening-story-inset .clip-display img{
+  display:block;inset:0;object-fit:cover;object-position:50% 31%;
+  filter:contrast(1.075) saturate(1.04);
+}
+#opening-story-inset .clip-screen-mark {
+  position:absolute; z-index:3; top:38%; left:50%; bottom:auto;
+  translate:-50% -50%; display:grid;place-items:center;
+  width:32px;height:32px;font-size:17px;color:#fff6ef;background:#291027ad;
+  border-radius:50%;
+}
+#opening-story-inset[data-repeat=yes] .clip-screen-mark{animation:clip-play-label .26s .22s both}
+#opening-story-inset[data-clip=still] .clip-screen-mark{animation:none}
+#opening-story-inset .clip-ui-progress{
+  position:absolute;z-index:3;bottom:12%;left:18%;right:18%;
+  height:2px;background:#fb66a7;box-shadow:0 0 3px #ff7ba7;
+  transform-origin:left;scale:.04 1;
+}
+#opening-story-inset[data-repeat=yes].impact .clip-ui-progress{animation:clip-meter 1.4s .14s linear both}
+#opening-story-inset[data-clip=long].impact .clip-ui-progress{animation-duration:2.55s}
+#opening-story-inset[data-clip=still].impact .clip-ui-progress{animation:none}
+#scene[data-beat=intro-timeout] .clip-display img{filter:grayscale(.6) brightness(.75)}
+.story-envelope{display:none}
+#opening-story-flash[data-kind=dm]{
+  display:block;top:max(72px,calc(env(safe-area-inset-top) + 62px));left:50%;right:auto;
+  width:min(84%,400px);aspect-ratio:2.12;translate:-50% 0;
+  filter:drop-shadow(6px 8px 5px #120a1d94);color:#302132;
+}
+#opening-story-flash[data-kind=dm] .story-envelope{
+  display:block;position:absolute;z-index:1;
+  inset:auto 2% -8% 2%;height:82%;
+  background:url("battle-assets/pip-envelope.webp") center bottom/contain no-repeat;
+}
+#opening-story-flash[data-kind=dm] .story-copy{
+  position:absolute; left:3%; right:3%; top:1%;min-height:71%;
+  z-index:2;display:grid;align-content:center;gap:5px;padding:10px 16% 11px 13%;
+  rotate:-2deg;background:url("battle-assets/pip-letter.webp") center / 100% 100% no-repeat;
+}
+#opening-story-flash[data-kind=dm] #opening-story-source{color:#7f3753;font-size:12px;line-height:1.2}
+#opening-story-flash[data-kind=dm] #opening-story-title{color:#2b1728;font-size:clamp(15px,4.55vw,20px);line-height:1.25;max-width:none;}
+#opening-story-flash[data-kind=dm].impact{animation:mail-hits .50s cubic-bezier(.15,.82,.29,1) both}
+#opening-story-flash[data-kind=dm].impact .story-copy{animation:mail-opens .43s .2s cubic-bezier(.17,.78,.34,1) both}
+@keyframes clip-hits{
+ from{opacity:0;transform:translate3d(35px,-15px,0) rotate(6deg) scale(.85);}
+ 54%{opacity:1;transform:translate3d(-5px,3px,0) rotate(-3deg) scale(1.045);}
+ to{opacity:1;transform:none;}
+}
+@keyframes clip-meter{from{scale:.03 1}to{scale:1 1}}
+@keyframes clip-play-label{to{opacity:0;scale:.8}}
+@keyframes mail-hits{
+ from{opacity:0;transform:translate3d(60%,5px,0) rotate(11deg) scale(.87);}
+ 67%{opacity:1;transform:translate3d(-3px,0,0) rotate(-2deg);}
+ to{opacity:1;transform:none;}
+}
+@keyframes mail-opens{
+ from{opacity:0;clip-path:inset(95% 0 0 0);transform:translateY(60px) scale(.89);}
+ 48%{opacity:1;}
+ to{opacity:1;clip-path:inset(0);transform:none;}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #opening-story-flash[data-kind=news]{top:13%;right:6%;width:min(33vw,184px)}
+ #opening-story-flash[data-kind=dm]{position:absolute;left:72%;right:auto;top:14%;width:min(43vw,285px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #opening-story-flash[data-kind].impact,#opening-story-flash[data-kind=dm].impact .story-copy,
+ #opening-story-inset[data-repeat=yes].impact .clip-ui-progress,#opening-story-inset[data-repeat=yes] .clip-screen-mark{animation:none}
+}
+#opening-story-inset .clip-display{z-index:3}
+#opening-story-inset .clip-screen-mark{z-index:4}
+#opening-story-inset .clip-ui-progress{z-index:4}
+#opening-story-flash[hidden]{display:none}
+#opening-story-flash[data-kind=dm] .story-envelope{height:100%;bottom:-16%}
+#opening-story-flash[data-kind=dm] .story-copy{left:6%;right:6%;min-height:67%}
+/* The matte follows the inner glass of the illustrated bezel. */
+#opening-story-inset .clip-display{inset:14.4% 5.7% 25.5% 5.7%}
+#opening-story-inset .clip-ui-progress{left:20%;right:27%;bottom:16.2%;height:2px}
+@media(orientation:portrait){
+ #opening-story-flash[data-kind=news]{top:max(53px,calc(env(safe-area-inset-top) + 47px));right:4%;rotate:3deg}
+}
+#opening-story-flash[data-kind=news] #opening-story-title{font-size:clamp(14px,3.65vw,18px);line-height:1.28}
+#opening-story-flash[data-kind=news] .story-copy{padding:6px 8px 8px}
+/* Keep the original stationery and opening motion above the eyes and mouth. */
+@media (orientation:portrait){
+ #opening-story-flash[data-kind=dm]{
+  left:clamp(12px,5vw,31px);right:auto;translate:0 0;
+  top:max(45px,calc(env(safe-area-inset-top) + 24px));
+  width:min(74vw,298px,47svh);aspect-ratio:2.31;
+ }
+ #opening-story-flash[data-kind=dm] .story-copy{
+  left:5%;right:5%;min-height:69%;
+  padding:7px 12% 8px 11%;
+ }
+ #opening-story-flash[data-kind=dm] .story-envelope{
+  height:96%;bottom:-9%;
+ }
+ #opening-story-flash[data-kind=dm] #opening-story-title{
+  font-size:clamp(14px,4.08vw,17px);
+ }
+}
+@media (orientation:landscape) and (max-height:580px){
+ #opening-story-flash[data-kind=dm]{
+  left:11px;right:auto;translate:0 0;top:15%;
+  width:min(32vw,246px);
+ }
+}
+#opening-story-flash[data-kind=dm] #opening-story-title{text-wrap:balance}
+#opening-story-flash[data-kind=news].impact{
+  transform-origin:89% 23%;
+  animation:rich-clip-pop .46s cubic-bezier(.19,.8,.31,1) both;
+}
+@keyframes rich-clip-pop{
+ 0%{opacity:0;transform:translate3d(35px,-15px,0) rotate(6deg) scale(.86)}
+ 26%{opacity:1;transform:translate3d(25px,-10px,0) rotate(4deg) scale(1.095)}
+ 77%{opacity:1;transform:translate3d(2px,0,0) rotate(.5deg) scale(1)}
+ 100%{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #opening-story-flash[data-kind=news].impact{animation:none}
+}
+
+/* First clip: the archived feed is distinct from the full-screen live camera. */
+#scene:is([data-beat=intro-clip],[data-beat=intro-battle]) #opening-story-flash[data-kind=news] #opening-story-inset .clip-display img{
+ object-position:50% 49%;
+}
+@media(orientation:portrait){
+ #scene:is([data-beat=intro-clip],[data-beat=intro-battle]) #opening-story-flash[data-kind=news]{
+  top:max(51px,calc(env(safe-area-inset-top) + 46px));
+  right:3.5%;width:clamp(144px,48%,236px);
+ }
+}

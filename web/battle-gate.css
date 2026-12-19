@@ -1,0 +1,59 @@
+#cut-battle-art {display:none}
+#game[data-battle-intro=yes][data-cut=battle] #cut-transition-word{display:none}
+#game[data-battle-intro=yes][data-cut=battle] #cut-battle-art {
+  display:block;width:min(96vw,630px);max-height:43svh;object-fit:contain;
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  filter:drop-shadow(4px 7px 0 #1a071bd6);
+}
+#game[data-battle-intro=yes][data-cut=battle] #cut-transition{
+  --swipe-color:#260a23;--swipe-edge:#ff60ab;
+}
+#battle-brief:not([hidden]){
+  position:absolute;inset:0;translate:none;left:0;top:0;width:100%;height:100%;aspect-ratio:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(26px,6svh,65px);padding:clamp(18px,4vw,46px);
+  overflow:hidden;isolation:isolate;z-index:9;pointer-events:auto;text-align:center;
+  background:#170716 url("battle-assets/arashi-rules-bg.webp") center/cover no-repeat;
+  animation:battle-brief-flare .38s cubic-bezier(.15,.82,.28,1) both;
+}
+#battle-brief[hidden]{display:none}
+#battle-brief::before{
+  position:absolute;inset:0;content:"";z-index:-1;
+  background:linear-gradient(0deg,#0d0615d1 0%,#170a0500 46%,#1b06144a 100%);
+}
+#battle-brief h2{margin:0 0 23px;padding:0 2px 7px;font-weight:950;line-height:1.03;
+  font-family:"Kaisei Decol","Hiragino Kaku Gothic ProN",sans-serif;
+  color:#fff6e6;font-size:clamp(42px,13.5vw,92px);letter-spacing:-.057em;
+  transform:skewX(-6deg) rotate(-5deg);text-shadow:.035em .05em #ffffff, .07em .08em #b3155a,.12em .12em #2a0d24,0 0 18px #e33f7570;
+}
+#battle-brief h2>span{display:block;white-space:nowrap}
+#battle-brief h2>span:last-child{font-size:1.34em;line-height:1.09;text-shadow:.025em .04em #fff4da, .06em .08em #e33178,.12em .125em #290c22}
+#battle-brief .battle-em{color:#ffbe60;text-shadow:.025em .04em #ffd789,.065em .08em #962049,.12em .12em #290d22}
+#battle-brief p{margin:0;color:#fff1d0;font-size:clamp(16px,5vw,23px);font-weight:800;text-shadow:0 2px 4px #120512}
+#brief-start{
+  color:#220d21;background:#fff2da;border:3px solid #ff6ea2;border-radius:999px;
+  min-height:58px;width:min(81vw,304px);font-size:22px;font-weight:900;letter-spacing:.04em;
+  box-shadow:0 5px 0 #c4316b,0 11px 0 #28091f,0 3px 26px #fb4d9980;
+  touch-action:manipulation;cursor:pointer;
+}
+#brief-start span{display:inline;color:#89144b;font-size:16px;text-shadow:none}
+#brief-start:active{transform:translateY(3px);box-shadow:0 2px 0 #c4316b,0 7px 0 #28091f}
+#brief-start:focus-visible{outline:3px solid #fff6ec;outline-offset:7px}
+#game[data-launch=brief] #game-sound{z-index:12}
+@keyframes battle-brief-flare {from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:none}}
+@media(orientation:landscape) and (max-height:560px){
+ #battle-brief:not([hidden]){flex-direction:row;gap:8vw;background-image:linear-gradient(90deg,#100513c0,#210e1b78),url("battle-assets/arashi-rules-bg.webp")}
+ #battle-brief h2{font-size:clamp(36px,9svh,62px);margin-bottom:12px}
+ #brief-start{width:min(33vw,230px)}
+}
+@media(prefers-reduced-motion:reduce){#battle-brief:not([hidden]){animation:none}}
+#battle-brief h2>span:first-child{font-size:inherit;color:inherit;font-weight:inherit}
+#battle-brief h2>span:last-child{color:#fff6e6;font-weight:inherit}
+#battle-brief h2 .battle-em{font-size:1.16em;font-weight:inherit}
+#game[data-battle-intro=yes][data-cut=battle] #cut-transition{animation:battle-strike-wipe .78s cubic-bezier(.42,0,.4,1) both}
+@keyframes battle-strike-wipe{
+ 0%{visibility:visible;transform:translate3d(127%,12%,0) scale(1.13)}
+ 31%,62%{transform:translate3d(0,0,0) scale(1)}
+ 100%{visibility:hidden;transform:translate3d(-125%,-12%,0) scale(1.04)}
+}
+@media(prefers-reduced-motion:reduce){#game[data-battle-intro=yes][data-cut=battle] #cut-transition{animation:none;visibility:hidden}}

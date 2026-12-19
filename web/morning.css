@@ -1,0 +1,196 @@
+/* Morning only: preserve the 368×274 visual scale and preserve the generated rim. */
+#scene:is([data-morning=yes],[data-night-yui=yes]) {
+ --morning-width:min(94.36vw,550px,calc(46svh * 368 / 274));
+ --morning-height:calc(var(--morning-width) * 274 / 368);
+}
+#scene:is([data-morning=yes],[data-night-yui=yes]) #scene-layout .bottom-ui{position:static}
+#scene:is([data-morning=yes],[data-night-yui=yes])[data-mode=room] #scene-layout #dialogue{
+ position:absolute;inset:auto 0 max(42px,calc(env(safe-area-inset-bottom) + 20px));
+ margin-inline:auto;width:var(--morning-width);height:var(--morning-height);
+ min-height:0;max-height:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+ color:#fff9ed;isolation:isolate;touch-action:manipulation;
+}
+#scene:is([data-morning=yes],[data-night-yui=yes]) #scene-layout #dialogue::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ border:1px solid transparent;
+ border-image-source:url("morning-assets/dialogue-yui.webp");
+ border-image-slice:84 77 63 79 fill;
+ border-image-width:calc(var(--morning-width) * 84 / 880) calc(var(--morning-width) * 77 / 880)
+   calc(var(--morning-width) * 63 / 880) calc(var(--morning-width) * 79 / 880);
+ border-image-repeat:stretch;
+ mask-image:linear-gradient(to bottom,#000 0 13%,transparent 19% 87%,#000 94%),
+   linear-gradient(to right,#000 0 3%,#000c 7% 93%,#000 97%);
+ filter:drop-shadow(0 7px 12px #0b101947);
+}
+#scene:is([data-morning=yes],[data-night-yui=yes]) #scene-layout #words{
+ position:absolute;inset:25% 10% auto;text-align:left;
+ font-family:"Kaisei Decol","Hiragino Mincho ProN",serif;
+ font-size:clamp(20px,5.75vw,25px);font-weight:700;line-height:1.5;transform:none;
+ color:#fff9ed;text-shadow:0 1px 3px #070a15;white-space:pre-line;
+}
+#scene:is([data-morning=yes],[data-night-yui=yes]):not([data-morning-message=yes]) #scene-layout #speaker{
+ position:absolute;z-index:1;inset:1.4% auto auto 6%;transform:none;
+ display:grid;place-items:center;width:17.7%;min-height:19px;padding:0 3px;
+ color:#1f2135;background:linear-gradient(165deg,#fff4db,#d7cedd);border-radius:5px 12px 5px 5px;
+ font-family:"Kaisei Decol",serif;font-size:clamp(13px,4.15vw,19px);font-weight:700;
+ line-height:1.12;letter-spacing:.06em;box-shadow:none;margin:0;white-space:nowrap;
+}
+#scene:is([data-morning=yes],[data-night-yui=yes]) #scene-layout #advance{
+ position:absolute;inset:auto 8% 10% auto;font-size:15px;color:#f4d3a1;line-height:1;
+}
+/* On the phone-only shot, the entire lower reading region advances on touch.
+   There is no extra visible button, text, or arrow. */
+#scene:is([data-morning=yes],[data-night-yui=yes])[data-morning-message=yes] #scene-layout #dialogue{
+ inset:0;width:100%;height:100%;
+}
+#scene[data-morning-message=yes] #scene-layout #dialogue::before,
+#scene[data-morning-message=yes] #scene-layout :is(#words,#speaker,#advance){display:none}
+#scene[data-morning-message=yes] #scene-layout #dialogue:focus-visible{outline:3px solid #edc886;outline-offset:-7px}
+#scene:is([data-morning=yes],[data-night-yui=yes]) :is(.reaction-spark,.reaction-light,.reaction-symbol){display:none}
+
+/* Real diegetic phone: overlay dimensions are measured in the generated
+   handset image, using the same cover math as the scene image. */
+#scene:is([data-morning-insert=phone],[data-morning-insert=thread]){
+ container-type:size;
+ --phone-img-w:max(100cqw,56.25cqh);
+ --phone-img-h:max(177.7778cqw,100cqh);
+ --phone-img-left:calc((100cqw - var(--phone-img-w)) / 2);
+ --phone-img-top:calc((100cqh - var(--phone-img-h)) / 2);
+ --phone-lift:0px;
+ background:#322238;
+}
+@media(max-aspect-ratio:11/10){
+ #scene[data-morning-insert=phone]{
+  --phone-img-h:min(100cqh,calc((100cqh - var(--morning-height) - 56px) / .674));
+  --phone-img-w:calc(var(--phone-img-h) * .5625);
+  --phone-img-top:0px;
+ }
+ #scene[data-morning-insert=phone] #scene-art{
+  object-fit:fill!important;width:var(--phone-img-w);height:var(--phone-img-h);
+  top:var(--phone-img-top);left:var(--phone-img-left);
+ }
+}
+#scene:is([data-morning-insert=phone],[data-morning-insert=thread]) #scene-art{
+ object-fit:cover;object-position:center center;
+ translate:0 calc(-1 * var(--phone-lift));
+}
+#scene[data-morning-insert=phone]::before{
+ content:"";position:absolute;inset:0;
+ background:url("art/yui-morning-chat-phone.webp") center center/cover;
+ filter:blur(12px) brightness(.86);
+}
+#morning-insert[hidden]{display:none}
+#morning-insert{
+ position:absolute;z-index:4;pointer-events:none;margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ left:calc(var(--phone-img-left) + var(--phone-img-w) * .222);
+ top:calc(var(--phone-img-top) + var(--phone-img-h) * .097 - var(--phone-lift));
+ width:calc(var(--phone-img-w) * .556);
+ height:calc(var(--phone-img-h) * .577);
+ box-sizing:border-box;overflow:hidden;border-radius:calc(var(--phone-img-w) * .037);
+ color:#213332;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+}
+.morning-phone-header{
+ position:relative;padding:clamp(5px,1.6cqh,13px) clamp(7px,2.6cqw,16px);
+ background:linear-gradient(100deg,#ecfff2,#d7efe7);border-bottom:1px solid #6f94933b;
+}
+.morning-phone-contact{display:flex;align-items:center;gap:7px;font-size:clamp(13px,3.95cqw,19px);line-height:1.1}
+.morning-contact-icon{
+ display:grid;place-items:center;border-radius:50%;width:clamp(20px,6cqw,29px);aspect-ratio:1;
+ flex:none;background:#8c719b;color:#fff6ea;font-size:clamp(12px,4cqw,16px);
+}
+#morning-thread{
+ display:flex;flex-direction:column;gap:clamp(4px,1.25cqh,11px);list-style:none;margin:0;
+ padding:clamp(7px,1.6cqh,13px) clamp(7px,2.65cqw,14px);
+ background:linear-gradient(155deg,#bfcfe1,#a6bed5);
+ overflow:auto;scrollbar-width:none;
+}
+#morning-thread li{
+ display:flex;flex:none;align-self:flex-start;max-width:90%;
+ animation:morning-message-pop 270ms cubic-bezier(.18,.96,.32,1.18) both;transform-origin:2px 50%;
+}
+#morning-thread li[data-sender=yui]{align-self:flex-end;transform-origin:100% 50%}
+.morning-bubble{
+ display:block;padding:clamp(5px,1.1cqh,9px) clamp(7px,2cqw,12px);
+ border-radius:4px 13px 13px 13px;color:#202c30;background:#fffdfa;
+ font-size:clamp(13px,4.02cqw,18px);line-height:1.35;font-weight:700;
+ overflow-wrap:anywhere;white-space:pre-line;box-shadow:0 1px 1px #283b4430;
+}
+#morning-thread li[data-sender=yui] .morning-bubble{
+ background:#bcf3a1;border-radius:13px 4px 13px 13px;color:#143421;
+}
+.morning-phone-footer{
+ display:flex;align-items:center;gap:7px;padding:clamp(3px,1.2cqh,9px) clamp(7px,2.2cqw,13px);
+ background:#f0f7fb;color:#506078;font-size:clamp(11px,3cqw,14px);font-weight:700;
+}
+.morning-phone-input{flex:1;padding:4px 7px;border-radius:999px;background:#fff;color:#617180}
+@keyframes morning-message-pop{
+ from{opacity:0;transform:translateY(7px) scale(.81)}
+ 72%{opacity:1;transform:translateY(-1px) scale(1.025)}
+ to{opacity:1;transform:none}
+}
+@media(orientation:landscape) and (min-aspect-ratio:11/10){
+ /* Bigger handset on desktop, and a left-side cut in shorter landscape. */
+ #scene:is([data-morning-insert=phone],[data-morning-insert=thread]){
+  --phone-img-w:calc(137cqh * .5625);--phone-img-h:137cqh;
+  --phone-img-left:calc(25cqw - var(--phone-img-w) / 2);
+  --phone-img-top:0px;
+ }
+ #scene:is([data-morning-insert=phone],[data-morning-insert=thread])::before{
+  content:"";position:absolute;inset:-8px;background:url("art/yui-morning-chat-phone.webp") center 72%/cover;
+  filter:blur(12px) brightness(.74);
+ }
+ #scene:is([data-morning-insert=phone],[data-morning-insert=thread]) #scene-art{
+  object-fit:fill;width:var(--phone-img-w);height:var(--phone-img-h);top:var(--phone-img-top);left:var(--phone-img-left);
+ }
+ .morning-phone-header,.morning-phone-footer{padding-block:3px}
+ #morning-thread{gap:3px;padding:6px}
+ .morning-bubble{font-size:clamp(11px,3.3cqh,17px);padding:4px 6px;line-height:1.25}
+}
+#scene[data-waking=yes] #scene-layout #dialogue{pointer-events:none;animation:morning-words-arrive .68s ease both}
+#scene[data-pro=morning-door] #scene-art{animation:morning-door .47s cubic-bezier(.21,.77,.32,1) both}
+#game[data-cut=wake] #cut-transition{--swipe-color:#151528;--swipe-edge:#ffe5ac}
+@keyframes morning-words-arrive{0%,62%{opacity:0}100%{opacity:1}}
+@keyframes morning-door{from{transform:translateX(9px) scale(1.02);filter:brightness(.91)}to{transform:none;filter:none}}
+@media(orientation:landscape) and (max-height:500px){
+ #scene:is([data-morning=yes],[data-night-yui=yes]){--morning-width:min(49vw,calc(56svh * 368 / 274))}
+ #scene:is([data-morning=yes],[data-night-yui=yes])[data-mode=room]:not([data-morning-message=yes]) #scene-layout #dialogue{inset:auto 3% max(13px,env(safe-area-inset-bottom)) auto}
+ #scene:is([data-morning=yes],[data-night-yui=yes]):not([data-morning-message=yes]) #scene-layout #speaker{font-size:13px;min-height:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ #morning-thread li{animation:none}
+ #scene[data-waking=yes] #scene-layout #dialogue,#scene[data-pro=morning-door] #scene-art{animation:none}
+}
+
+/* Keep chat history still. Only genuinely new bubbles get the arrival motion. */
+.morning-contact-icon{
+ background:#23565b url("art/collab50-rino.webp") center/cover no-repeat;
+ box-shadow:0 0 0 1px #3b7775;
+}
+#morning-thread{color-scheme:light;overscroll-behavior:contain}
+#morning-thread li[data-history=yes]{animation:none}
+#morning-thread li:not([data-sender=yui]) .morning-bubble{
+ border:1px solid #eff8f655;
+ box-shadow:0 1px 2px #18384533;
+}
+#morning-thread li[data-sender=yui] .morning-bubble{background:#d0f1bc}
+#morning-thread li[data-sender=yui]:has(+li[data-sender=collab]){position:relative;margin-bottom:9px}
+#morning-thread li[data-sender=yui]:has(+li[data-sender=collab])::after{
+ content:"既読";position:absolute;right:calc(100% + 4px);bottom:1px;
+ font-size:clamp(10px,2.65cqw,13px);white-space:nowrap;color:#223a50;font-weight:800;
+}
+.message-typing{display:none;color:#2b595b}
+#morning-insert[data-rino-typing=yes] .message-idle{display:none}
+#morning-insert[data-rino-typing=yes] .message-typing{display:inline}
+
+/* The original upper-left artwork already contains ゆい. Draw that plate once,
+   proportionally enlarged in the nine-slice; don't layer a second label on it. */
+#scene[data-yui-name-plate=yes] #scene-layout #dialogue::before{
+ --yui-plate-unit:calc(var(--morning-width) * 1.24 / 880);
+ border-image-slice:84 77 63 236 fill;
+ border-image-width:calc(var(--yui-plate-unit) * 84) calc(var(--morning-width) * 77 / 880)
+   calc(var(--morning-width) * 63 / 880) calc(var(--yui-plate-unit) * 236);
+}
+#scene[data-yui-name-plate=yes] #scene-layout #speaker:not([hidden]){
+ position:absolute;inset:0 auto auto 0;width:1px;height:1px;min-height:0;max-width:1px;
+ margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}

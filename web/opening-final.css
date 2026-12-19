@@ -1,0 +1,56 @@
+/* Keep the fitted Miruku art; let the scene through the inked body, not the nameplate. */
+#scene[data-frame=yes] #scene-layout #dialogue::before{
+ --top-band:calc(var(--frame-width) * 49 / 720);
+ --bottom-band:calc(var(--frame-width) * 28 / 720);
+ mask-image:linear-gradient(to bottom,#000 0 var(--top-band),transparent calc(var(--top-band) + 12px) calc(100% - var(--bottom-band) - 12px),#000 calc(100% - var(--bottom-band))),
+ linear-gradient(to right,#000 0 7%,#000b 12% 88%,#000 93%);
+}
+#scene[data-frame=yes] #scene-layout #words{text-shadow:0 1px 3px #08040c,0 1px 2px #08040c}
+#scene[data-beat=hello] #scene-layout #words{animation:opening-impact .32s ease-out both}
+@keyframes opening-impact{0%{translate:0 5px;scale:.96}35%{translate:0 -3px;scale:1.045}100%{translate:0 0;scale:1}}
+#scene[data-beat=intro-choice] #comments{visibility:hidden}
+#scene[data-beat=intro-choice] #choices{top:24%;bottom:13%}
+#scene[data-beat=intro-choice] #talk-phase{top:17%;pointer-events:none}
+#scene[data-pro=gameover] :is(#dialogue,.stream-frame,.live-ui,.performance){display:none}
+#scene[data-pro=gameover] #scene-art{filter:brightness(.34) saturate(.58)}
+#game-over:not([hidden]){position:absolute;display:grid;place-content:center;justify-items:center;gap:22px;inset:0;width:100%;height:100%;border:0;background:none;color:#fff5ed;z-index:9;text-shadow:0 2px 4px #170912}
+#game-over img{display:block;width:min(95vw,660px);height:auto;max-height:38svh;object-fit:contain;animation:failure-slam .46s cubic-bezier(.16,.88,.3,1) both}
+#game-over span{font-weight:750;font-size:15px;animation:failure-hint .35s .4s both}
+@keyframes failure-slam{from{scale:1.45;opacity:0}38%{scale:.95;opacity:1}65%{scale:1.04}to{scale:1}}
+@keyframes failure-hint{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#scene[data-beat=hello] #scene-layout #words,#game-over img,#game-over span{animation:none}}
+#scene[data-frame=yes] #scene-layout #words:not([data-measure]){transform:rotate(-3deg);transform-origin:50% 50%}
+#scene[data-beat=hello] #scene-layout #words{transform:rotate(-3deg)}
+#scene[data-mode=room][data-beat^=intro-] #dialogue{bottom:max(65px,calc(env(safe-area-inset-bottom) + 24px))}
+#scene[data-beat=intro-choice] #choices .image-choice:nth-child(1){--face-width:91%}
+#scene[data-beat=intro-choice] #choices .image-choice:nth-child(2){--face-width:86%}
+#scene[data-beat=intro-choice] #choices .image-choice:nth-child(3){--face-width:96%}
+#title #start canvas{pointer-events:none}
+#title #start{touch-action:manipulation}
+#scene[data-beat^=intro-reply-] #talk-portrait{width:min(35%,177px);right:6%;top:38%}
+#scene[data-beat^=intro-] #dialogue,#scene[data-beat^=intro-] #choices button,#game-over{touch-action:manipulation}
+#game[data-cut=wake] #cut-transition-word:empty{display:none}
+
+/* Opening battle labels only: the animated card and its fixed button stay unchanged. */
+@font-face{
+ font-family:"Dela Gothic One Choices";
+ src:url("fonts/DelaGothicOne-Choices.woff") format("woff");
+ font-weight:400;font-style:normal;font-display:swap;
+}
+#scene[data-beat=intro-choice] #choices .choice-caption{
+ font-family:"Dela Gothic One Choices","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:clamp(19px,6vw,27px);font-weight:400;line-height:1.12;letter-spacing:-.035em;
+ white-space:nowrap;transform:skewX(-5deg);pointer-events:none;
+}
+#scene[data-beat=intro-choice] #choices button:nth-child(1) .choice-caption{
+ color:#fff5ee;text-shadow:1px 2px 0 #53152a,0 0 6px #300a1db0;
+}
+#scene[data-beat=intro-choice] #choices button:nth-child(n+2) .choice-caption{
+ color:#2a1225;text-shadow:0 1px 0 #fff5e8ab;
+}
+@media(max-height:440px) and (orientation:landscape){
+ #scene[data-beat=intro-choice] #choices .choice-caption{font-size:clamp(18px,2.4vw,23px)}
+}
+@media(max-width:300px) and (orientation:portrait){
+ #scene[data-beat=intro-choice] #choices .choice-caption{white-space:normal}
+}

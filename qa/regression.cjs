@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict');
 const web=path.join(__dirname,'../web'), html=fs.readFileSync(path.join(web,'index.html'),'utf8');
-const srcs=[...html.matchAll(/<script\b[^>]+\bsrc="([^"]+)"/g)].map(m=>[m[1],fs.readFileSync(path.join(web,m[1]),'utf8')]);
+const srcs=[...html.matchAll(/<script\b[^>]+\bsrc="([^"]+)"/g)].map(m=>[m[1],fs.readFileSync(path.join(web,m[1].split('?')[0]),'utf8')]);
 const key='milku-novel.save.v2', oldKey='milku-novel-owner-preview.v1';
 function boot(backing=new Map(),decode=false){
  class Elem{
@@ -23,25 +23,46 @@ function boot(backing=new Map(),decode=false){
  for(const [name,source] of srcs)vm.runInContext(source,context,{filename:name});
  return {get,pending,packs:window.MILK_CHAPTERS,backing,
   start:()=>get('start').click(),resume:()=>{assert.equal(get('continue').hidden,false);get('continue').click();},
-  next:()=>get('dialogue').click(),choose:i=>get('choices').children[i].click(),
+  next:()=>!get('game-over').hidden?get('game-over').click():get('dialogue').click(),choose:i=>get('choices').children[i].click(),
   text:()=>get('words').textContent, score:()=>get('counter').children.find(e=>String(e.textContent).startsWith('登録者'))?.textContent, art:()=>get('scene-art').getAttribute('src'),
   save:()=>JSON.parse(backing.get(key)||'null'),
-  decision(){for(let n=0;n<300;n++){if(!get('choices').hidden)return;get('dialogue').click();}assert.fail('no decision found');},
-  until(test){for(let n=0;n<300;n++){if(test())return;get('dialogue').click();}assert.fail('did not reach destination');}
+  decision(){for(let n=0;n<300;n++){if(!get('choices').hidden)return;(!get('game-over').hidden?get('game-over'):get('dialogue')).click();}assert.fail('no decision found');},
+  until(test){for(let n=0;n<300;n++){if(test())return;(!get('game-over').hidden?get('game-over'):get('dialogue')).click();}assert.fail('did not reach destination');}
  };
 }
 function runPaths(){
  const first=boot();assert(first.get('continue').hidden);first.start();
  const firstSave=first.save(), revision=firstSave.story;
  assert.equal(firstSave.v,2);assert(firstSave.story);
+ const migrated=boot(new Map([[key,JSON.stringify({
+  v:2,story:'51ugun',chapter:1,key:'c1c-pick-3-aa',base:10000,day:'paper',applied:[],finished:false
+ })]]));
+ migrated.resume();
+ assert.equal(migrated.save().key,'c1-live-entry');
+ assert.equal(migrated.save().story,revision);
+ migrated.decision();
+ assert.equal(migrated.get('choices').children.length,3);
+ const prev=boot(new Map([[key,JSON.stringify({
+  v:2,story:'ls0qj8',chapter:1,key:'c1c-pick-3-ab',base:10000,day:null,applied:[],finished:false
+ })]]));
+ prev.resume();
+ assert.equal(prev.save().key,'c1c-pick-3-ab','keep the v55 player’s round');
+ assert.equal(prev.save().story,revision);
+ assert.equal(prev.get('choices').children.length,3);
+
+ for(const ch of [1,2,3,4,5,6]){
+  const entry=first.packs[ch].entry;
+  let app=boot(new Map([[key,JSON.stringify({v:2,story:revision,chapter:ch,key:entry,base:10000,applied:[],day:null,finished:false})]]));
+  app.resume();app.decision();assert.equal(app.get('scene').dataset.mode,'live','No choice before the live broadcast');
+ }
  const chapters=[];
- for(let ch=1;ch<=6;ch++){
+ for(let ch=2;ch<=6;ch++){
   const pack=first.packs[ch], result={chapter:ch,paths:0,bad:0,safe:0};
   for(let day=0;day<2;day++)for(let reply=0;reply<2;reply++)for(let select=0;select<3;select++){
    const base=ch===1?10000:10000+(ch-1)*12000;
-   const map=new Map([[key,JSON.stringify({v:2,story:revision,chapter:ch,key:pack.entry,base,applied:[],day:null,finished:false})]]);
-   let app=boot(map);app.resume();app.decision();assert.equal(app.get('choices').children.length,2);
-   app.choose(day);app.decision();assert.match(app.save().key,/^talk20-\d$/);
+   const legacyEntry={2:'c2-buy',3:'c3-short',4:'c4-stand',5:'c5-shift',6:'c6-practice'};
+   const map=new Map([[key,JSON.stringify({v:2,story:revision,chapter:ch,key:day?legacyEntry[ch]:pack.entry,base,applied:[],day:null,finished:false})]]);
+   let app=boot(map);app.resume();app.decision();assert.match(app.save().key,/^talk20-\d$/);
    assert.equal(app.get('choices').children.length,2);
    const split=app.save(), firstReply=app.get('choices').children[reply].textContent;
    app=boot(map);app.resume();assert.deepEqual(app.save(),split);
@@ -79,10 +100,34 @@ function runPaths(){
   assert.deepEqual([result.paths,result.safe,result.bad],[12,8,4]);
   chapters.push(result);
  }
+ const episode=first.packs[1].states;
+ const collab={chapter:1,paths:0,bad:0,safe:0};
+ for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){
+   const path=[a,b,c];
+   const map=new Map([[key,JSON.stringify({v:2,story:revision,chapter:1,key:'c1-live-entry',base:10000,applied:[],day:null,finished:false})]]);
+   let app=boot(map);app.resume();
+   for(let k=0;k<3;k++){
+     app.decision();assert.match(app.save().key,new RegExp('^c1c-pick-'+(k+1)));
+     assert.equal(app.get('choices').children.length,3);
+     assert.equal(app.get('choices').dataset.look,'collab');
+     assert.equal(app.save().applied.length,0,'no early verdict or subscriber gain');
+     if(k===2){const saved=app.save();app=boot(map);app.resume();assert.deepEqual(app.save(),saved);}
+     app.choose(path[k]);
+   }
+   app.until(()=>/^c1c-(win|bad)-[abc]{3}-0$/.test(app.save().key));
+   const good=Number(a!==2)+Number(b!==2)+Number(c!==2)>=2;
+   assert.match(app.save().key,good?/^c1c-win-/:/^c1c-bad-/);
+   assert.equal(app.save().applied.length,good?1:0);
+   collab.paths++;if(good)collab.safe++;else collab.bad++;
+   if(good){app.until(()=>app.save().chapter===2);assert.equal(app.save().base,24200);}
+   else{app.decision();assert.equal(app.get('choices').children[0].textContent,'コラボ前からやり直す');app.choose(0);assert.equal(app.save().key,'c1-live-entry');}
+ }
+ chapters.unshift(collab);
  const map=new Map();
  let app=boot(map);app.start();app.decision();assert.equal(app.save().key,'intro-choice');app.choose(0);
  for(let ch=1;ch<=6;ch++){
-  app.decision();app.choose(0);app.decision();app.choose(0);app.decision();
+  if(ch===1){for(let i=0;i<3;i++){app.decision();assert.equal(app.get('choices').children.length,3);app.choose(0);}app.until(()=>app.save().chapter===2);continue;}
+  app.decision();assert.match(app.save().key,/^talk20-/);app.choose(0);app.decision();
   const safePick=app.packs[ch].states[app.save().key].choices
     .findIndex(([,to])=>!/(bad|fail)/i.test(to));
   assert(safePick>=0);
@@ -134,6 +179,7 @@ function metrics(){
    decisions++;
    if(app.save().key==='intro-choice'){app.choose(strategy);continue;}
    if(buttons.length===2){app.choose(app.save().key.startsWith('talk20-')?strategy%2:d);continue;}
+   if(/^c1c-pick-/.test(app.save().key)){app.choose(app.save().key.startsWith('c1c-pick-2')?0:strategy%2);continue;}
    const chapter=app.save().chapter;
    const s=packs[chapter].states[app.save().key], choices=s.choices;
    const safe=choices.map(([,to],i)=>({to,i})).filter(x=>!/(bad|fail)/i.test(x.to));
@@ -154,15 +200,20 @@ function prologue(){
   app.decision();assert.equal(app.save().key,'intro-choice');
   assert.equal(app.get('choices').dataset.look,'chat');
   assert.equal(app.get('game').dataset.cut,'battle');
-  assert.equal(app.get('comments').children.length,4);
+  assert.equal(app.get('comments').children.length,3);
   app.choose(i);responses.push(app.text());
-  app.until(()=>app.save().key==='intro-bad');ending.push(app.text());
-  assert.match(app.get('prologue-result').textContent,/BAD END/);
+  app.until(()=>app.save().key==='intro-cancel');ending.push(app.text());
+  assert.match(app.get('opening-story-title').textContent,/明日の配信、いったんなしで/);
   assert.equal(app.save().applied.length,0);
+  app.next();assert.equal(app.save().key,'intro-gameover');
+  assert.equal(app.get('game-over').hidden,false);
+  const stored=app.backing;app=boot(stored);app.resume();
+  assert.equal(app.save().key,'intro-gameover');
   app.next();assert.equal(app.save().key,'intro-wake');
   assert.equal(app.get('game').dataset.cut,'wake');
-  app.until(()=>app.save().key==='intro-alarm');assert.match(app.text(),/アラーム/);
-  app.next();assert.equal(app.save().key,app.packs[1].entry);
+  app.until(()=>app.save().key==='intro-alarm');assert.match(app.text(),/バイトの時間/);
+  app.next();assert.equal(app.save().key,'morning-go');
+  app.until(()=>app.save().key===app.packs[1].entry);
   assert.equal(app.get('game').dataset.cut,'work');assert.equal(app.save().base,10000);
  }
  assert.equal(new Set(responses).size,3);assert.equal(new Set(ending).size,1);

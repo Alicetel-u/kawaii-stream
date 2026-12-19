@@ -1,0 +1,97 @@
+#battle-brief:not([hidden]){gap:clamp(26px,5svh,58px)}
+#battle-brief .fate-copy{position:relative;isolation:isolate;width:min(99vw,680px)}
+#battle-brief .fate-copy h2{
+  position:relative;margin:0 auto clamp(16px,4svh,31px);padding:0;width:100%;
+  transform:none;filter:drop-shadow(0 11px 9px #100512d4);
+}
+#battle-brief .fate-logo{
+  display:block;margin:0 auto;width:min(100%,680px);height:auto;max-height:44svh;
+  object-fit:contain;animation:fate-crest-hit .63s cubic-bezier(.16,.82,.28,1) both;
+}
+#battle-brief .fate-copy::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:-15%;right:-15%;top:21%;height:34%;rotate:-13deg;
+  background:linear-gradient(90deg,transparent,#a913496b 22%,#ec3c6cb8 43%,#ffbc6973 67%,transparent);
+  clip-path:polygon(0 24%,94% 0,100% 62%,8% 99%);
+  animation:fate-flare-carve .52s cubic-bezier(.16,.82,.28,1) both;
+}
+#battle-brief .fate-copy p.fate-instruction{
+  width:min(89%,455px);margin:0 auto;padding:0;background:none;
+  border:0;line-height:1.2;
+}
+#battle-brief .fate-instruction img{
+  display:block;width:100%;height:auto;
+  filter:drop-shadow(0 4px 4px #100512cf);
+}
+#battle-brief #brief-start{
+  flex:0 0 auto;display:grid;place-items:center;
+  width:min(78vw,310px);min-height:58px;padding:0;
+  border:0;border-radius:12px;background:none;box-shadow:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#battle-brief #brief-start img{
+  display:block;width:100%;height:auto;pointer-events:none;
+  filter:drop-shadow(0 8px 2px #140615bd) drop-shadow(0 0 15px #f7367760);
+  transition:transform .19s cubic-bezier(.2,.82,.2,1),filter .19s ease;
+}
+@media (hover:hover){
+  #battle-brief #brief-start:hover img{
+    transform:translateY(-3px) scale(1.035);
+    filter:drop-shadow(0 9px 4px #140615bd) drop-shadow(0 0 19px #ff4681ab);
+  }
+}
+#battle-brief #brief-start:active{transform:none;box-shadow:none}
+#battle-brief #brief-start:active img{transform:translateY(4px) scale(.97)}
+@keyframes fate-crest-hit{
+ from{opacity:0;transform:translate3d(-36px,17px,0) rotate(-8deg) scale(.84)}
+ 45%{opacity:1;transform:translate3d(3px,-4px,0) rotate(1.2deg) scale(1.05)}
+ 69%{transform:translate3d(-2px,1px,0) rotate(-.6deg) scale(.995)}
+ to{opacity:1;transform:none}
+}
+@keyframes fate-flare-carve{from{opacity:0;transform:translateX(-26%) scaleX(.46)}50%{opacity:.93}to{opacity:.66;transform:none}}
+@media (orientation:landscape) and (max-height:560px){
+  #battle-brief .fate-copy{width:min(55vw,460px)}
+  #battle-brief .fate-logo{max-height:56svh}
+  #battle-brief .fate-copy h2{margin-bottom:12px}
+  #battle-brief #brief-start{width:min(31vw,260px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #battle-brief .fate-logo,#battle-brief .fate-copy::before{animation:none}
+ #battle-brief #brief-start img{transition:none;transform:none!important}
+}
+#battle-brief .fate-copy{width:min(93vw,680px)}
+@media (orientation:landscape) and (max-height:560px){
+ #battle-brief .fate-copy{width:min(55vw,460px)}
+}
+/* The countdown is centered before GO; an open choice view has no timer. */
+#game[data-launch=precount] #battle-count{
+ top:45%;left:50%;inset-inline-end:auto;margin:0;translate:-50% -50%;z-index:8;
+ width:min(80%,430px);height:min(43svh,300px)
+}
+#game[data-launch=precount] #battle-count img{
+ animation:precount-pop .275s cubic-bezier(.15,.83,.29,1) both;
+ filter:drop-shadow(0 8px 8px #21091ddc)
+}
+#game[data-launch=precount] #collab-caption,
+#game[data-launch=ready] #collab-caption,
+#game[data-launch=go] #collab-caption,
+#game[data-launch=brief] #collab-caption{visibility:hidden}
+#scene[data-collab-choices=yes] #collab-caption{
+ top:max(86px,calc(env(safe-area-inset-top) + 72px))
+}
+#battle-brief .fate-copy p.fate-instruction{
+ width:max-content;max-width:91%;font:800 clamp(15px,4.3vw,22px)/1.35 system-ui,sans-serif;
+ color:#fff8eb;text-shadow:0 2px 8px #050814;letter-spacing:.01em;white-space:normal
+}
+#battle-brief .fate-copy h2{margin-bottom:clamp(20px,4svh,32px)}
+#battle-brief .fate-logo{max-height:46svh}
+@keyframes precount-pop{from{opacity:.42;scale:.63;rotate:-7deg}72%{opacity:1;scale:1.045;rotate:1deg}to{opacity:1;scale:1;rotate:0}}
+@media(prefers-reduced-motion:reduce){#game[data-launch=precount] #battle-count img{animation:none}}
+
+/* Match the second crest's electric teal; the approved final splash is untouched. */
+#battle-brief[data-rino="2"] .fate-copy::before{
+  background:linear-gradient(90deg,transparent,#1a7e806b 22%,#21cdbab8 43%,#ffd57d73 67%,transparent);
+}
+
+#scene[data-voice-lock=yes] #dialogue{cursor:progress}
+#scene[data-voice-lock=yes] #advance{opacity:.34}
