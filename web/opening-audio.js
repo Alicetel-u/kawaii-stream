@@ -13,7 +13,8 @@ window.makeOpeningAudio=({isMuted})=>{
     if(key==='vs-rino-hit')return 'audio/decision48/answer-hit.mp3';
     if(key==='chat-arrival')return 'audio/message53/arrive.mp3';
     if(/^morning53-(hesitate|relief)$/.test(key))return 'audio/message53/'+key.slice(10)+'.mp3';
-    if(/^col56-[a-z0-9-]+$/.test(key))return 'audio/collab-56/'+key+'.mp3';
+    if(/^col62-[a-z0-9-]+$/.test(key))return 'audio/collab-62/'+key.slice(6)+'.mp3?v=63';
+    if(/^col56-[a-z0-9-]+$/.test(key))return 'audio/collab-56/'+key+'.mp3?v=63';
     if(/^col55-[a-z0-9-]+$/.test(key))return 'audio/collab-55/'+key+'.mp3';
     if(/^col50-[a-z0-9-]+$/.test(key))return 'audio/collab-51/'+key+'.mp3';
     if(/^w50-[a-z0-9-]+$/.test(key))return 'audio/yui-51/'+key+'.mp3';
@@ -27,6 +28,7 @@ window.makeOpeningAudio=({isMuted})=>{
   };
   let context,active,onMediaEnd,ticket=0;
   const clips=new Map();
+  const duelNodes=new Set(),duelMedia=new Set();
   function decoded(src){
     if(!context||!src)return Promise.resolve(null);
     if(!clips.has(src)){
@@ -44,6 +46,10 @@ window.makeOpeningAudio=({isMuted})=>{
   }
   function stop(){
     ++ticket;onMediaEnd=null;speech.pause();speech.dataset.cue='';speech.dataset.playback='idle';
+    for(const n of duelNodes){try{n.onended=null;n.stop();n.disconnect();}catch{}}
+    duelNodes.clear();
+    for(const a of duelMedia){a.onended=null;a.onerror=null;a.pause();}
+    duelMedia.clear();
     if(active){const old=active;active=null;old.onended=null;try{old.stop()}catch{}old.disconnect();}
   }
   speech.addEventListener('ended',()=>{if(!active){speech.dataset.playback='idle';const done=onMediaEnd;onMediaEnd=null;done?.();}});
@@ -67,6 +73,35 @@ window.makeOpeningAudio=({isMuted})=>{
         speech.play().then(()=>{
           if(request===ticket){speech.dataset.cue=key;speech.dataset.playback='media';}
         }).catch(()=>{if(request===ticket){speech.dataset.playback='blocked';onMediaEnd=null;onEnd?.();}});
+      }
+    },
+    async playDuel(keys,onEnd){
+      stop();const request=ticket;
+      const urls=keys.map(source).filter(Boolean);
+      if(!urls.length||isMuted()){onEnd?.();return;}
+      if(context?.state==='running'){
+        const buffers=await Promise.all(urls.map(decoded));
+        if(request!==ticket||isMuted())return;
+        const valid=buffers.map((buffer,index)=>[buffer,index]).filter(([b])=>b);
+        if(!valid.length){onEnd?.();return;}
+        let remaining=valid.length;
+        const when=context.currentTime+.025;
+        for(const [buffer,index] of valid){
+          const node=context.createBufferSource(),gain=context.createGain(), pan=valid.length>1&&context.createStereoPanner?.();
+          node.buffer=buffer;node.connect(gain);gain.gain.value=valid.length>1?.58:1;
+          if(pan){pan.pan.value=index===0?-.29:.29;gain.connect(pan);pan.connect(context.destination);}else gain.connect(context.destination);
+          duelNodes.add(node);
+          node.onended=()=>{duelNodes.delete(node);node.disconnect();gain.disconnect();pan?.disconnect?.();if(!--remaining&&request===ticket)onEnd?.();};
+          node.start(when);
+        }
+        return;
+      }
+      let remaining=urls.length;
+      for(const src of urls){
+        const a=new Audio(src);duelMedia.add(a);a.volume=urls.length>1?.56:1;
+        let ended=false;
+        const done=()=>{if(ended)return;ended=true;duelMedia.delete(a);if(!--remaining&&request===ticket)onEnd?.();};
+        a.onended=done;a.onerror=done;a.play().catch(done);
       }
     },
     stop,

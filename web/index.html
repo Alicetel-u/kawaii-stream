@@ -44,20 +44,25 @@
 <script defer src="collab50-data.js?v=round58"></script>
 <script defer src="collab56-speech.js?v=56"></script>
 <script defer src="collab50.js?v=faceoff57"></script>
+<script defer src="collab62-pages.js?v=63"></script>
+<script defer src="heart-story62.js?v=63"></script>
+<script defer src="heart-ui62.js?v=63"></script>
 <script defer src="prologue-audio.js?v=collab50"></script>
 <script defer src="battle-voice.js?v=launch57"></script>
-<script defer src="opening-audio.js?v=faceoff57"></script>
+<script defer src="opening-audio.js?v=heart63"></script>
 <script defer src="battle-launch.js?v=60"></script>
 <script defer src="decision.js?v=48"></script>
-<script defer src="novel.js?v=rino60"></script>
+<script defer src="novel.js?v=heart63"></script>
 <script defer src="title-compose.js"></script>
 <link rel="stylesheet" href="opening-final.css?v=pick42">
 <link rel="stylesheet" href="arashi-battle.css?v=spill41">
 <link rel="stylesheet" href="rich-pip.css?v=priorclip44">
 <link rel="stylesheet" href="battle-gate.css?v=1">
 <link rel="stylesheet" href="fate-logo.css?v=59">
+<link rel="stylesheet" href="transition-cards.css?v=62">
 <link rel="stylesheet" href="morning.css?v=yui59">
 <link rel="stylesheet" href="collab50.css?v=rino60">
+<link rel="stylesheet" href="heart62.css?v=63">
 <link rel="stylesheet" href="decision.css?v=48">
 <link rel="preload" href="fonts/DelaGothicOne-Rino58.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/DelaGothicOne-Decision.woff" as="font" type="font/woff" crossorigin>
@@ -144,9 +149,28 @@
     </div>
     <div id="collab-mixer" hidden aria-label="同時に反応する二本の音量バー">
       <div class="collab-meter-row"><span>PC全体音</span><i aria-hidden="true"></i></div>
-      <div class="collab-meter-row"><span>通話</span><i aria-hidden="true"></i></div>
+      <div class="collab-meter-row"><span>オンライン</span><i aria-hidden="true"></i></div>
     </div>
     <img id="collab-verdict" src="battle-assets/game-over-final.webp" alt="GAME OVER" hidden>
+    <div id="hearts-62" aria-label="ふたりのハート" hidden>
+      <div id="heart-milk-62" class="heart-62"><img alt=""><span>みるく</span></div>
+      <div id="heart-rino-62" class="heart-62"><img alt=""><span>リノ</span></div>
+    </div>
+    <ol id="heart-paid-62" aria-label="スパチャ" hidden></ol>
+    <div id="heart-overlay-62" hidden>
+      <div id="heart-clash-text-62" hidden>
+        <section><p>みるく</p><strong id="heart-clash-milk-62"></strong></section>
+        <section><p>リノ</p><strong id="heart-clash-rino-62"></strong></section>
+      </div>
+      <div id="heart-vote-62" hidden>
+        <p class="heart-vote-kicker">リスナー投票</p>
+        <h2 id="heart-vote-title-62">みんな、どっちが見たい？</h2>
+        <div class="heart-vote-tally"><span>オンラインコラボ<br><b id="heart-online-62">…</b></span><span>オフコラボ<br><b id="heart-offline-62">…</b></span></div>
+        <div class="heart-vote-bar" aria-hidden="true"><i id="heart-online-bar-62"></i></div>
+      </div>
+      <ul id="heart-reactions-62" aria-live="polite"></ul>
+      <button type="button" id="heart-next-62" aria-label="台詞を送る" hidden>タップで進む　▾</button>
+    </div>
     <div id="collab-choice-dock"></div>
     <div class="scene-layout" id="scene-layout">
     <div class="live-ui" id="live-ui">
@@ -162,7 +186,13 @@
     </div>
   </section>
       <button id="game-sound" type="button" aria-label="ゲームの音" aria-pressed="true" hidden>音 ON</button>
-  <div id="cut-transition" aria-hidden="true"><div id="cut-transition-word"></div><img id="cut-battle-art" src="battle-assets/arashi-strike.webp" alt=""></div>
+  <div id="cut-transition" aria-hidden="true">
+    <div id="cut-transition-word"></div>
+    <img id="cut-battle-art" src="battle-assets/arashi-strike.webp" alt="">
+    <img id="cut-work-art" class="rich-cut-art" src="battle-assets/transition-work61.webp" alt="" draggable="false">
+    <img id="cut-coffee-art" src="morning-assets/cup.webp" alt="" draggable="false">
+    <img id="cut-live-art" class="rich-cut-art" src="battle-assets/transition-live61.webp" alt="" draggable="false">
+  </div>
   <audio id="opening-bgm" loop preload="none" data-src="audio/opening-bgm.mp3"></audio>
   <audio id="prologue-speech" preload="none"></audio>
   <audio id="prologue-bgm" loop preload="none" data-src="audio/battle-song-yuki-mix38.mp3"></audio>

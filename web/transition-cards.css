@@ -1,0 +1,102 @@
+/* Each handoff gets an illustrated lettering layer. The shared overlay is
+   decorative and does not steal a tap, affect saves, or delay speech. */
+.rich-cut-art{
+ display:none;position:absolute;left:50%;top:49%;width:min(96%,650px);max-height:49svh;
+ object-fit:contain;translate:-50% -50%;pointer-events:none;
+ filter:drop-shadow(0 9px 2px #150b218d) drop-shadow(0 18px 26px #120b2069);
+}
+#game[data-cut=work] #cut-transition[data-work-ready=yes] #cut-work-art,
+#game[data-cut=live] #cut-transition[data-live-ready=yes] #cut-live-art{display:block}
+#game[data-cut=work] #cut-transition[data-work-ready=yes] #cut-transition-word,
+#game[data-cut=live] #cut-transition[data-live-ready=yes] #cut-transition-word{display:none}
+#game[data-cut=work] #cut-transition{
+ --swipe-edge:#ffd286;--cut-duration:.87s;
+ animation:shift-wipe-61 var(--cut-duration) cubic-bezier(.43,0,.37,1) both;
+}
+#game[data-cut=live] #cut-transition{
+ --swipe-edge:#ff87c7;--cut-duration:.89s;
+ animation:live-wipe-61 var(--cut-duration) cubic-bezier(.43,0,.37,1) both;
+}
+#game[data-cut=work] #cut-transition::before{
+ transform:skewX(-19deg);inset:-15% -31%;
+ background:
+  repeating-linear-gradient(110deg,transparent 0 13%,#eeb15526 13.5%,transparent 14.5% 21%),
+  linear-gradient(133deg,#34253d 5%,#161522 42%,#5c352b 74%,#32223b);
+ border-inline:9px solid #ffce7b;
+ box-shadow:inset 10px 0 #2b193d,inset -8px 0 #f1bd785c;
+}
+#game[data-cut=live] #cut-transition::before{
+ transform:skewX(-13deg);inset:-15% -31%;
+ background:
+  radial-gradient(ellipse at 13% 74%,#961351b5,transparent 48%),
+  radial-gradient(ellipse at 100% 20%,#157f895f,transparent 48%),
+  repeating-linear-gradient(0deg,transparent 0 7px,#ff95ca0c 8px 9px),
+  linear-gradient(143deg,#2a0c2a,#17091e 49%,#5c144e 93%);
+ border-inline:8px solid #ff93ce;
+ box-shadow:inset 9px 0 #4ff7e859,inset -9px 0 #ffd49578;
+}
+#game:is([data-cut=work],[data-cut=live]) #cut-transition::after{
+ content:"";position:absolute;pointer-events:none;inset:13% -37%;z-index:-1;
+ background:linear-gradient(164deg,transparent 33%,var(--swipe-edge) 34% 34.5%,transparent 35% 54%,var(--swipe-edge) 54.5% 55%,transparent 55.5%);
+ opacity:.58;animation:cut-edge-61 var(--cut-duration) ease-out both;
+}
+#game[data-cut=work] #cut-work-art{
+ animation:shift-card-61 .87s cubic-bezier(.2,.82,.22,1) both;
+}
+#game[data-cut=live] #cut-live-art{
+ animation:live-card-61 .89s cubic-bezier(.18,.82,.24,1) both;
+}
+@keyframes shift-wipe-61{
+ 0%{visibility:visible;transform:translate3d(-140%,11%,0)}
+ 28%,69%{transform:translate3d(0,0,0)}
+ 100%{visibility:hidden;transform:translate3d(138%,-10%,0)}
+}
+@keyframes live-wipe-61{
+ 0%{visibility:visible;transform:translate3d(125%,70%,0)}
+ 30%,69%{transform:translate3d(0,0,0)}
+ 100%{visibility:hidden;transform:translate3d(-122%,-67%,0)}
+}
+@keyframes shift-card-61{
+ 0%,12%{opacity:0;transform:translate3d(22%,10%,0) rotate(11deg) scale(.72)}
+ 37%{opacity:1;transform:translate3d(-1.7%,-1%,0) rotate(-2deg) scale(1.035)}
+ 49%,72%{opacity:1;transform:none}
+ 100%{opacity:0;transform:translate3d(-9%,3%,0) scale(.96)}
+}
+@keyframes live-card-61{
+ 0%,12%{opacity:0;transform:translate3d(-15%,-8%,0) rotate(-8deg) scale(.63)}
+ 34%{opacity:1;transform:translate3d(2%,1%,0) rotate(1deg) scale(1.07)}
+ 48%,72%{opacity:1;transform:none}
+ 100%{opacity:0;transform:translate3d(9%,7%,0) scale(.97)}
+}
+@keyframes cut-edge-61{from{transform:translate(-18%,8%) skewY(-3deg)}to{transform:translate(20%,-9%) skewY(-3deg)}}
+@media (orientation:landscape) and (max-height:500px){
+ .rich-cut-art{max-height:64svh;width:min(78%,570px)}
+}
+@media (prefers-reduced-motion:reduce){
+ #game:is([data-cut=work],[data-cut=live]) #cut-transition{animation:none;visibility:hidden}
+ #game:is([data-cut=work],[data-cut=live]) #cut-transition :is(.rich-cut-art){animation:none}
+}
+
+/* A quieter match cut into Yui's coffee: show the existing steaming cup
+   close-up in warm light, then dissolve over the shot of Yui holding it. */
+#cut-coffee-art{display:none}
+#game[data-cut=coffee] #cut-transition{
+ transform:none;animation:coffee62-dissolve .93s ease both;
+}
+#game[data-cut=coffee] #cut-transition::before{
+ inset:0;transform:none;border:0;background:radial-gradient(ellipse at 76% 30%,#fff0c864,transparent 70%),#302136;
+}
+#game[data-cut=coffee] #cut-transition::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(108deg,#fff7d800 17%,#ffedd07b 47%,#ffdca800 76%);
+ mix-blend-mode:screen;animation:coffee62-light .84s ease-out both;
+}
+#game[data-cut=coffee] #cut-transition-word{display:none}
+#game[data-cut=coffee] #cut-coffee-art{
+ display:block;position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;object-position:54% 49%;animation:coffee62-cup .93s ease-out both;
+}
+@keyframes coffee62-dissolve{0%{visibility:visible;opacity:0}27%,47%{opacity:.97}100%{visibility:hidden;opacity:0}}
+@keyframes coffee62-cup{0%{scale:1.10;filter:blur(9px) saturate(.85)}30%{filter:blur(0)}100%{scale:1.025;filter:blur(0)}}
+@keyframes coffee62-light{0%{opacity:.08;transform:translateX(-21%)}45%{opacity:.54}100%{opacity:0;transform:translateX(18%)}}
+@media(prefers-reduced-motion:reduce){#game[data-cut=coffee] #cut-transition{visibility:hidden;animation:none}}

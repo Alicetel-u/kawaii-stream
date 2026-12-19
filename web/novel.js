@@ -115,6 +115,7 @@
   window.applyMilkPrologue?.(packs);
   window.applyWorkShifts50?.(packs);
   window.applyCollab50?.(packs);
+  window.applyHeartStory62?.(packs);
   const proAudio=window.makePrologueAudio?.({button:by('game-sound')});
   const openingAudio=window.makeOpeningAudio?.({isMuted:()=>proAudio?.muted});
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
@@ -158,8 +159,12 @@
       return {...item,v:2,story:storyRevision,key:k[item.key].restoreAs||item.key};
     }
     // Preserve known preview saves: the old scene IDs remain and collab picks keep the same result rules.
-    const compatibleV50=item.v===2&&['51ugun','1tqetlm','1glf658','78i808','ls0qj8','1fstny7'].includes(item.story);
-    if(compatibleV50&&!['ls0qj8','1fstny7'].includes(item.story)&&item.story!==storyRevision&&i===1&&item.key.startsWith('c1c-')&&!item.applied.length){
+    const sameHeartGraph=item.v===2&&item.story==='18wpqzq';
+    const compatibleV50=sameHeartGraph||item.v===2&&['51ugun','1tqetlm','1glf658','78i808','ls0qj8','1fstny7','1dousne'].includes(item.story);
+    if(!sameHeartGraph&&compatibleV50&&item.story!==storyRevision&&i===1&&!item.applied.length&&/^c1c-(pick|reply|return|timeout)-/.test(item.key)){
+      return {...item,v:2,story:storyRevision,key:'h62-setup-1'};
+    }
+    if(!sameHeartGraph&&compatibleV50&&!['ls0qj8','1fstny7','1dousne'].includes(item.story)&&item.story!==storyRevision&&i===1&&item.key.startsWith('c1c-')&&!item.applied.length){
       return {...item,v:2,story:storyRevision,key:'c1-live-entry'};
     }
     if(item.v===1||item.story!==storyRevision&&!compatibleV50){
@@ -272,9 +277,23 @@
     const img=new Image();img.src='battle-assets/'+name+'.webp';return img.decode?.().catch(()=>{});
   }));
   const browserClock=typeof performance!=='undefined'&&typeof setTimeout==='function';
+  if(browserClock){
+    for(const [name,kind] of [['cut-work-art','work'],['cut-live-art','live']]){
+      const img=by(name);
+      const ready=()=>{if(img.naturalWidth)by('cut-transition').setAttribute('data-'+kind+'-ready','yes');};
+      img.addEventListener('load',ready,{once:true});
+      if(img.complete)ready();
+    }
+  }
+
   let battleTicket=0, dialogueInputPending=false, activeLaunch=null, pageList=[], pageIndex=0, afterPages, pendingCutIn=null, briefEntry=null, revealMorningThread=null;
   const battleVoice=browserClock?window.makeBattleVoice({
     isMuted:()=>proAudio?.muted===true
+  }):null;
+  const heartUI=browserClock&&window.makeHeartUI62?window.makeHeartUI62({
+    root:by('hearts-62'),overlay:by('heart-overlay-62'),paid:by('heart-paid-62'),by,
+    audio:{playDuel:(keys,done)=>openingAudio?.playDuel?openingAudio.playDuel(keys,done):done(),
+     heartHit:()=>battleVoice?.pick(1)},navigate,
   }):null;
   function countDisplay(stage){
     const slot=by('battle-count'),img=by('battle-count-art');
@@ -417,7 +436,7 @@
       }else words.textContent=pageList[pageIndex];
     }else words.textContent=pageList[pageIndex];
     const more=pageIndex+1<pageList.length;
-    if(rendered?.mode==='room'&&/^col(?:50|55|56)-/.test(rendered.voice||'')&&rendered.choices?.length)by('choices').hidden=more;
+    if(rendered?.mode==='room'&&/^col(?:50|55|56|62)-/.test(rendered.voice||'')&&rendered.choices?.length)by('choices').hidden=more;
     if(rendered?.collabPhase&&current.endsWith('-lead')){
       by('advance').textContent=more?'▾':'三択へ';
       by('dialogue').setAttribute('aria-label',more?'台詞を送る':'三択へ進む');
@@ -458,6 +477,7 @@
     });
   }
   function navigate(key) {
+    heartUI?.clear();
     dialogueInputPending=false;voicePagePlayed=-1;resetDialogueVoice();
     const round=++battleTicket;decision?.clear();activeLaunch?.stop();activeLaunch=null;countDisplay('');battleVoice?.stop();battleVoice?.endLaunch();by('battle-launch').hidden=true;by('battle-brief').hidden=true;by('collab-vs').hidden=true;by('game').dataset.launch='';openingAudio?.stop();afterPages=null;briefEntry=null;revealMorningThread=null;pageList=[];pageIndex=0;
     if(key==='title'){
@@ -548,9 +568,9 @@
       :finished&&(key===packs[6]?.ending||key==='complete')?'エピローグ':'';
     const mode=s.mode||'room';
     by('game').dataset.battleIntro=key==='intro-choice'?'yes':'';
-    const cut=s.cut||(!viewMode||viewMode===mode||s.pro==='gameover'?'':mode==='work'?'work':viewMode==='live'?'off':mode==='live'?'live':'');
+    const cut=s.cut||(key==='intro-coffee'&&viewMode==='room'?'coffee':!viewMode||viewMode===mode||s.pro==='gameover'?'':mode==='work'?'work':viewMode==='live'?'off':mode==='live'?'live':'');
     if(cut){
-      by('cut-transition-word').textContent=({off:'配信終了',work:'バイトへ',live:'配信開始',battle:'反論開始！',wake:''})[cut];
+      by('cut-transition-word').textContent=({off:'配信終了',work:'バイトへ',live:'配信開始',battle:'反論開始！',wake:'',coffee:''})[cut];
       by('game').dataset.cut=cut;
     }else by('game').dataset.cut='';
     viewMode=mode;
@@ -566,6 +586,8 @@
     by('scene').dataset.collabResponse=key.startsWith('c1c-reply-')?'yes':'';
     by('scene').dataset.collabPhase=s.collabPhase||'';
     by('scene').dataset.collabChoices=s.collabPhase&&!s.line?'yes':'';
+    by('scene').dataset.heartKind=s.battle62?.kind||'';
+    if(key==='c1c-opening-1'){heartUI?.preload();prefetch('talk-reactions');}
     by('collab-caption').hidden=!s.collabTitle||!!s.line;
     by('collab-caption').textContent=s.collabTitle||'';
     by('collab-mixer').hidden=s.collabUi!=='meters';
@@ -651,7 +673,7 @@
     outcome.hidden=!['bad','reclip'].includes(s.pro);
     outcome.textContent=({bad:'ゲスト未接続　｜　BAD END',alarm:'早番・出発のアラーム',reclip:'新着の切り抜き'})[s.pro]||'';
     by('scene').dataset.mode=mode;
-    by('scene').dataset.nightYui=mode==='room'&&/^col(?:50|55|56)-/.test(s.voice||'')?'yes':'';
+    by('scene').dataset.nightYui=mode==='room'&&/^col(?:50|55|56|62)-/.test(s.voice||'')?'yes':'';
     by('scene').setAttribute('aria-label',cue||({live:'配信',work:'バイト中',room:'ゆいの日常'}[mode]));
     by('work-cue').hidden=mode!=='work';
     const phase=by('talk-phase'), portrait=by('talk-portrait');
@@ -663,7 +685,7 @@
       portrait.style.setProperty('--tile-x',((s.portrait%4)*100/3)+'%');
       portrait.style.setProperty('--tile-y',(Math.floor(s.portrait/4)*50)+'%');
     }
-    if(s.duel&&!duelArtPrefetched){duelArtPrefetched=true;prefetch('talk-reactions');}
+    if((s.duel||!portrait.hidden)&&!duelArtPrefetched){duelArtPrefetched=true;prefetch('talk-reactions');}
     by('live-ui').hidden=mode!=='live';
     const speaking=s.speaker||cue;
     by('scene').dataset.yuiNamePlate=mode==='room'&&s.speaker==='ゆい'&&s.line&&(s.morning||by('scene').dataset.nightYui==='yes')?'yes':'';
@@ -701,7 +723,7 @@
       prefetch('collab55-thumbnail');openingAudio?.preload('vs-rino-hit');
     }
     const failure=finalChoices?.find(([,to])=>/bad/.test(to));
-    const collabChoices=!!s.collabTimeoutTo;
+    const collabChoices=!!s.collabTimeoutTo||s.battle62?.kind==='pick';
     const launchChoices=collabChoices||s.choiceLook?.kind==='chat'&&finalChoices?.length===3&&(key==='intro-choice'||!!failure);
     const collabRebuttal=mode==='live'&&s.collabUi&&s.line;
     const visualDialogue=!!collabRebuttal||s.speaker==='みるく'&&(key==='hello'||launchChoices||key==='intro-timeout'||key.startsWith('chat-timeout:')||(key.startsWith('intro-')&&s.mode==='live')||s.duel==='answer'||!!s.collabUi&&!!s.line);
@@ -762,10 +784,10 @@
         if(launchChoices){battleVoice?.stop();battleVoice?.endLaunch();}
         selectionCommitted=true;
         const select=()=>{if(round!==battleTicket)return;if(launchChoices&&!collabChoices&&key!=='intro-choice')pendingCutIn=[6,9,10][i];navigate(to);};
-        if(launchChoices&&(key==='intro-choice'||collabChoices)&&decision){
+        if(launchChoices&&!s.battle62&&(key==='intro-choice'||collabChoices)&&decision){
           saveScene(to);
           decision.show({label,advance:select,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches});
-        }else if(launchChoices&&browserClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        }else if(launchChoices&&!s.battle62&&browserClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
           b.dataset.picked='yes';setTimeout(select,110);
         }else select();
         return true;
@@ -858,12 +880,13 @@
       };
     }
     if(pageList.length)showPage();else if(afterPages){const fire=afterPages;afterPages=null;fire();}
+    heartUI?.present(s.battle62,s.next);
     if(keyboard&&s.pro!=='gameover')(by('choices').hidden?by('dialogue'):boxes[0]||by('dialogue')).focus({preventScroll:true});
   }
   by('game-sound').addEventListener('click',()=>{
     if(proAudio?.muted){
       battleVoice?.stop();battleVoice?.endLaunch();battleVoice?.stopPicks();
-      openingAudio?.stop();resetDialogueVoice();return;
+      openingAudio?.stop();resetDialogueVoice();heartUI?.audioStopped();return;
     }
     battleVoice?.ready();openingAudio?.ready();
     if(!rendered||current==='title'||by('game').dataset.launch!==''||decision&&!by('decision').hidden)return;

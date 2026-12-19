@@ -38,7 +38,7 @@ function runPaths(){
   v:2,story:'51ugun',chapter:1,key:'c1c-pick-3-aa',base:10000,day:'paper',applied:[],finished:false
  })]]));
  migrated.resume();
- assert.equal(migrated.save().key,'c1-live-entry');
+ assert.equal(migrated.save().key,'h62-setup-1');
  assert.equal(migrated.save().story,revision);
  migrated.decision();
  assert.equal(migrated.get('choices').children.length,3);
@@ -46,9 +46,14 @@ function runPaths(){
   v:2,story:'ls0qj8',chapter:1,key:'c1c-pick-3-ab',base:10000,day:null,applied:[],finished:false
  })]]));
  prev.resume();
- assert.equal(prev.save().key,'c1c-pick-3-ab','keep the v55 player’s round');
+ assert.equal(prev.save().key,'h62-setup-1','restart v55 mid-round with the new contest rules');
  assert.equal(prev.save().story,revision);
+ prev.decision();
  assert.equal(prev.get('choices').children.length,3);
+ const sameGraph=boot(new Map([[key,JSON.stringify({
+  v:2,story:'18wpqzq',chapter:1,key:'c1c-pick-3-ac',base:10000,day:null,applied:[],finished:false
+ })]]));
+ sameGraph.resume();assert.equal(sameGraph.save().key,'c1c-pick-3-ac','keep v62 mid-round saves after copy and presentation updates');
 
  for(const ch of [1,2,3,4,5,6]){
   const entry=first.packs[ch].entry;
@@ -114,19 +119,21 @@ function runPaths(){
      if(k===2){const saved=app.save();app=boot(map);app.resume();assert.deepEqual(app.save(),saved);}
      app.choose(path[k]);
    }
-   app.until(()=>/^c1c-(win|bad)-[abc]{3}-0$/.test(app.save().key));
-   const good=Number(a!==2)+Number(b!==2)+Number(c!==2)>=2;
-   assert.match(app.save().key,good?/^c1c-win-/:/^c1c-bad-/);
+   app.until(()=>/^h62-(win|bad)-[abc]{3}-0$/.test(app.save().key));
+   const id=path.map(i=>'abc'[i]).join('');
+   const good=episode['h62-vote-'+id].battle62.online>50;
+   assert.match(app.save().key,good?/^h62-win-/:/^h62-bad-/);
    assert.equal(app.save().applied.length,good?1:0);
    collab.paths++;if(good)collab.safe++;else collab.bad++;
    if(good){app.until(()=>app.save().chapter===2);assert.equal(app.save().base,24200);}
    else{app.decision();assert.equal(app.get('choices').children[0].textContent,'コラボ前からやり直す');app.choose(0);assert.equal(app.save().key,'c1-live-entry');}
  }
+ assert.deepEqual([collab.paths,collab.safe,collab.bad],[27,12,15]);
  chapters.unshift(collab);
  const map=new Map();
  let app=boot(map);app.start();app.decision();assert.equal(app.save().key,'intro-choice');app.choose(0);
  for(let ch=1;ch<=6;ch++){
-  if(ch===1){for(let i=0;i<3;i++){app.decision();assert.equal(app.get('choices').children.length,3);app.choose(0);}app.until(()=>app.save().chapter===2);continue;}
+  if(ch===1){for(let i=0;i<3;i++){app.decision();assert.equal(app.get('choices').children.length,3);app.choose([0,2,1][i]);}app.until(()=>app.save().chapter===2);continue;}
   app.decision();assert.match(app.save().key,/^talk20-/);app.choose(0);app.decision();
   const safePick=app.packs[ch].states[app.save().key].choices
     .findIndex(([,to])=>!/(bad|fail)/i.test(to));
@@ -179,7 +186,8 @@ function metrics(){
    decisions++;
    if(app.save().key==='intro-choice'){app.choose(strategy);continue;}
    if(buttons.length===2){app.choose(app.save().key.startsWith('talk20-')?strategy%2:d);continue;}
-   if(/^c1c-pick-/.test(app.save().key)){app.choose(app.save().key.startsWith('c1c-pick-2')?0:strategy%2);continue;}
+   const rinoRound=app.save().key.match(/^c1c-pick-([123])-/);
+   if(rinoRound){app.choose([[0,2,1],[1,1,1],[2,2,1]][strategy][Number(rinoRound[1])-1]);continue;}
    const chapter=app.save().chapter;
    const s=packs[chapter].states[app.save().key], choices=s.choices;
    const safe=choices.map(([,to],i)=>({to,i})).filter(x=>!/(bad|fail)/i.test(x.to));
