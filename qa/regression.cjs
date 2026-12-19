@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
 const web=path.join(__dirname,'../web'), html=fs.readFileSync(path.join(web,'index.html'),'utf8');
 const srcs=[...html.matchAll(/<script\b[^>]+\bsrc="([^"]+)"/g)].map(m=>[m[1],fs.readFileSync(path.join(web,m[1].split('?')[0]),'utf8')]);
 const key='milku-novel.save.v2', oldKey='milku-novel-owner-preview.v1';
@@ -15,6 +16,7 @@ function boot(backing=new Map(),decode=false){
   setAttribute(k,v){this.attrs[k]=v;}
   removeAttribute(k){delete this.attrs[k];if(k==='data-motion')delete this.dataset.motion;}
   replaceChildren(...x){this.children=x;}append(...x){this.children.push(...x);}focus(){}
+  showModal(){this.open=true;}close(){this.open=false;}
  }
  const e={}, get=id=>e[id]??=new Elem(), window={}, pending=[];
  if(decode)get('scene-art').decode=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}));
@@ -54,6 +56,8 @@ function runPaths(){
   v:2,story:'18wpqzq',chapter:1,key:'c1c-pick-3-ac',base:10000,day:null,applied:[],finished:false
  })]]));
  sameGraph.resume();assert.equal(sameGraph.save().key,'c1c-pick-3-ac','keep v62 mid-round saves after copy and presentation updates');
+ const v66Graph=boot(new Map([[key,JSON.stringify({v:2,story:'1dh43so',chapter:1,key:'c1c-pick-3-ac',base:10000,day:null,applied:[],finished:false})]]));
+ v66Graph.resume();assert.equal(v66Graph.save().key,'c1c-pick-3-ac','keep v66 mid-round saves across voice/wipe refresh');
 
  for(const ch of [1,2,3,4,5,6]){
   const entry=first.packs[ch].entry;
@@ -105,6 +109,13 @@ function runPaths(){
   assert.deepEqual([result.paths,result.safe,result.bad],[12,8,4]);
   chapters.push(result);
  }
+ const priorRoom=boot(new Map([[key,JSON.stringify({v:2,story:'1j7y9ck',chapter:1,key:'h62-bad-bbc-2',
+   base:10000,applied:[],day:null,finished:false})]]));
+ priorRoom.resume();
+ assert.equal(priorRoom.save().key,'h62-bad-bbc-1');
+ assert.equal(priorRoom.get('scene').dataset.mode,'live');
+ priorRoom.decision();
+ assert.equal(priorRoom.save().key,'h79-rino-gameover');
  const episode=first.packs[1].states;
  const collab={chapter:1,paths:0,bad:0,safe:0};
  for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){
@@ -119,16 +130,23 @@ function runPaths(){
      if(k===2){const saved=app.save();app=boot(map);app.resume();assert.deepEqual(app.save(),saved);}
      app.choose(path[k]);
    }
-   app.until(()=>/^h62-(win|bad)-[abc]{3}-0$/.test(app.save().key));
    const id=path.map(i=>'abc'[i]).join('');
+   app.until(()=>/^h62-(?:win|bad)-[abc]{3}-0$/.test(app.save().key));
    const good=episode['h62-vote-'+id].battle62.online>50;
    assert.match(app.save().key,good?/^h62-win-/:/^h62-bad-/);
    assert.equal(app.save().applied.length,good?1:0);
    collab.paths++;if(good)collab.safe++;else collab.bad++;
-   if(good){app.until(()=>app.save().chapter===2);assert.equal(app.save().base,24200);}
-   else{app.decision();assert.equal(app.get('choices').children[0].textContent,'コラボ前からやり直す');app.choose(0);assert.equal(app.save().key,'c1-live-entry');}
+   if(good){
+    app.until(()=>app.save().key==='c1-yui-room-2');
+    assert.equal(app.get('scene').dataset.mode,'room');assert.equal(app.get('live-ui').hidden,true);
+    assert.equal(app.get('scene').dataset.heartKind,'');
+    app.until(()=>app.save().chapter===2);assert.equal(app.save().base,24200);
+   }
+   else{
+    for(let i=0;i<2;i++){app.until(()=>app.save().key==='h62-bad-'+id+'-'+i);assert.equal(app.get('game-over').hidden,true);assert.equal(app.get('scene').dataset.mode,'live');}
+    app.decision();assert.equal(app.save().key,'h79-rino-gameover');assert.equal(app.get('game-over').hidden,false);assert.equal(app.get('choices').children[0].textContent,'リノ戦をやり直す');app.choose(0);assert.equal(app.save().key,'c1-live-entry');}
  }
- assert.deepEqual([collab.paths,collab.safe,collab.bad],[27,12,15]);
+ assert.deepEqual([collab.paths,collab.safe,collab.bad],[27,13,14]);
  chapters.unshift(collab);
  const map=new Map();
  let app=boot(map);app.start();app.decision();assert.equal(app.save().key,'intro-choice');app.choose(0);
@@ -229,6 +247,26 @@ function prologue(){
  assert.ok(!css.includes('art/logo.webp'));
  return {responses:3,sharedBad:1};
 }
+function titleResume(){
+ const fresh=boot();
+ assert.equal(fresh.get('start').hidden,false);assert.equal(fresh.get('continue').hidden,true);
+ assert.equal(fresh.get('title-restart').hidden,true);assert.equal(fresh.get('title-resume-point').hidden,true);
+ fresh.start();const initial=fresh.save();
+ const old={...initial,key:'day-setup'};
+ const disk=new Map([[key,JSON.stringify(old)]]);
+ const title=boot(disk);
+ assert.equal(title.get('start').hidden,true);assert.equal(title.get('continue').hidden,false);
+ assert.equal(title.get('title-resume-point').textContent,'第1章｜バイト前');
+ title.get('title-restart').click();assert.equal(title.get('title-restart-dialog').open,true);
+ assert.deepEqual(title.save(),old,'opening the confirmation never writes the save');
+ title.get('title-restart-cancel').click();assert.equal(title.get('title-restart-dialog').open,false);
+ assert.deepEqual(title.save(),old,'cancel preserves the save');
+ title.resume();assert.equal(title.save().key,'day-setup');
+ const restarted=boot(new Map([[key,JSON.stringify(old)]]));
+ restarted.get('title-restart-confirm').click();assert.deepEqual(restarted.save(),old,'confirmation cannot run while closed');
+ restarted.get('title-restart').click();restarted.get('title-restart-confirm').click();
+ assert.equal(restarted.save().key,'hello');
+}
 async function pictureRace(){
  const app=boot(new Map(),true);app.start();const previous=app.pending[0];app.until(()=>app.pending.length>1);const current=app.pending[1];
  const frame=app.get('scene-art');assert.equal(frame.getAttribute('data-loading'),'');
@@ -239,8 +277,10 @@ async function pictureRace(){
  assert.equal(app.get('scene-art-note').hidden,false);
 }
 (async()=>{
+ execFileSync(process.execPath,[path.join(__dirname,'comment51.cjs'),...(process.argv.includes('--source-only')?['--source-only']:[])],{cwd:path.join(__dirname,'..'),stdio:['ignore','pipe','inherit']});
+ titleResume();
  const intro=prologue(),coverage=runPaths();
  await pictureRace();
- const stats=metrics();console.log(JSON.stringify({intro,coverage,pictureRace:'PASS',...stats},null,2));
+ const stats=metrics();console.log(JSON.stringify({intro,coverage,pictureRace:'PASS',commentVoice:'PASS',...stats},null,2));
  if(process.argv.includes('--strict-assets')&&stats.missingAssets.length)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});

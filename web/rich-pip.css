@@ -165,3 +165,11 @@
   right:3.5%;width:clamp(144px,48%,236px);
  }
 }
+
+
+/* The clip scrubber follows the actual voice start, not the slide-in clock. */
+@media(prefers-reduced-motion:no-preference){
+ #opening-story-inset[data-wipe-voice=playing]:not([data-clip=still]).impact .clip-ui-progress{
+   animation:clip-meter var(--wipe-voice-duration) linear both;
+ }
+}

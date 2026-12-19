@@ -3,6 +3,32 @@ window.makeBattleVoice=({isMuted})=>{
  const AudioEngine=window.AudioContext||window.webkitAudioContext;
  let context,buffer,loading,source,playing='',launchBuffer,launchLoading,launchSource,picksLoading;
  const pickBuffers=[],activePicks=new Set();
+ const roundSounds={1:'first',2:'second',3:'fate'};
+ const roundBuffers={},roundMedia={};
+ let roundLoading,roundSource,roundFallback;
+ function stopBrief(){
+   if(roundSource){const old=roundSource;roundSource=null;try{old.stop();}catch{}}
+   if(roundFallback){roundFallback.pause();roundFallback=null;}
+ }
+ function playBrief(phase,onStart){
+   stopBrief();
+   const name=roundSounds[phase];
+   if(!name||isMuted())return false;
+   const audio=roundBuffers[name];
+   if(audio&&context?.state==='running'){
+     const node=context.createBufferSource(),gain=context.createGain();
+     node.buffer=audio;gain.gain.value=phase===3?.76:.87;
+     node.connect(gain);gain.connect(context.destination);roundSource=node;
+     node.onended=()=>{if(roundSource===node)roundSource=null;node.disconnect();gain.disconnect();};
+     node.start();onStart?.('buffer');return true;
+   }
+   if(typeof Audio!=='function')return false;
+   const media=roundMedia[name]??=new Audio('audio/round74/'+name+'.mp3');
+   roundFallback=media;media.volume=phase===3?.76:.87;
+   if(media.readyState)media.currentTime=0;
+   media.play().then(()=>{if(roundFallback===media&&!isMuted())onStart?.('media');}).catch(()=>{});
+   return true;
+ }
  function stop(){
    if(source){const ended=source;source=null;try{ended.stop()}catch{}}
    playing='';
@@ -11,6 +37,10 @@ window.makeBattleVoice=({isMuted})=>{
    if(!AudioEngine)return;
    context??=new AudioEngine();
    if(context.state!=='running')context.resume().catch(()=>{});
+   roundLoading??=Promise.all(Object.values(roundSounds).map(name=>
+     fetch('audio/round74/'+name+'.mp3').then(res=>{if(!res.ok)throw Error('Missing round SE');return res.arrayBuffer();})
+       .then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{roundBuffers[name]=decoded;}).catch(()=>{})
+   ));
    launchLoading??=fetch('audio/ready-go.mp3').then(res=>{if(!res.ok)throw Error('Missing READY/GO audio');return res.arrayBuffer();}).then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{launchBuffer=decoded;}).catch(()=>{});
    picksLoading??=Promise.all(['selected','answer-hit'].map((name,i)=>
      fetch('audio/decision48/'+name+'.mp3').then(res=>{if(!res.ok)throw Error('Decision SE missing');return res.arrayBuffer();})
@@ -57,5 +87,5 @@ window.makeBattleVoice=({isMuted})=>{
    for(const node of activePicks){try{node.stop();}catch{}}
    activePicks.clear();
  }
- return {ready,show,stop,announce,endLaunch,pick,stopPicks,get decoded(){return !!buffer;}};
+ return {ready,show,stop,announce,endLaunch,pick,stopPicks,playBrief,stopBrief,get decoded(){return !!buffer;}};
 };

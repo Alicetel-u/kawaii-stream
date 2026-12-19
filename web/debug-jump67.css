@@ -1,0 +1,99 @@
+/* Keep the QA gesture separate from the title's normal buttons and artwork. */
+#debug-jump-corner{
+ position:absolute;z-index:12;top:max(4px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));
+ width:56px;height:56px;min-width:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;
+ border-radius:12px;appearance:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#debug-jump-corner:focus-visible{outline:2px dashed #ffb9e6;outline-offset:-3px}
+:is(#debug-jump-panel,#qa-settings-panel){
+ box-sizing:border-box;color:#fdf1f8;background:#261d2c;border:1px solid #af6e99;border-radius:16px;
+ padding:0;width:min(calc(100vw - 28px),475px);margin:auto;
+ max-height:calc(100dvh - max(18px,env(safe-area-inset-top)) - max(18px,env(safe-area-inset-bottom)));
+ overscroll-behavior:contain;box-shadow:0 14px 40px #11091899;
+}
+:is(#debug-jump-panel,#qa-settings-panel)::backdrop{background:#170e18b8}
+:is(#debug-jump-panel,#qa-settings-panel) .debug-jump-header{
+ display:flex;justify-content:space-between;align-items:center;padding:10px 13px 6px;
+ position:sticky;top:0;background:#261d2c;z-index:1;
+}
+:is(#debug-jump-panel,#qa-settings-panel) h2{font:750 18px/1.3 system-ui,sans-serif;margin:0}
+#debug-jump-desc{margin:0 14px 10px;color:#efd8e9;font:600 13px/1.4 system-ui,sans-serif}
+:is(#debug-jump-panel,#qa-settings-panel) .debug-jump-list{padding:0 14px 14px;display:grid;gap:12px}
+:is(#debug-jump-panel,#qa-settings-panel) .debug-jump-group{display:grid;gap:5px}
+:is(#debug-jump-panel,#qa-settings-panel) h3{font:700 14px/1.3 system-ui,sans-serif;margin:0;color:#ffb9dd}
+:is(#debug-jump-panel,#qa-settings-panel) .debug-jump-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+:is(#debug-jump-panel,#qa-settings-panel) button{
+ appearance:none;border:1px solid #855b7d;border-radius:8px;background:#403148;color:#fff;
+ padding:7px;min-height:44px;font:700 14px/1.3 system-ui,sans-serif;touch-action:manipulation;
+}
+:is(#debug-jump-panel,#qa-settings-panel) button:focus-visible{outline:2px solid #ffceec;outline-offset:2px}
+:is(#debug-jump-panel,#qa-settings-panel) .debug-jump-dismiss{min-width:44px}
+#debug-jump-exit[hidden]{display:none}
+#debug-jump-exit{
+ position:absolute;z-index:13;bottom:max(5px,env(safe-area-inset-bottom));
+ left:max(6px,env(safe-area-inset-left));padding:0 8px;min-height:31px;
+ border-radius:9px;border:1px solid #aa7c99;background:#2c2132eb;color:#fff1fa;
+ font:750 12px/1 system-ui,sans-serif;touch-action:manipulation;
+}
+#debug-jump-exit:focus-visible{outline:2px solid #ffceec;outline-offset:2px}
+
+/* Play controls borrow the battle's illustrated trim instead of the debug
+   dialog styling. The gear stays a fixed-size native tap target. */
+#qa-settings{
+ position:absolute;z-index:14;top:max(5px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+ width:48px;height:48px;padding:0;display:grid;place-items:center;color:#ffcae8;
+ background:#291023df;border:1px solid #f782bb;border-radius:12px;
+ font:700 23px/1 system-ui,sans-serif;touch-action:manipulation;
+}
+#qa-settings img{display:none;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#qa-settings[data-art-ready]{background:none;border:0;filter:drop-shadow(0 3px 4px #180711bd)}
+#qa-settings[data-art-ready] img{display:block}
+#qa-settings[data-art-ready] span{display:none}
+#qa-settings:active img{transform:rotate(-12deg) scale(.92)}
+#qa-settings:focus-visible{outline:2px solid #ffdfaa;outline-offset:2px}
+#game:has(#scene[hidden]) #qa-settings,#game:has(#boot-gate:not([hidden])) #qa-settings{display:none}
+#game:has(#qa-settings) #debug-jump-exit{display:none}
+#qa-settings-panel{
+ width:min(calc(100vw - 38px),366px);border:1px solid #d584a7;border-radius:8px 18px 8px 18px;
+ background:linear-gradient(126deg,#2f132ced,#18101ded 58%,#201427f5);
+ box-shadow:0 14px 46px #0c0311c7,0 0 0 2px #fff0cf22,inset 0 -2px #e674ad90;
+}
+#qa-settings-panel::backdrop{background:#14091bbc;backdrop-filter:blur(3px)}
+#qa-settings-panel .debug-jump-header{
+ background:transparent;position:relative;margin:12px 12px 5px;padding:0 9px 0 20px;
+ min-height:66px;isolation:isolate;
+}
+#qa-settings-panel .debug-jump-header::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url('battle-assets/decision-plate.webp') center / 100% 100% no-repeat;
+}
+#qa-settings-panel #qa-settings-title{
+ color:#ffedcb;margin-left:11px;transform:skewX(-5deg);
+ font:700 26px/1 'Kaisei Decol',system-ui,sans-serif;
+ text-shadow:0 2px 0 #66314d;
+}
+#qa-settings-panel .debug-jump-dismiss{
+ min-width:46px;min-height:46px;padding:0;background:transparent;border:0;
+ color:#fff4d3;font-size:19px;
+}
+#qa-settings-panel .debug-jump-list{gap:9px;padding:10px 21px 17px}
+#qa-settings-panel .debug-jump-list button{
+ position:relative;min-height:49px;text-align:left;padding:7px 13px;border-radius:2px 10px 2px 8px;
+ border:1px solid #8c415e;border-inline-start:3px solid #fe73ac;color:#fff7fa;
+ background:linear-gradient(98deg,#41203b,#26192f);
+ font:760 16px/1.25 system-ui,sans-serif;
+}
+#qa-settings-panel #game-sound{position:relative;inset:auto;width:100%;min-height:54px;padding-right:66px}
+#qa-settings-panel #game-sound::before{
+ content:"";position:absolute;inset:0 13px 0 auto;margin:auto;width:36px;height:17px;border-radius:20px;
+ background:#130c1d;border:1px solid #a27698;
+}
+#qa-settings-panel #game-sound::after{
+ content:"";position:absolute;inset:0 33px 0 auto;margin:auto;width:12px;height:12px;background:#a689a3;
+ border-radius:50%;box-shadow:0 0 4px #111;
+}
+#qa-settings-panel #game-sound[aria-pressed="true"]::after{right:17px;background:#ffdba4;box-shadow:0 0 7px #ff73b2}
+#qa-settings-panel button.qa-settings-title-return{border-inline-start-color:#ffc977}
+#qa-settings-panel button.qa-settings-log{border-inline-start-color:#b58df5}
+#qa-settings-panel .qa-settings-note{margin:0 1px;color:#debcd8;font:500 12px/1.45 system-ui,sans-serif}
+#qa-settings-panel textarea{font-size:16px;width:100%;min-width:0;box-sizing:border-box}

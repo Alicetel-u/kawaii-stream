@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="edge" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffeed2"/><stop offset=".24" stop-color="#ff88bc"/><stop offset=".5" stop-color="#ff3d91"/><stop offset=".78" stop-color="#9b2d7d"/><stop offset="1" stop-color="#ffcf9b"/></linearGradient>
+ <linearGradient id="body" x2=".85" y2="1"><stop stop-color="#35204b"/><stop offset=".54" stop-color="#1c1029"/><stop offset="1" stop-color="#2f1837"/></linearGradient>
+ <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ff96cc" opacity=".34"/></pattern>
+ <clipPath id="cut"><path d="M32 7H394L413 29V231L374 273H27L7 251V34Z"/></clipPath>
+</defs>
+<path d="M33 9H401L420 31V234L377 279H24L0 255V30Z" fill="#5e1546" opacity=".98"/>
+<path d="M32 7H394L413 29V231L374 273H27L7 251V34Z" fill="url(#body)" stroke="url(#edge)" stroke-width="4"/>
+<g clip-path="url(#cut)">
+ <path d="M0 0H145L97 48H0ZM420 209V280H269Z" fill="url(#dots)"/>
+ <path d="M1 51 46 6h30L1 77ZM420 217l-60 65h-23l83-86Z" fill="#fc4b9f" opacity=".2"/>
+ <path d="M319 8h68l18 19h-52Z" fill="#db478c" opacity=".48"/>
+ <path d="M31 265h81l-15 12H41Z" fill="#ff75b4" opacity=".65"/>
+</g>
+<path d="M40 15H390L404 31V229L371 265H31L15 247V39Z" fill="none" stroke="#f9b7d3" stroke-opacity=".38" stroke-width="1"/>
+<path d="M36 8h70M402 49v36M374 270h-59" fill="none" stroke="#fff0c6" stroke-width="2" stroke-linecap="round"/>
+<path d="M368 25h9v9h-9zm9 9h9v9h-9zm-18 0h9v9h-9z" fill="#fd69ae"/>
+<path d="M395 52v11m-5-5h10" stroke="#ffdeae" stroke-width="2"/>
+</svg>

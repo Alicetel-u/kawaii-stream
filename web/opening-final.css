@@ -54,3 +54,49 @@
 @media(max-width:300px) and (orientation:portrait){
  #scene[data-beat=intro-choice] #choices .choice-caption{white-space:normal}
 }
+
+/* Opening battle 1 objective. Outside the grid so the three card hitboxes do not move. */
+#opening-mission{display:none;position:absolute;z-index:6;margin:0;left:50%;top:max(45px,9svh,calc(env(safe-area-inset-top) + 36px));width:min(76%,350px);height:clamp(36px,8svh,72px);translate:-50% 0;pointer-events:none}
+#scene[data-beat=intro-choice]:not(:has(#decision:not([hidden]))) #opening-mission:has(+ #choices:not([hidden])){display:block;animation:mission-snap72 .3s cubic-bezier(.17,.84,.25,1) both}
+#opening-mission img{display:block;width:100%;height:100%;object-fit:contain}
+@keyframes mission-snap72{0%{opacity:0;translate:-56% 4px;scale:.9;rotate:-4deg}65%{rotate:1deg;scale:1.03}100%{opacity:1;translate:-50% 0;scale:1;rotate:0}}
+@media(prefers-reduced-motion:reduce){#scene[data-beat=intro-choice] #opening-mission{animation:none}}
+
+/* The sticker shows only when this dialogue action can actually be used. */
+#advance-milk{display:none;position:absolute;z-index:4;right:5.5%;bottom:6%;width:clamp(48px,15.2vw,64px);height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 3px #1b071baa)}
+#dialogue[aria-label="台詞を送る"] #advance{visibility:hidden}
+#game:not(:has(#prologue-speech:is([data-playback=loading],[data-playback=buffer],[data-playback=media]))) #scene:not([data-voice-lock=yes],[data-waking=yes],[data-morning-message=yes]):not(:has(#collab-vs:not([hidden]))) #dialogue[aria-label="台詞を送る"]:not([disabled],[hidden]):has(#advance:not([hidden])) #advance-milk{
+ display:block;animation:dialogue-ready76 1.43s ease-in-out infinite;transform-origin:55% 78%;
+}
+@keyframes dialogue-ready76{
+ 0%,100%{translate:0 0;rotate:-2deg;scale:1}
+ 35%{translate:1px -8px;rotate:3deg;scale:1.035 .95}
+ 61%{translate:-1px 1px;rotate:-1deg;scale:.96 1.05}
+ 80%{translate:0 -3px;rotate:1deg;scale:1.02 .98}
+}
+@media(orientation:landscape) and (max-height:520px){#advance-milk{width:min(52px,11svh)}}
+@media(prefers-reduced-motion:reduce){#game #scene #dialogue #advance-milk{animation:none!important}}
+
+/* Rino defeat is a terminal screen with explicit choices, never dream wake. */
+#scene[data-rino-gameover=yes] #game-over{padding-bottom:22svh;pointer-events:none}
+#scene[data-rino-gameover=yes] #game-over span{display:none}
+#scene[data-rino-gameover=yes] #scene-layout{z-index:10;position:absolute;inset:0;overflow:hidden;display:block;padding:0;pointer-events:none}
+#scene[data-rino-gameover=yes] #novel-choice-dock{position:absolute;inset:62% 8% auto;display:block}
+#scene[data-rino-gameover=yes] #choices{gap:13px}
+#scene[data-rino-gameover=yes] #choices button{
+ min-height:49px;width:min(100%,292px);padding:10px 12px;animation:none;
+ background:#24132bf0;border:1px solid #ffc2df;border-radius:7px;color:#fff7ec;box-shadow:0 5px 15px #10010e9c;
+ font:700 clamp(17px,4.7vw,23px)/1.18 "Kaisei Decol",sans-serif
+}
+#scene[data-rino-gameover=yes] #choices button:first-child{background:#661843;border-color:#ffd58a}
+#scene[data-rino-gameover=yes] #choices button:focus-visible{outline-color:#ffd58a}
+
+/* The opening's three calls keep their wording but read as two punchy lines. */
+#scene[data-beat=intro-choice] #choices .choice-caption[data-two-lines=yes]{
+ display:grid;justify-items:center;line-height:1.02;gap:.08em;
+ font-size:clamp(24px,8.15vw,39px);letter-spacing:-.035em;white-space:normal;
+}
+#scene[data-beat=intro-choice] #choices .choice-caption[data-two-lines=yes] span{display:block;white-space:nowrap}
+@media(orientation:landscape) and (max-height:520px){
+ #scene[data-beat=intro-choice] #choices .choice-caption[data-two-lines=yes]{font-size:clamp(16px,5.25svh,26px)}
+}

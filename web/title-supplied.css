@@ -16,7 +16,7 @@
 #title .game-logo canvas:not([data-ready]){
  visibility:hidden;
 }
-#title .title-actions{display:grid;justify-items:center;gap:5px;width:100%}
+#title .title-actions{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px;width:100%}
 #title #start{
  display:block;width:min(81%,365px);height:auto;min-height:46px;
  background:transparent;box-shadow:none;border:0;padding:0;border-radius:999px;
@@ -32,15 +32,86 @@
 #title #start:not([data-ready]) span{display:block;padding:13px;background:#ff9ec7;border:2px solid #fff7fb;border-radius:999px}
 #title #start:hover canvas,#title #start:focus-visible canvas{transform:translateY(-2px);filter:drop-shadow(0 3px 8px #fda6cece)}
 #title #start:focus-visible{outline:3px solid #fff7fb;outline-offset:3px}
+#title .title-actions > [hidden]{display:none!important}
 #title #continue{
- min-height:36px;padding:4px 13px;font-size:15px;
- background:#fff7fbe8;border:1.5px solid #ff9ec7;
+ position:relative;display:grid;place-items:center;width:min(81%,365px);height:auto;
+ min-height:clamp(56px,8svh,76px);padding:6px 14px;
+ color:#742043;border:2px solid #fff2fb;border-radius:22px;
+ background:linear-gradient(106deg,#ffa9d5,#f7d2ee 53%,#d9cafa);
+ box-shadow:inset 0 0 0 2px #fff7efa6,0 5px 14px #250c34a3;text-align:center;
+ font:900 clamp(24px,7.4vw,35px)/1.1 'Hiragino Kaku Gothic ProN',system-ui,sans-serif;
+ text-shadow:0 1px #fffdf7;touch-action:manipulation;
 }
+#title #continue img{display:none;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#title #continue[data-art-ready]{
+ height:clamp(59px,9.4svh,86px);padding:0;border:0;border-radius:25px;
+ background:none;box-shadow:none;filter:drop-shadow(0 3px 7px #260b30a0);
+}
+#title #continue[data-art-ready] img{display:block;position:absolute;left:50%;top:50%;translate:-50% -50%;width:100%;height:auto;clip-path:inset(16.6% 1% 16.8%)}
+#title #continue[data-art-ready] span,#title #title-restart[data-art-ready] span{display:none!important}
+#title #continue:active{transform:scale(.978)}
+#title #continue:focus-visible,#title-restart:focus-visible{outline:3px solid #fff7fb;outline-offset:3px}
+#title-resume-point{
+ color:#fff1fa;font:750 clamp(13px,4vw,16px)/1.3 system-ui,sans-serif;letter-spacing:.035em;
+ margin:0;text-shadow:0 1px 4px #1d062b,0 0 8px #2e0a24;
+}
+#title #title-restart{
+ position:relative;display:grid;place-items:center;width:min(56%,222px);height:clamp(45px,6.7svh,62px);
+ min-height:44px;padding:0 12px;color:#fff1fa;
+ font:800 17px/1.1 system-ui,sans-serif;border:1px solid #b66b9e;border-radius:20px;
+ background:linear-gradient(110deg,#522641,#272343);touch-action:manipulation;
+}
+#title #title-restart img{display:none;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#title #title-restart[data-art-ready]{padding:0;border:0;background:none;filter:drop-shadow(0 2px 4px #210c31a0)}
+#title #title-restart[data-art-ready] img{display:block;position:absolute;left:50%;top:50%;translate:-50% -50%;width:123%;max-width:none;height:auto;clip-path:inset(27% 8% 28% 8%)}
+#title #title-restart:active{transform:scale(.97)}
+#title #title-resume-point{position:relative;margin:1px 0 0}
+#title-restart-dialog{
+ box-sizing:border-box;width:min(calc(100% - 28px),410px);max-height:calc(100svh - 16px);
+ border:0;border-radius:0;padding:24px clamp(22px,7.4vw,35px) 29px;
+ color:#fff0f7;background:transparent url('title-assets/restart-panel93.svg') center / 100% 100% no-repeat;
+ filter:drop-shadow(0 12px 24px #120616de);
+ font:600 15px/1.6 system-ui,sans-serif;text-align:center;
+}
+#title-restart-dialog[open]{animation:save-card-in .23s cubic-bezier(.15,.8,.28,1.15) both}
+#title-restart-dialog::backdrop{background:radial-gradient(ellipse at 50% 46%,#3c123670,#170a1ac4)}
+@keyframes save-card-in{from{opacity:0;transform:translateY(11px) scale(.96)}to{opacity:1;transform:none}}
+.title-restart-stamp{
+ display:flex;justify-content:center;align-items:center;gap:8px;margin:0 auto 5px;
+ color:#ffda9f;font:900 italic 11px/1 system-ui,sans-serif;letter-spacing:.19em;
+}
+.title-restart-stamp img{width:39px;height:auto;filter:drop-shadow(0 2px 5px #e94a856b)}
+#title-restart-dialog h2{
+ font:950 clamp(23px,7.2vw,34px)/1.16 'Hiragino Sans',system-ui,sans-serif;
+ margin:0;color:#fff0db;letter-spacing:-.06em;text-shadow:1px 3px #8e295c;
+}
+#title-restart-dialog p{margin:10px auto 16px;max-width:22em;text-wrap:balance;color:#ffe8f2}
+.title-restart-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.title-restart-actions button{
+ position:relative;isolation:isolate;min-height:46px;border:0;border-radius:0;
+ background:none;color:#fff0fa;font:850 clamp(12px,3.5vw,15px)/1.15 system-ui,sans-serif;
+ padding:6px 8px;touch-action:manipulation;
+}
+.title-restart-actions button::before,.title-restart-actions button::after{
+ content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+}
+.title-restart-actions button::before{background:linear-gradient(145deg,#e9add5,#773874)}
+.title-restart-actions button::after{inset:2px;background:linear-gradient(145deg,#53294e,#251735)}
+#title-restart-confirm{color:#42122e;text-shadow:0 1px #fff0ca}
+#title-restart-confirm::before{background:linear-gradient(145deg,#fff2bb,#fa79a9 60%,#e8539e)}
+#title-restart-confirm::after{background:linear-gradient(172deg,#ffe8c6,#ff9dc5 47%,#f074a7 49%,#fa87b7)}
+.title-restart-actions button:active{transform:translateY(1px)}
+.title-restart-actions button:focus:not(:focus-visible){outline:none}
+.title-restart-actions button:focus-visible{outline:none}
+.title-restart-actions button:focus-visible::before{background:#fff0cf}
+@media(prefers-reduced-motion:reduce){#title-restart-dialog[open]{animation:none}}
 .title-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 @media(orientation:landscape) and (max-height:520px){
  #title #title-art{object-fit:contain;object-position:10% 50%}
  #title .title-stack{width:min(55%,350px);left:auto;right:9px;gap:5px;bottom:max(8px,env(safe-area-inset-bottom))}
  #title .game-logo canvas{max-height:42svh}
  #title #start canvas{max-height:18svh}
+ #title #continue[data-art-ready]{height:clamp(48px,18svh,70px)}
+ #title #title-restart{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){#title #start canvas{transition:none}}

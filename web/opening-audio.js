@@ -2,31 +2,66 @@ window.makeOpeningAudio=({isMuted})=>{
   if(typeof Audio!=='function')return null;
   const speech=document.getElementById('prologue-speech');
   const Engine=window.AudioContext||window.webkitAudioContext;
-  // Rendered at 1.3× without shifting pitch, using only the approved arashi and v6 takes.
+  // Opening Milk was re-recorded after audition; preserve the game's 1.3× tempo.
+  const milkMao66={
+    hello:'hello','intro-clip':'intro-clip','intro-picked':'kore-ni-kimeta',
+    'intro-reply-a':'intro-reply-a','intro-reply-b':'intro-reply-b','intro-reply-c':'intro-reply-c',
+    'intro-reclip-a':'intro-reclip','intro-reclip-b':'intro-reclip','intro-reclip-c':'intro-reclip',
+    'intro-spill':'intro-spill','intro-cancel':'intro-cancel'
+  };
   const carryover=new Set(['hello']);
   const morningTakes=new Set(['intro-wake','intro-phone','morning-okay','intro-coffee','morning-sticky','intro-alarm','morning-go']);
   const newTakes=new Set(['intro-clip','intro-reply-a','intro-reply-b','intro-reply-c','intro-reclip-a','intro-reclip-b','intro-reclip-c','intro-cancel','intro-timeout','intro-spill']);
   const alias={'intro-battle':'intro-clip','intro-fix':'intro-reclip-a','intro-reclip':'intro-reclip-a',
     'intro-erased':'intro-cancel','intro-unsub':'intro-cancel','intro-bad':'intro-cancel'};
   const revisedTakes=new Set(['intro-reply-a','intro-reply-b','intro-reclip-b']);
+  // Only the adopted Rino battle takes are accelerated, using pitch-preserving
+  // masters so the Web Audio and Safari media paths sound the same.
+  const rino130=/^(?:col56-opening-(?:2-[01]|4-[012])|col62-(?:r2-push(?:-p[01])?|r2-r-[ab]|r3-set(?:-p[012])?|win-0(?:-p[01])?|bad-0(?:-p[0-3])?)|col67-rino-chat-[01])$/;
+  const milkMao67=/^(?:col56-opening-(?:1-[0-3]|3-[01]|5-[0-2])|col67-milk-(?:denial-0|[ab]-[01]|c-[0-2])|col62-(?:r2-set-p[01]|r2-[ab]|r3-(?:ask|[abc])|(?:win|bad)-1-p[01]))$/;
+  const yuiMorning70=new Set(['intro-wake','intro-phone','morning53-hesitate','intro-coffee','morning-sticky']);
+  const duelMilk=['col62-r2-a','col62-r2-b','col62-kiss-m'];
+  const duelRino=['col62-r2-r-a','col62-r2-r-b','col62-kiss-r'];
+  const yui77=new Set(['morning53-relief','intro-alarm','morning-go','col56-opening-0-0','col56-opening-0-1']);
+  // These reads intentionally share the same voice reference. Keep the cue
+  // mapping together so an old generic wipe recording cannot leak back in.
+  const commentVoice={
+    'inset-clip':'opening-headline96.mp3',
+    'audience-reply-a':'audience-reply-a.mp3',
+    'audience-reply-b':'audience-reply-b.mp3',
+    'audience-reply-c':'audience-reply-c.mp3',
+    'audience-spill':'audience-spill.mp3',
+  };
   const source=key=>{
+    if(Object.hasOwn(commentVoice,key))return 'audio/audience75/'+commentVoice[key];
+    if(/^rino79-(teaser|invite|chat|superchat|vote|win|bad)$/.test(key))return 'audio/rino-phrase79/'+key.slice(7)+'.mp3';
+    if(key==='game-over-impact')return 'audio/outcome78/game-over.mp3';
+    if(yui77.has(key))return 'audio/yui-77/'+key+'.mp3';
+    if(/^duel76-[0-2]-[0-2]$/.test(key))return 'audio/duel76/'+key.slice(7)+'.mp3';
+    if(/^w71-(?:line-(?:0[1-9]|1[0-6])|fx-(?:home|setdown))$/.test(key))return 'audio/warehouse71/'+key+'.mp3';
+    if(yuiMorning70.has(key))return 'audio/morning-voice70/'+key+'.mp3';
+    if(milkMao67.test(key))return 'audio/milk-mao67/'+key+'.mp3';
+    if(rino130.test(key))return 'audio/rino-13067/'+key+'.mp3';
+    if(/^inset-clip-[abc]$/.test(key))return 'audio/opening-wipe67/'+key.slice(6)+'.mp3';
+    const newMilk=milkMao66[alias[key]||key];
+    if(newMilk)return 'audio/milk-mao66/'+newMilk+'.mp3';
     if(key==='vs-rino-hit')return 'audio/decision48/answer-hit.mp3';
     if(key==='chat-arrival')return 'audio/message53/arrive.mp3';
     if(/^morning53-(hesitate|relief)$/.test(key))return 'audio/message53/'+key.slice(10)+'.mp3';
-    if(/^col62-[a-z0-9-]+$/.test(key))return 'audio/collab-62/'+key.slice(6)+'.mp3?v=63';
-    if(/^col56-[a-z0-9-]+$/.test(key))return 'audio/collab-56/'+key+'.mp3?v=63';
+    if(/^col67-[a-z0-9-]+$/.test(key))return 'audio/collab-67/'+key.slice(6)+'.mp3';
+    if(/^col62-[a-z0-9-]+$/.test(key))return 'audio/collab-62/'+key.slice(6)+'.mp3?v=66';
+    if(/^col56-[a-z0-9-]+$/.test(key))return 'audio/collab-56/'+key+'.mp3?v=66';
     if(/^col55-[a-z0-9-]+$/.test(key))return 'audio/collab-55/'+key+'.mp3';
     if(/^col50-[a-z0-9-]+$/.test(key))return 'audio/collab-51/'+key+'.mp3';
     if(/^w50-[a-z0-9-]+$/.test(key))return 'audio/yui-51/'+key+'.mp3';
-    if(/^inset-(clip|mail)$/.test(key))return 'audio/prologue-reads/'+key.slice(6)+'.mp3';
+    if(key==='inset-mail')return 'audio/prologue-reads/mail.mp3';
     if(/^inset-clip-(a|b|c|timeout)$/.test(key))return 'audio/comment51/'+key+'.mp3';
-    if(/^audience-(reply-[abc]|spill)$/.test(key))return 'audio/comment51/'+key+'.mp3';
     if(key==='intro-picked')return 'audio/decision48/kore-ni-kimeta.mp3';
     const cue=alias[key]||key;
     if(morningTakes.has(cue))return 'audio/yui-51/'+cue+'.mp3';
     return newTakes.has(cue)||carryover.has(cue)?'audio/voice-130/'+cue+'.mp3'+(revisedTakes.has(cue)?'?v=replymix41':''):null;
   };
-  let context,active,onMediaEnd,ticket=0;
+  let context,active,onMediaEnd,ticket=0,watch=null,watchGrace=null,retryMedia=null;
   const clips=new Map();
   const duelNodes=new Set(),duelMedia=new Set();
   function decoded(src){
@@ -38,52 +73,138 @@ window.makeOpeningAudio=({isMuted})=>{
     }
     return clips.get(src);
   }
+  async function decodeForPlay(src){
+    const pending=decoded(src);let timeout;
+    const value=await Promise.race([pending,new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),1000);})]);
+    clearTimeout(timeout);
+    if(!value&&clips.get(src)===pending)clips.delete(src);
+    return value;
+  }
+  const log=(type)=>window.qaAudioLog82?.(type,{
+    cue:speech.dataset.cue||null,playback:speech.dataset.playback||null,
+    engine:context?.state||null,mediaReady:speech.readyState??null,
+    mediaPaused:!!speech.paused,mediaError:speech.error?.code??null,
+  });
+  function clearWatch(){if(watch!==null)clearTimeout(watch);watch=null;watchGrace=null;}
+  // Safari can leave Web Audio or media in "playing" without advancing its clock.
+  function guard(request,getClock,limit,onFault){
+    clearWatch();
+    let last=getClock(),changed=Date.now();
+    watchGrace=()=>{last=getClock();changed=Date.now();};
+    const check=()=>{
+      if(request!==ticket)return;
+      if(document.visibilityState==='hidden'){watchGrace?.();watch=setTimeout(check,250);return;}
+      const position=getClock(),now=Date.now();
+      if(Math.abs(position-last)>.015){last=position;changed=now;}
+      if(now-changed>=limit){watch=null;log('再生位置が止まった');onFault();return;}
+      watch=setTimeout(check,250);
+    };
+    watch=setTimeout(check,250);
+  }
+  function resume(returning=false,gesture=false){
+    if(returning){log('画面に復帰');watchGrace?.();}
+    if(context&&context.state!=='running'&&context.state!=='closed')context.resume().catch(()=>{});
+    if(speech.dataset.playback==='media'&&onMediaEnd&&speech.paused&&!speech.ended){
+      speech.play().catch(()=>{}); // Still watched; retry from the first gesture if autoplay is denied.
+    }
+    if(gesture&&retryMedia){const retry=retryMedia;retryMedia=null;retry();}
+    for(const a of duelMedia)if(a.paused&&!a.ended)a.play().catch(()=>{});
+  }
   function ready(){
     if(!Engine)return;
     try{context??=new Engine();}catch{return;}
-    if(context.state!=='running')context.resume().catch(()=>{});
-    decoded(source('hello'));decoded(source('intro-clip'));decoded(source('intro-picked'));decoded(source('chat-arrival'));
+    resume();
+    decoded(source('hello'));decoded(source('intro-clip'));decoded(source('intro-picked'));decoded(source('inset-clip'));decoded(source('chat-arrival'));decoded(source('game-over-impact'));
   }
   function stop(){
-    ++ticket;onMediaEnd=null;speech.pause();speech.dataset.cue='';speech.dataset.playback='idle';
+    ++ticket;clearWatch();onMediaEnd=null;retryMedia=null;speech.pause();speech.dataset.cue='';speech.dataset.playback='idle';
     for(const n of duelNodes){try{n.onended=null;n.stop();n.disconnect();}catch{}}
     duelNodes.clear();
     for(const a of duelMedia){a.onended=null;a.onerror=null;a.pause();}
     duelMedia.clear();
     if(active){const old=active;active=null;old.onended=null;try{old.stop()}catch{}old.disconnect();}
   }
-  speech.addEventListener('ended',()=>{if(!active){speech.dataset.playback='idle';const done=onMediaEnd;onMediaEnd=null;done?.();}});
+  speech.addEventListener('ended',()=>{if(!active)onMediaEnd?.(true);});
+  speech.addEventListener('error',()=>{if(!active&&speech.error){log('メディア読み込みエラー');onMediaEnd?.(false);}});
   return {
-    ready,
-    async play(key,onEnd){
+    ready, resume,
+    get interrupted(){return speech.dataset.playback!=='media'&&!!context&&context.state!=='running';},
+    async play(key,onEnd,onStart){
       stop();
       const src=source(key);
       if(!src||isMuted()){onEnd?.();return;}
       const request=ticket;
-      const buffer=context?.state==='running'?await decoded(src):null;
+      speech.dataset.cue=key;speech.dataset.playback='loading';
+      const finish=(completed=true)=>{if(request!==ticket)return;stop();onEnd?.(completed);};
+      let announced=false;
+      const started=duration=>{if(!announced){announced=true;onStart?.(duration);}};
+      const mediaPlay=(offset=0)=>{
+        speech.src=src;speech.volume=1;
+        onMediaEnd=finish;
+        let launch=0;
+        const attempt=async allowGestureRetry=>{
+          if(request!==ticket||isMuted())return;
+          const call=++launch;
+          speech.dataset.playback='media-loading';
+          guard(request,()=>speech.currentTime,1700,()=>finish(false));
+          try{
+            await speech.play();
+            if(request!==ticket||call!==launch)return;
+            if(offset>.12&&Number.isFinite(speech.duration)&&speech.duration>offset+.2){
+              try{speech.currentTime=offset;}catch{}
+            }
+            speech.dataset.playback='media';started(speech.duration);
+            guard(request,()=>speech.currentTime,1250,()=>finish(false));
+          }catch(error){
+            if(request!==ticket||call!==launch)return;
+            const wantsGesture=error?.name==='NotAllowedError'&&allowGestureRetry;
+            log(wantsGesture?'ブラウザが再生を拒否':'再生開始エラー');
+            if(!wantsGesture){finish(false);return;}
+            speech.dataset.playback='awaiting-tap';
+            retryMedia=()=>{void attempt(false);};
+            guard(request,()=>0,4200,()=>finish(false));
+          }
+        };
+        return attempt(true);
+      };
+      // Wipe clips use native media so an interrupted Web Audio context cannot
+      // block the clip that must finish before the character's response.
+      const buffer=!key.startsWith('inset-')&&context?.state==='running'?await decodeForPlay(src):null;
       if(request!==ticket||isMuted())return;
       if(buffer&&context.state==='running'){
-        const node=context.createBufferSource();
-        node.buffer=buffer;node.connect(context.destination);active=node;
-        node.onended=()=>{const current=active===node;if(current){active=null;speech.dataset.playback='idle';}node.disconnect();if(current&&request===ticket)onEnd?.();};
-        node.start();speech.dataset.cue=key;speech.dataset.playback='buffer';
-      }else{
-        speech.src=src;speech.volume=1;
-        onMediaEnd=()=>{if(request===ticket)onEnd?.();};
-        speech.play().then(()=>{
-          if(request===ticket){speech.dataset.cue=key;speech.dataset.playback='media';}
-        }).catch(()=>{if(request===ticket){speech.dataset.playback='blocked';onMediaEnd=null;onEnd?.();}});
+        try{
+          const node=context.createBufferSource();
+          node.buffer=buffer;node.connect(context.destination);active=node;
+          node.onended=()=>{if(active===node)finish();};
+          const startAt=context.currentTime;
+          node.start();speech.dataset.cue=key;speech.dataset.playback='buffer';started(buffer.duration);
+          guard(request,()=>context.currentTime,1250,()=>{
+            if(request!==ticket||active!==node)return;
+            const offset=Math.max(0,context.currentTime-startAt);
+            active=null;node.onended=null;
+            try{node.stop();}catch{}
+            node.disconnect();
+            log('同じ台詞をメディアで再試行');
+            void mediaPlay(offset);
+          });
+          return;
+        }catch{if(active){active.onended=null;active.disconnect();active=null;}}
       }
+      await mediaPlay();
     },
     async playDuel(keys,onEnd){
+      const left=duelMilk.indexOf(keys[0]),right=duelRino.indexOf(keys[1]);
+      if(keys.length===2&&left>=0&&right>=0&&left!==right)return this.play('duel76-'+left+'-'+right,onEnd);
       stop();const request=ticket;
       const urls=keys.map(source).filter(Boolean);
       if(!urls.length||isMuted()){onEnd?.();return;}
+      const finish=(completed=true)=>{if(request!==ticket)return;stop();onEnd?.(completed);};
+      speech.dataset.playback='loading';
       if(context?.state==='running'){
-        const buffers=await Promise.all(urls.map(decoded));
+        const buffers=await Promise.all(urls.map(decodeForPlay));
         if(request!==ticket||isMuted())return;
         const valid=buffers.map((buffer,index)=>[buffer,index]).filter(([b])=>b);
-        if(!valid.length){onEnd?.();return;}
+        if(valid.length===urls.length&&context.state==='running'){
         let remaining=valid.length;
         const when=context.currentTime+.025;
         for(const [buffer,index] of valid){
@@ -91,18 +212,22 @@ window.makeOpeningAudio=({isMuted})=>{
           node.buffer=buffer;node.connect(gain);gain.gain.value=valid.length>1?.58:1;
           if(pan){pan.pan.value=index===0?-.29:.29;gain.connect(pan);pan.connect(context.destination);}else gain.connect(context.destination);
           duelNodes.add(node);
-          node.onended=()=>{duelNodes.delete(node);node.disconnect();gain.disconnect();pan?.disconnect?.();if(!--remaining&&request===ticket)onEnd?.();};
+          node.onended=()=>{duelNodes.delete(node);node.disconnect();gain.disconnect();pan?.disconnect?.();if(!--remaining)finish();};
           node.start(when);
         }
+        speech.dataset.playback='buffer';guard(request,()=>context.currentTime,1250,()=>finish(false));
         return;
+        }
       }
       let remaining=urls.length;
+      speech.dataset.playback='media';
       for(const src of urls){
         const a=new Audio(src);duelMedia.add(a);a.volume=urls.length>1?.56:1;
         let ended=false;
-        const done=()=>{if(ended)return;ended=true;duelMedia.delete(a);if(!--remaining&&request===ticket)onEnd?.();};
+        const done=()=>{if(ended)return;ended=true;duelMedia.delete(a);if(!--remaining)finish();};
         a.onended=done;a.onerror=done;a.play().catch(done);
       }
+      if(request===ticket)guard(request,()=>Array.from(duelMedia,a=>a.currentTime).reduce((sum,t)=>sum+t,0),1650,()=>finish(false));
     },
     stop,
     preload(key){const src=source(key);if(context&&src)decoded(src);}

@@ -1,7 +1,7 @@
 /* Transition-only controller. Story state (including health) is supplied on
    every entry; no timers or outcomes are persisted or recalculated here. */
 window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
- let active=0, timers=[], advance=null, audioDone=null;
+ let active=0, timers=[], advance=null, audioDone=null, lifeEffectIds=[0,0];
  const status=['ピンク','紫','黒いもや','黒くひび割れ','砕けた'];
  const path=(actor,i)=>'battle-assets/heart62-'+actor+'-'+i+'.webp';
  const actors=['milk','rino'];
@@ -11,7 +11,12 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
   root.hidden=true;overlay.hidden=true;overlay.dataset.phase='';paid.hidden=true;paid.replaceChildren();
   by('heart-next-62').hidden=true;by('heart-clash-text-62').hidden=true;
   by('heart-vote-62').hidden=true;by('heart-reactions-62').replaceChildren();
-  root.dataset.action='';delete root.dataset.result;
+  root.dataset.action='';delete root.dataset.result;delete root.dataset.cracking;
+  for(const actor of actors){
+   const frame=by('heart-'+actor+'-62');
+   delete frame.dataset.lifeFx;
+   frame.querySelector('.heart-shards72')?.replaceChildren();
+  }
  }
  function update(hearts){
   for(const [i,actor] of actors.entries()){
@@ -26,8 +31,23 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
   if(!state)return;
   const id=active,reduced=css();
   const later=(delay,fn)=>timers.push(setTimeout(()=>{if(active===id)fn();},delay));
+  const lifeFx=(i,kind)=>{
+   const frame=by('heart-'+actors[i]+'-62');
+   const label=frame.querySelector('.heart-event79 b');
+   if(label)label.textContent=kind==='heal'?'持ち直した！':'HIT!';
+   delete frame.dataset.lifeFx;void frame.offsetWidth;
+   frame.dataset.lifeFx=kind;
+   const fxId=++lifeEffectIds[i];
+   later(reduced?420:740,()=>{if(lifeEffectIds[i]===fxId)delete frame.dataset.lifeFx;});
+  };
   const reveal=(el)=>{el.hidden=false;};
-  const finish=()=>{advance=next;reveal(by('heart-next-62'));};
+  const finish=()=>{
+   if(typeof next!=='string')return;
+   advance=next;
+   const control=by('heart-next-62');
+   control.setAttribute('aria-label',state.kind==='clash'?'対決の結果を確認して次へ':'台詞を送る');
+   reveal(control);
+  };
   if(state.kind==='hud'||state.kind==='pick'){
    update(state.hearts);reveal(root);return;
   }
@@ -37,28 +57,60 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
    state.paid.forEach((d,index)=>later(reduced?index*100:190+index*420,()=>{
     const row=document.createElement('li'),amount=document.createElement('strong'),name=document.createElement('span'),message=document.createElement('span');
     amount.textContent=d.amount;name.textContent=d.name;message.textContent=d.text;
-    row.append(amount,name,message);paid.append(row);update([state.steps[index],state.hearts[1]]);
+    row.append(amount,name,message);paid.append(row);update([state.steps[index],state.hearts[1]]);lifeFx(0,'hit');
     root.dataset.action='';void root.offsetWidth;root.dataset.action='pressure';
    }));
    return;
   }
   reveal(overlay);overlay.dataset.kind=state.kind;
+  if(state.kind==='innerResult'){
+   root.dataset.action='strike';overlay.dataset.phase='impact';audio?.heartHit?.();
+   later(reduced?90:420,()=>{update(state.hit);lifeFx(0,'hit');lifeFx(1,'hit');overlay.dataset.phase='result';});
+   later(reduced?220:930,()=>{if(next)navigate(next);});
+   return;
+  }
   if(state.kind==='vote'){
-   const ballot=by('heart-vote-62');reveal(ballot);
-   ballot.dataset.result='';by('heart-online-62').textContent='…';by('heart-offline-62').textContent='…';
-   by('heart-online-bar-62').style.width='50%';by('heart-vote-title-62').textContent='みんな、どっちが見たい？';
-   later(reduced?100:850,()=>{
-    by('heart-online-62').textContent=state.online+'％';by('heart-offline-62').textContent=state.offline+'％';
-    by('heart-online-bar-62').style.width=state.online+'%';ballot.dataset.result=state.win?'online':'offline';
+   const ballot=by('heart-vote-62');
+   ballot.dataset.result='';ballot.dataset.count='waiting';
+   const title=by('heart-vote-title-62'), bar=by('heart-online-bar-62');
+   const online=by('heart-online-62'),offline=by('heart-offline-62');
+   const showScore=value=>{online.textContent=value+'％';offline.textContent=(100-value)+'％';bar.style.width=value+'%';};
+   online.textContent='…';offline.textContent='…';bar.style.width='50%';title.textContent='投票集計中';
+   overlay.dataset.phase='impact';
+   later(reduced?30:220,()=>{
+    update(state.hit);lifeFx(state.target,'hit');audio?.heartHit?.();
    });
-   later(reduced?300:1460,()=>{root.dataset.action='final';overlay.dataset.phase='collision';});
-   later(reduced?440:2050,()=>{
-    const loser=state.win?1:0;
-    update(state.win?[state.hearts[0],4]:[4,state.hearts[1]]);
+   later(reduced?230:990,()=>{
+    overlay.dataset.phase='poll';ballot.dataset.count='rolling';reveal(ballot);
+    if(!reduced)showScore(50);
+   });
+   if(!reduced){
+    for(const [delay,portion] of [[1080,.14],[1230,.37],[1390,.59],[1510,.82]]){
+     later(delay,()=>showScore(Math.round(50+(state.online-50)*portion)));
+    }
+   }
+   later(reduced?370:1650,()=>{
+    showScore(state.online);ballot.dataset.count='settled';title.textContent='結果発表！';
+    ballot.dataset.result=state.online===state.offline?'tie':state.win?'online':'offline';
+    audio?.pollLock?.();
+   });
+   later(reduced?560:2320,()=>{root.dataset.action='final';overlay.dataset.phase='collision';});
+   const loser=state.win?1:0;
+   if(!reduced)later(2830,()=>{
+    update(state.win?[state.hit[0],3]:[3,state.hit[1]]);
+    root.dataset.cracking=actors[loser];
+   });
+   later(reduced?700:3060,()=>{
+    delete root.dataset.cracking;
+    if(!reduced){
+     const fragments=by('heart-'+actors[loser]+'-62').querySelector('.heart-shards72');
+     if(fragments)for(let i=0;i<8;i++)fragments.append(document.createElement('i'));
+    }
+    update(state.win?[state.hit[0],4]:[4,state.hit[1]]);
     root.dataset.result=actors[loser];overlay.dataset.phase='verdict';audio?.heartHit?.();
-    by('heart-vote-title-62').textContent=state.win?'次もオンラインコラボ！':'オフコラボへの票が多数';
+    by('heart-vote-title-62').textContent=state.win?'次もオンラインコラボ！':state.online===state.offline?'同票：オフコラボを回避できず':'オフコラボへの票が多数';
    });
-   later(reduced?500:3210,finish);
+   later(reduced?960:4230,finish);
    return;
   }
   const clash=by('heart-clash-text-62'), milk=by('heart-clash-milk-62'),rino=by('heart-clash-rino-62');
@@ -76,14 +128,20 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
   later(reduced?0:140,startAudio);
   const resolved=()=>{
    if(state.kind==='clash'){
-    update(state.hit);overlay.dataset.phase=state.kiss?'kiss':'result';
+    update(state.hit);lifeFx(0,'hit');lifeFx(1,'hit');overlay.dataset.phase=state.kiss?'kiss':'result';
     const comments=by('heart-reactions-62');
-    for(const [name,text] of state.chat||[]){const el=document.createElement('li');el.textContent=name+'：'+text;comments.append(el);}
+    for(const [name,text] of state.chat||[]){
+     const row=document.createElement('li'),user=document.createElement('b'),message=document.createElement('span');
+     user.textContent=name;message.textContent=text;row.append(user,message);comments.append(row);
+    }
    }else overlay.dataset.phase='appeal';
   };
   if(state.kind==='clash')later(reduced?100:1150,()=>{root.dataset.action='strike';overlay.dataset.phase='impact';audio?.heartHit?.();});
   later(reduced?180:state.kind==='clash'?1530:650,resolved);
-  later(reduced?300:state.kind==='clash'?2350:1050,()=>{motionDone=true;maybe();});
+  if(state.rebound)later(reduced?355:1960,()=>{
+   update(state.rebound);lifeFx(0,'heal');
+  });
+  later(reduced?(state.rebound?820:300):state.kind==='clash'?(state.rebound?2750:2350):1050,()=>{motionDone=true;maybe();});
   later(11000,()=>{audioDone?.();});
  }
  by('heart-next-62').addEventListener('click',()=>{

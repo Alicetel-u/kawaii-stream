@@ -20,7 +20,7 @@
  display:grid;grid-template-rows:1fr 1fr 1fr;gap:0;align-items:center;justify-items:stretch;
 }
 #scene #scene-layout #choices[hidden]{display:none}
-#scene[data-timed=yes] #scene-layout #choices .image-choice{
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice{
  position:relative;isolation:isolate;margin:0;display:block;background:transparent;
  border:0;border-radius:0;box-shadow:none;min-height:0;height:100%;max-height:none;
  width:100%;max-width:none;padding:0;font-size:clamp(18px,4.8vw,25px);line-height:1.18;
@@ -28,8 +28,8 @@
  transition:none;pointer-events:auto;touch-action:manipulation;
  -webkit-tap-highlight-color:transparent;
 }
-#scene[data-timed=yes] #scene-layout #choices .image-choice::before{content:none}
-#scene[data-timed=yes] #scene-layout #choices .choice-face{
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice::before{content:none}
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .choice-face{
  position:absolute;inset:50% var(--face-right,1%) auto var(--face-left,auto);translate:0 -50%;
  width:var(--face-width,88%);height:100%;max-height:154px;
  display:grid;place-items:center;box-sizing:border-box;padding:0 8% 0 21%;
@@ -37,17 +37,17 @@
  animation:card-float var(--d) var(--delay) ease-in-out infinite alternate;
  transition:transform .36s cubic-bezier(.18,.9,.23,1.5);
 }
-#scene[data-timed=yes] #scene-layout #choices .choice-face::before{
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .choice-face::before{
  content:"";position:absolute;z-index:-1;inset:0;background:var(--skin) center/100% 100% no-repeat;
 }
-#scene[data-timed=yes] #scene-layout #choices .image-choice:nth-child(1){--skin:url('battle-assets/card-01.webp');--x:6px;--y:7px;--r:3deg;--base:-4deg;--d:2.35s;--delay:-.3s;--jump:-10px;--spin:5deg;--face-right:1%}
-#scene[data-timed=yes] #scene-layout #choices .image-choice:nth-child(2){--skin:url('battle-assets/card-02.webp');--x:4px;--y:4px;--r:-2deg;--base:3deg;--d:1.62s;--delay:-.85s;--jump:7px;--spin:-5deg;--face-right:auto;--face-left:1%;color:#301222}
-#scene[data-timed=yes] #scene-layout #choices .image-choice:nth-child(3){--skin:url('battle-assets/card-03.webp');--x:7px;--y:9px;--r:2deg;--base:-2deg;--d:2.85s;--delay:-1.63s;--jump:-8px;--spin:4deg;--face-right:3%;color:#301222}
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice:nth-child(1){--skin:url('battle-assets/card-01.webp');--x:6px;--y:7px;--r:3deg;--base:-4deg;--d:2.35s;--delay:-.3s;--jump:-10px;--spin:5deg;--face-right:1%}
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice:nth-child(2){--skin:url('battle-assets/card-02.webp');--x:4px;--y:4px;--r:-2deg;--base:3deg;--d:1.62s;--delay:-.85s;--jump:7px;--spin:-5deg;--face-right:auto;--face-left:1%;color:#301222}
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice:nth-child(3){--skin:url('battle-assets/card-03.webp');--x:7px;--y:9px;--r:2deg;--base:-2deg;--d:2.85s;--delay:-1.63s;--jump:-8px;--spin:4deg;--face-right:3%;color:#301222}
 @keyframes card-float{from{transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y))) rotate(calc(-1 * var(--r)))}to{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-@media(hover:hover){#scene[data-timed=yes] #scene-layout #choices .image-choice:hover .choice-face{animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.09)}}
-#scene[data-timed=yes] #scene-layout #choices .image-choice:is(:active,:focus-visible) .choice-face{animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.09)}
-#scene[data-timed=yes] #scene-layout #choices .image-choice[data-picked=yes]{z-index:4}
-#scene[data-timed=yes] #scene-layout #choices .image-choice[data-picked=yes] .choice-face{animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.12);transition-duration:.11s}
+@media(hover:hover){#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice:hover .choice-face{animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.09)}}
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice:is(:active,:focus-visible) .choice-face{animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.09)}
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice[data-picked=yes]{z-index:4}
+#scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice[data-picked=yes] .choice-face{animation:none;transform:translateY(var(--jump)) rotate(var(--spin)) scale(1.12);transition-duration:.11s}
 @media(max-height:620px){
  #battle-count{top:5px;height:13svh}
  #scene[data-frame=yes] #scene-layout #dialogue{bottom:max(15px,env(safe-area-inset-bottom));height:78px}
@@ -55,10 +55,10 @@
 }
 @media(max-height:440px) and (orientation:landscape){
  #scene[data-timed=yes] #scene-layout #choices{width:min(95%,870px);grid-template:1fr / repeat(3,1fr);align-items:center;top:22%;bottom:87px}
- #scene[data-timed=yes] #scene-layout #choices .choice-face{width:97%;height:82%;padding:0 5% 0 15%;font-size:18px}
+ #scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .choice-face{width:97%;height:82%;padding:0 5% 0 15%;font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){
- #scene[data-timed=yes] #scene-layout #choices .image-choice .choice-face{animation:none;transition:none;transform:none}
+ #scene[data-timed=yes] :is(#scene-layout,#collab-choice-dock) #choices .image-choice .choice-face{animation:none;transition:none;transform:none}
 }
 
 /* Respect the illustrated border and reserve two full rows inside it. */

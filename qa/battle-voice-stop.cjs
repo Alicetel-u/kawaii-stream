@@ -9,7 +9,7 @@ class Engine{
 const window={AudioContext:Engine};
 vm.runInNewContext(fs.readFileSync(__dirname+'/../web/battle-voice.js','utf8'),{window,fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)})});
 (async()=>{
- const voice=window.makeBattleVoice({isMuted:()=>false});voice.ready();
+ let muted=false;const voice=window.makeBattleVoice({isMuted:()=>muted});voice.ready();
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(voice.decoded,true);voice.show('zero');assert.equal(countStarts,1);
  voice.show('');assert.equal(countStops,0,'ZERO may ring when the countdown hides');
@@ -19,6 +19,12 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/../web/battle-voice.js','utf8'),{
  voice.announce('ready');assert.deepEqual(args.at(-1),[0,0,1.348]);
  voice.announce('go');assert.deepEqual(args.at(-1),[0,1.348]);
  voice.endLaunch();assert.equal(countStops,5,'clip starts at the part matching the image and can be stopped');
+ const before=countStarts, seen=[];
+ for(let p=1;p<=3;p++)assert.equal(voice.playBrief(p,mode=>seen.push(mode)),true);
+ assert.deepEqual(seen,['buffer','buffer','buffer']);
+ assert.equal(countStarts,before+3);assert.equal(countStops,7,'new title stops its predecessor');
+ assert.equal(voice.playBrief(4),false,'Start button must not play an effect');assert.equal(countStops,8);
+ muted=true;assert.equal(voice.playBrief(3),false);assert.equal(countStarts,before+3);
  const novel=fs.readFileSync(__dirname+'/../web/novel.js','utf8');
  assert.match(novel,/if\(!canChoose\|\|selectionCommitted\|\|round!==battleTicket\)return false;\s*if\(launchChoices\)\{battleVoice\?\.stop\(\);battleVoice\?\.endLaunch\(\);\}/);
  console.log('READY and GO source offsets; choice stops the active stinger without a deadline: PASS');

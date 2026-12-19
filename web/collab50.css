@@ -133,15 +133,14 @@
  linear-gradient(to right,#000 0 14%,#000c 20% 80%,#000 86%);
 }
 
-/* Wrong thumbnail is the live feed itself; not a sticker over a character's face. */
-#scene[data-collab=teaser] #scene-art{
- object-fit:contain;object-position:50% 34%;background:#12051b;
-}
 #scene[data-collab=teaser] #comments{bottom:calc(var(--dialogue-bottom,22px) + var(--dialogue-h,246px) + 7px)}
 #collab-vs{
- position:absolute;z-index:10;inset:0;overflow:hidden;isolation:isolate;
+ position:absolute;z-index:16;inset:0;overflow:hidden;isolation:isolate;
  background:#101120;animation:collab-vs-out .92s ease-out both;
 }
+#scene:has(#collab-vs:not([hidden])) #hearts-62{visibility:hidden}
+#collab-vs[data-pending]{visibility:hidden;animation:none}
+#collab-vs[data-pending] :is(.collab-vs-milk,.collab-vs-rino,.collab-vs-logo){animation:none}
 #collab-vs > div{
  position:absolute;inset:0;background:url('battle-assets/collab55-vs-art.webp') center center / cover no-repeat;
 }
@@ -290,3 +289,42 @@
  #collab-choice-dock #choices .rino-timed-choice:nth-child(n){height:100%;width:100%;margin-inline:0}
  #scene[data-collab-choices=yes][data-timed=yes] #collab-caption{top:max(15px,4svh);width:min(58%,420px)}
 }
+
+/* The wrong thumbnail arrives as an on-stream graphic, not an extra portrait.
+   It carries across the next line; there is only one entry animation. */
+#scene[data-thumbnail80=yes] #scene-art{opacity:1;filter:brightness(.57) saturate(.85);transition:filter .17s ease}
+#scene[data-thumbnail80=yes] .actor-motion,
+#scene:is([data-beat=c1c-opening-2],[data-thumbnail80=yes]) #talk-portrait{visibility:hidden}
+#collab-thumbnail80{
+ position:absolute;z-index:2;inset:0;pointer-events:none;isolation:isolate;overflow:hidden;
+}
+#collab-thumbnail80::before,#collab-thumbnail80::after{
+ content:"";position:absolute;inset:11% -10% 30%;pointer-events:none;
+}
+#collab-thumbnail80::before{
+ background:repeating-conic-gradient(from 24deg at 48% 50%,transparent 0 11deg,#f742a36b 12deg 14deg,#fff5b060 14.5deg 15.4deg,transparent 16deg 20deg);
+ mask-image:radial-gradient(ellipse,#000 8%,#000b 53%,transparent 73%);
+ animation:collab-thumb-lines80 .68s ease-out both;z-index:-1;
+}
+#collab-thumbnail80::after{
+ background:radial-gradient(ellipse,#fff4e480 0%,#ff60bb61 29%,transparent 66%);
+ animation:collab-thumb-light80 .52s ease-out both;
+}
+.collab-thumbnail80-image{
+ position:absolute;left:50%;top:38%;width:min(94%,635px);translate:-50% -50%;z-index:1;
+ border:2px solid #ffc55a;border-radius:6px;background:#240d22;overflow:hidden;
+ box-shadow:0 0 0 3px #31132a,0 0 0 5px #f854ae8c,0 13px 28px #0e061add;
+ animation:collab-thumb-slam80 .50s cubic-bezier(.22,.75,.27,1) both;
+}
+.collab-thumbnail80-image img{display:block;width:100%;height:auto;aspect-ratio:1000 / 563;object-fit:contain}
+@keyframes collab-thumb-slam80{
+ 0%{opacity:0;translate:-90% -78%;rotate:-14deg;scale:.63}
+ 29%{opacity:1;translate:-48% -52%;rotate:2deg;scale:1.08}
+ 52%{translate:-52% -48%;rotate:-3.3deg;scale:.97}
+ 79%{translate:-50% -50%;rotate:.7deg;scale:1.016}
+ 100%{translate:-50% -50%;rotate:-1deg;scale:1}
+}
+@keyframes collab-thumb-lines80{from{opacity:.8;scale:.72;rotate:-9deg}to{opacity:0;scale:1.3;rotate:1deg}}
+@keyframes collab-thumb-light80{0%{opacity:0;scale:.46}32%{opacity:.69;scale:1}100%{opacity:0;scale:1.22}}
+@media(orientation:landscape) and (max-height:520px){.collab-thumbnail80-image{top:37%;width:min(53vw,52svh * 1.7)}}
+@media(prefers-reduced-motion:reduce){#collab-thumbnail80::before,#collab-thumbnail80::after{display:none}.collab-thumbnail80-image{animation:none;rotate:none}}

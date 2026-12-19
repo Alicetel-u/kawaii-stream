@@ -1,0 +1,49 @@
+#shift71-phone,#shift71-label{position:absolute;z-index:5;pointer-events:none}
+#shift71-phone[hidden],#shift71-label[hidden]{display:none}
+#shift71-phone{
+  top:max(59px,calc(env(safe-area-inset-top) + 52px));left:max(13px,env(safe-area-inset-left));width:max-content;
+  max-width:calc(100% - 32px);display:flex;align-items:center;gap:9px;padding:9px 13px 9px 8px;
+  color:#fbf4e9;background:#18142bed;border:1px solid #ffdc98;border-radius:11px 13px 13px 11px;
+  box-shadow:0 9px 22px #170c29a0;text-align:left;font:bold 15px/1.23 system-ui;
+  animation:shift71-pop .44s cubic-bezier(.15,.7,.3,1) both;
+}
+.shift71-app-icon{width:33px;height:33px;display:grid;place-items:center;border-radius:7px;color:#2e1c33;background:#ffbd61;box-shadow:inset 0 0 0 2px #ffe0a2;font-size:17px}
+#shift71-phone small{display:block;color:#ffead2;font-size:12px;margin-top:2px}
+#shift71-label{
+  left:max(15px,env(safe-area-inset-left));top:max(19px,calc(env(safe-area-inset-top) + 12px));margin:0;
+  max-width:min(70%,295px);color:#fff3da;background:#1f1936e8;border-inline-start:4px solid #ffbf57;
+  border-block-end:1px solid #f8ba55ab;padding:4px 12px 5px;font:700 clamp(15px,4vw,20px)/1.2 "Kaisei Decol",serif;
+  transform:skew(-7deg);box-shadow:0 6px 14px #1c133e50;
+}
+#scene[data-shift71=finish] #shift71-label{background:#492449;border-color:#ffcc8c}
+#scene[data-shift71=home] #shift71-label{background:#28213e;border-color:#fbc996}
+#scene:is([data-shift71=arrival],[data-shift71=sorting],[data-shift71=lift],[data-shift71=finish],[data-shift71=home]) #dialogue{
+  background:linear-gradient(125deg,#16142cf1,#241d43dd 64%,#4f3047de);
+  border:1px solid #ffe0a7;border-radius:14px 8px 20px 8px;
+  box-shadow:0 8px 22px #1014279c,inset 0 -3px 0 #e6a35c9e;
+}
+#scene[data-shift71] #speaker{white-space:nowrap}
+#scene[data-shift71]:not([data-shift71=""]) #speaker{
+  background:#f4d5ae;color:#28203a;max-width:unset;width:max-content;border-radius:6px 6px 9px 4px;
+  padding:.24rem .58rem;font-weight:800;letter-spacing:.04em;
+}
+#scene[data-shift71]:not([data-shift71=""]) #scene-layout #words{line-height:1.48;font-size:clamp(20px,5.6vw,24px)}
+#cut-home71-art{display:none}
+#game[data-cut=home71] #cut-transition{
+  --swipe-color:#30233e;--swipe-edge:#ffc977;
+  animation:shift71-home .92s cubic-bezier(.27,.63,.22,.98) both;
+}
+#game[data-cut=home71] #cut-home71-art{display:block;position:absolute;width:100%;height:100%;object-fit:cover;z-index:-1}
+#game[data-cut=home71] #cut-transition-word{
+  background:#22172fe8;border:1px solid #ffd98f;border-bottom:4px solid #dd9866;
+  font:700 clamp(46px,13vw,68px)/1.13 "Kaisei Decol",serif;padding:.14em .55em .21em;letter-spacing:.16em;
+  text-shadow:2px 3px 0 #5e2d58;transform:rotate(-6deg);
+  box-shadow:0 12px 35px #211332a0;animation:shift71-pop .68s both;
+}
+@keyframes shift71-home{
+  0%{visibility:visible;transform:translate3d(0,0,0);clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}
+  30%,66%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+  100%{visibility:hidden;transform:translate3d(0,0,0);clip-path:polygon(0 0,0 0,0 100%,0 100%)}
+}
+@keyframes shift71-pop{0%{opacity:0;scale:.82;translate:16px -4px}65%{opacity:1;scale:1.04;translate:0}100%{opacity:1;scale:1;translate:0}}
+@media(prefers-reduced-motion:reduce){#game[data-cut=home71] #cut-transition{animation:none;visibility:hidden}#shift71-phone{animation:none}}

@@ -16,8 +16,10 @@
 <link rel="stylesheet" href="art-framing.css">
 <link rel="stylesheet" href="title-logo.css">
 <link rel="stylesheet" href="blocks.css">
-<link rel="stylesheet" href="title-supplied.css">
-<link rel="stylesheet" href="battle-assets.css?v=touch1">
+<link rel="stylesheet" href="title-supplied.css?v=restart-panel93">
+<link rel="stylesheet" href="title-motion64.css">
+<link rel="stylesheet" href="debug-jump67.css?v=settings-menu88">
+<link rel="stylesheet" href="battle-assets.css?v=shared-choices89">
 <link rel="stylesheet" href="prologue.css?v=art-map">
 <link rel="stylesheet" href="opening-progress.css">
 <link rel="preload" href="fonts/KaiseiDecol-Bold.woff" as="font" type="font/woff" crossorigin>
@@ -39,30 +41,37 @@
 <script defer src="milk20-late.js"></script>
 <script defer src="milk-talk-battle.js"></script>
 <script defer src="milk-choice-look.js"></script>
-<script defer src="milk-prologue.js?v=yui56"></script>
+<script defer src="milk-prologue.js?v=voice67-yui56"></script>
 <script defer src="work-shifts50.js?v=spoken51"></script>
+<script defer src="warehouse71.js?v=1"></script>
 <script defer src="collab50-data.js?v=round58"></script>
 <script defer src="collab56-speech.js?v=56"></script>
 <script defer src="collab50.js?v=faceoff57"></script>
 <script defer src="collab62-pages.js?v=63"></script>
-<script defer src="heart-story62.js?v=63"></script>
-<script defer src="heart-ui62.js?v=63"></script>
-<script defer src="prologue-audio.js?v=collab50"></script>
-<script defer src="battle-voice.js?v=launch57"></script>
-<script defer src="opening-audio.js?v=heart63"></script>
+<script defer src="round-one-voice67.js?v=66"></script>
+<script defer src="heart-story62.js?v=sections93"></script>
+<script defer src="heart-ui62.js?v=vote-stage91"></script>
+<script defer src="prologue-audio.js?v=bgm-foreground94"></script>
+<script defer src="battle-voice.js?v=round79"></script>
+<script defer src="rino-phrases79.js"></script>
+<script defer src="opening-audio.js?v=comment-headline96"></script>
 <script defer src="battle-launch.js?v=60"></script>
 <script defer src="decision.js?v=48"></script>
-<script defer src="novel.js?v=heart63"></script>
+<script defer src="debug-jump67.js?v=settings-style88"></script>
+<script defer src="stage-tap90.js?v=1"></script>
+<script defer src="novel.js?v=voice-retry95"></script>
 <script defer src="title-compose.js"></script>
-<link rel="stylesheet" href="opening-final.css?v=pick42">
+<script defer src="title-motion64.js?v=67"></script>
+<link rel="stylesheet" href="opening-final.css?v=big-labels94">
 <link rel="stylesheet" href="arashi-battle.css?v=spill41">
-<link rel="stylesheet" href="rich-pip.css?v=priorclip44">
+<link rel="stylesheet" href="rich-pip.css?v=voice67">
 <link rel="stylesheet" href="battle-gate.css?v=1">
 <link rel="stylesheet" href="fate-logo.css?v=59">
 <link rel="stylesheet" href="transition-cards.css?v=62">
+<link rel="stylesheet" href="warehouse71.css?v=1">
 <link rel="stylesheet" href="morning.css?v=yui59">
-<link rel="stylesheet" href="collab50.css?v=rino60">
-<link rel="stylesheet" href="heart62.css?v=63">
+<link rel="stylesheet" href="collab50.css?v=backdrop81">
+<link rel="stylesheet" href="heart62.css?v=rino-original93">
 <link rel="stylesheet" href="decision.css?v=48">
 <link rel="preload" href="fonts/DelaGothicOne-Rino58.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/DelaGothicOne-Decision.woff" as="font" type="font/woff" crossorigin>
@@ -82,14 +91,35 @@
   </section>
   <section id="title" aria-label="タイトル">
     <img class="scene-art" id="title-art" src="title-assets/title-art-arashi43.webp" alt="こちらへ身を乗り出す、みるくとゆい">
+    <div id="title-motion64" aria-hidden="true" hidden>
+      <img alt="" data-src="title-assets/title-motion64-bg.webp">
+      <img class="title-milk-64" alt="" data-src="title-assets/title-motion64-milk.webp">
+      <img class="title-yui-64" alt="" data-src="title-assets/title-motion64-yui.webp">
+      <img class="title-front-64" alt="" data-src="title-assets/title-art-arashi43.webp">
+    </div>
     <p class="art-note" id="title-art-note" hidden>タイトル画像は未収録</p>
     <div class="title-stack">
-      <h1 class="game-logo"><span class="title-visually-hidden">可愛い配信者なら、何したっていいよね？！</span><canvas aria-hidden="true" id="title-mark" width="900" height="478" data-src="title-assets/logo-nb.jpg"></canvas></h1>
+      <h1 class="game-logo" aria-label="可愛い配信者なら、何したっていいよね？！"><canvas aria-hidden="true" id="title-mark" width="900" height="478" data-src="title-assets/logo-nb.jpg"></canvas></h1>
       <div class="title-actions">
         <button id="start" type="button" aria-label="スタート"><span>PRESS START</span><canvas aria-hidden="true" id="title-start-mark" width="900" height="220" data-src="title-assets/press-start-nb.jpg"></canvas></button>
-        <button id="continue" type="button" hidden>つづきから</button>
+        <button id="continue" type="button" aria-label="つづきから" aria-describedby="title-resume-point" hidden>
+          <span id="title-continue-fallback" aria-hidden="true">つづきから</span><img id="title-continue-art" src="title-assets/continue-clean94.webp" width="900" height="300" alt="" aria-hidden="true" decoding="async" draggable="false">
+        </button>
+        <p id="title-resume-point" hidden></p>
+        <button id="title-restart" type="button" aria-label="はじめから" hidden>
+          <span id="title-restart-fallback" aria-hidden="true">はじめから</span><img id="title-restart-art" src="title-assets/restart94.webp" width="660" height="220" alt="" aria-hidden="true" decoding="async" draggable="false">
+        </button>
       </div>
     </div>
+    <dialog id="title-restart-dialog" aria-labelledby="title-restart-heading" aria-describedby="title-restart-detail">
+      <div class="title-restart-stamp" aria-hidden="true"><img src="title-assets/restart-lock93.svg" width="54" height="50" alt=""><span>SAVE DATA</span></div>
+      <h2 id="title-restart-heading">はじめから遊ぶ？</h2>
+      <p id="title-restart-detail">今のセーブに、<br>新しい進行状況を上書きします。</p>
+      <div class="title-restart-actions">
+        <button id="title-restart-cancel" type="button" autofocus>やめる</button>
+        <button id="title-restart-confirm" type="button">はじめから遊ぶ</button>
+      </div>
+    </dialog>
   </section>
   <section id="scene" aria-label="配信・通知事故" hidden>
     <img class="scene-art" id="scene-art" alt="" draggable="false">
@@ -142,7 +172,15 @@
     <p id="prologue-result" hidden></p>
     <button type="button" id="game-over" aria-label="ゲームオーバー。タップして進む" hidden><img src="battle-assets/game-over-final.webp" alt="GAME OVER"><span>タップして進む</span></button>
     <p id="work-cue" hidden>バイト中</p>
+    <aside id="shift71-phone" aria-label="タイムーの仕事通知" hidden>
+      <span class="shift71-app-icon" aria-hidden="true">時</span>
+      <span><b>タイムー</b><small>今日のバイト：倉庫の仕分け</small></span>
+    </aside>
+    <p id="shift71-label" hidden></p>
     <p id="collab-caption" hidden></p>
+    <div id="collab-thumbnail80" hidden>
+      <div class="collab-thumbnail80-image"><img src="art/collab55-thumbnail.webp" alt="配信に映った次回予告。オフコラボやります！" draggable="false"></div>
+    </div>
     <div id="collab-vs" aria-label="みるく VS RINO" hidden>
       <div class="collab-vs-milk"></div><div class="collab-vs-rino"></div>
       <img class="collab-vs-logo" src="battle-assets/collab55-vs-logo.webp" alt="VS RINO">
@@ -153,8 +191,8 @@
     </div>
     <img id="collab-verdict" src="battle-assets/game-over-final.webp" alt="GAME OVER" hidden>
     <div id="hearts-62" aria-label="ふたりのハート" hidden>
-      <div id="heart-milk-62" class="heart-62"><img alt=""><span>みるく</span></div>
-      <div id="heart-rino-62" class="heart-62"><img alt=""><span>リノ</span></div>
+      <div id="heart-milk-62" class="heart-62"><img alt=""><div class="heart-shards72" aria-hidden="true"></div><div class="heart-event79" aria-hidden="true"><i></i><b></b></div></div>
+      <div id="heart-rino-62" class="heart-62"><img alt=""><div class="heart-shards72" aria-hidden="true"></div><div class="heart-event79" aria-hidden="true"><i></i><b></b></div></div>
     </div>
     <ol id="heart-paid-62" aria-label="スパチャ" hidden></ol>
     <div id="heart-overlay-62" hidden>
@@ -164,12 +202,12 @@
       </div>
       <div id="heart-vote-62" hidden>
         <p class="heart-vote-kicker">リスナー投票</p>
-        <h2 id="heart-vote-title-62">みんな、どっちが見たい？</h2>
+        <h2 id="heart-vote-title-62" role="status">みんな、どっちが見たい？</h2>
         <div class="heart-vote-tally"><span>オンラインコラボ<br><b id="heart-online-62">…</b></span><span>オフコラボ<br><b id="heart-offline-62">…</b></span></div>
         <div class="heart-vote-bar" aria-hidden="true"><i id="heart-online-bar-62"></i></div>
       </div>
       <ul id="heart-reactions-62" aria-live="polite"></ul>
-      <button type="button" id="heart-next-62" aria-label="台詞を送る" hidden>タップで進む　▾</button>
+      <button type="button" id="heart-next-62" aria-label="台詞を送る" hidden><img src="battle-assets/advance-milk76.webp" alt="" draggable="false"></button>
     </div>
     <div id="collab-choice-dock"></div>
     <div class="scene-layout" id="scene-layout">
@@ -178,9 +216,10 @@
       <ul id="comments" aria-live="polite" aria-label="配信コメント" tabindex="0"></ul>
     </div>
     <div class="bottom-ui" id="novel-choice-dock">
+    <h2 id="opening-mission"><img src="battle-assets/opening-mission72.webp" alt="炎上を回避しろ！" draggable="false"></h2>
     <div id="choices" aria-label="選択肢" hidden></div>
     <button type="button" id="dialogue" aria-label="台詞を送る">
-      <span id="speaker"></span><span id="words" aria-live="polite"></span><span id="advance" aria-hidden="true">▾</span>
+      <span id="speaker"></span><span id="words" aria-live="polite"></span><span id="advance" aria-hidden="true">▾</span><img id="advance-milk" src="battle-assets/advance-milk76.webp" alt="" aria-hidden="true" draggable="false">
     </button>
     </div>
     </div>
@@ -189,6 +228,7 @@
   <div id="cut-transition" aria-hidden="true">
     <div id="cut-transition-word"></div>
     <img id="cut-battle-art" src="battle-assets/arashi-strike.webp" alt="">
+    <img id="cut-home71-art" src="art/warehouse71-transition.webp" alt="" draggable="false">
     <img id="cut-work-art" class="rich-cut-art" src="battle-assets/transition-work61.webp" alt="" draggable="false">
     <img id="cut-coffee-art" src="morning-assets/cup.webp" alt="" draggable="false">
     <img id="cut-live-art" class="rich-cut-art" src="battle-assets/transition-live61.webp" alt="" draggable="false">

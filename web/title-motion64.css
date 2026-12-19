@@ -1,0 +1,36 @@
+/* The approved still remains underneath as the load/error/reduced-motion fallback. */
+#title-motion64[hidden]{display:none!important}
+#title-motion64{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate}
+#title-motion64 img{
+ position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;
+ object-position:50% 35%;pointer-events:none
+}
+#title-motion64 .title-milk-64{
+ transform-origin:1% 71%;animation:milk-title-64 5.7s ease-in-out infinite;will-change:transform
+}
+#title-motion64 .title-yui-64{
+ transform-origin:98% 68%;animation:yui-title-64 7.4s ease-in-out .16s infinite;will-change:transform
+}
+/* Keep the original foreground slashes in front of the independently moving actors. */
+#title-motion64 .title-front-64{
+ clip-path:polygon(0 87.5%,14% 84.6%,32% 82.5%,47% 80.8%,60% 78%,73% 76.9%,88% 73.9%,100% 71.8%,100% 100%,0 100%)
+}
+@keyframes milk-title-64{
+ 0%,100%{transform:translate(0,0) rotate(0) scale(1)}
+ 22%{transform:translate(-.65%, .16%) rotate(-.36deg) scale(1.014,1.009)}
+ 41%{transform:translate(-.52%,-.38%) rotate(-.56deg) scale(1.025,1.015)}
+ 62%{transform:translate(.1%,-.12%) rotate(.13deg) scale(1.012,1.008)}
+ 79%{transform:translate(0,.12%) rotate(.06deg) scale(1.004,1)}
+}
+@keyframes yui-title-64{
+ 0%,100%{transform:translate(0,0) rotate(0) scale(1)}
+ 27%{transform:translate(.2%,.2%) rotate(.18deg) scale(1.008,1.006)}
+ 54%{transform:translate(.53%,-.38%) rotate(.46deg) scale(1.018,1.013)}
+ 75%{transform:translate(.07%,-.17%) rotate(.17deg) scale(1.006,1.005)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #title-motion64 img{object-fit:contain;object-position:10% 50%}
+ #title-motion64 .title-milk-64,#title-motion64 .title-yui-64{animation:none;will-change:auto}
+ #title-motion64{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){#title-motion64{display:none!important}}
