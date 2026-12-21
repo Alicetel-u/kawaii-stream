@@ -150,9 +150,47 @@
   publicReply(entry,'rino-chat','h67-milk-denial',{chat:crowd[0],vsRino:true});
   publicReply('h67-milk-denial','milk-denial','c1c-pick-1-start',{chat:[['初見もち','え、来週会うの？'],['ツン','スクショ回ってきた']]});
   const roomTwo='c1-yui-room-2';
-  // A separate daily scene: a scene transition and no battle UI/music/voice.
-  line(roomTwo,'win-2','advance',{art:'collab55-room',mode:'room',mood:'relief',
-   cut:'off',voiceStartDelay:665,section:'room-2'});
+  // Keep all aftermath beats outside the battle. The middle letter is
+  // Milk's actual second-round choice, not the card shown by Rino.
+  const clips={
+   a:{title:'みるく「スパチャ全部読んでる」',quote:'じゃあ俺のも読み上げて！',
+      reply:'読んでるって言っただけ！ 読み上げるとは言ってない！'},
+   b:{title:'みるく「そのお金、コラボ企画に」',quote:'オフコラボの交通費だ！',
+      reply:'会わないために戦ったのに、なんで交通費になってんの！？'},
+   c:{title:'みるく、投げキッスでリスナーを黙らせる',reply:'舌打ちだよ！',
+      follow:'それ、訂正するほうがまずくない？'}
+  };
+  const room=(art,phase,next,attrs={})=>({
+   art,mode:'room',section:'room-2',speaker:'',line:'',next,postRino98:phase,...attrs
+  });
+  const handset='yui-morning-chat-phone';
+  const inbox=['collab','見て。今日いちばん伸びてる切り抜き'];
+  const phone=(messages,history,arrivals=[260])=>({kind:'thread',label:'リノ',messages,history,arrivals});
+  for(const [letter,clip] of Object.entries(clips)){
+   const start=roomTwo+'-'+letter, prefix='post-rino98-'+letter, detail='post-rino100-'+letter+'-detail';
+   s[start]=room('post-rino100-room','room',detail,{cut:'off98',speaker:'ゆい',line:'……勝った。',voice:'rino-after-win'});
+   const preview=['collab',clip.title,{thumb:'collab50-mix',quote:clip.quote}];
+   // The phone on the desk is a short editorial insert, then the real app.
+   // No click between the sender's message and its attached clip.
+   s[detail]=room('post-rino100-detail','detail',prefix+'-message',{montage100:610});
+   s[prefix+'-message']=room(handset,'clip',prefix+'-reply',{cut:'app100',
+     hushFirst100:true,insert:phone([inbox,preview],0,[120,470])
+   });
+   // Keep the old clip key for existing saves without replaying the ping.
+   s[prefix+'-clip']=room(handset,'clip',prefix+'-reply',{insert:phone([inbox,preview],1)});
+   s[prefix+'-reply']=room('post-rino100-reaction','reply',clip.follow?prefix+'-follow':'post-rino98-bed',{
+     speaker:'ゆい',line:clip.reply,voice:'rino-after-'+letter
+   });
+   if(clip.follow)s[prefix+'-follow']=room(handset,'message','post-rino98-bed',{
+     insert:phone([inbox,preview,['collab',clip.follow]],2)
+   });
+  }
+  // Compatibility destination for saves from the former route-less room.
+  s[roomTwo]=s[roomTwo+'-a'];
+  s['post-rino98-bed']=room('post-rino100-bed','bed','post-rino98-morning',{cut:'sleep98',montage100:1710});
+  s['post-rino98-morning']=room('post-rino100-street','morning','advance',{
+    cut:'dawn98',section:'next-morning',montage100:1760
+  });
   function ending(path,good,tie=false){
    const tag=good?'win':'bad', k='h62-'+tag+'-'+path;
    const base={art:good?'collab55-win':'collab55-bad',mode:'live',collabUi:good?'win':'bad',music:'battle',mood:good?'joy':'fail'};
@@ -162,11 +200,11 @@
     Object.assign(s[k+'-0'],{line:pages.map(p=>p.text).join(''),voice:pages[0].cue,voicePages:pages});
    }
    // The on-stream ending stops here; only a win leaves for the separate room scene.
-   line(k+'-1',tag+'-1',good?roomTwo:'h79-rino-gameover',base);
+   line(k+'-1',tag+'-1',good?roomTwo+'-'+path[1]:'h79-rino-gameover',base);
    return k+'-0';
   }
   s['h79-rino-gameover']={art:'collab55-bad',mode:'end',line:'',pro:'gameover',mood:'fail',rinoGameover:true,
-   choices:[['リノ戦をやり直す','c1-live-entry'],['タイトルへ','title']]};
+   choices:[['リノ戦をやり直す',entry],['タイトルへ','title']]};
   function round(r,path,m,rh){
    const key='c1c-pick-'+r+'-'+(path||'start');
    const base=roundAttrs(r);

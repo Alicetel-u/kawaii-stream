@@ -115,3 +115,46 @@
  #title #title-restart{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){#title #start canvas{transition:none}}
+
+/* The title ships as a real alpha asset; no per-load matte extraction. */
+#title .game-logo{width:min(97%,520px);align-self:center}
+#title .game-logo #title-mark{display:block;pointer-events:none}
+#title .game-logo #title-mark img{
+ display:block;width:100%;height:auto;max-height:24svh;object-fit:contain;
+ filter:drop-shadow(0 3px 3px #230b30a6);
+}
+@media(orientation:landscape) and (max-height:520px){
+ #title .game-logo #title-mark img{max-height:42svh}
+}
+
+/* Move the illustration title independently of the actual start/resume controls. */
+#title .title-stack{
+ top:0;
+}
+#title .title-stack .game-logo{
+ position:absolute;left:50%;top:58%;translate:-50% -50%;
+ width:min(calc(100% + 12px),548px);scale:1 1.10;z-index:1;isolation:isolate;
+}
+#title .game-logo::before{
+ content:"";position:absolute;z-index:-1;inset:-9% -8% -13%;pointer-events:none;
+ background:radial-gradient(ellipse at center,#18071f91 9%,#260c2764 43%,transparent 70%);
+}
+#title .game-logo #title-mark img{
+ max-height:32svh;
+ filter:drop-shadow(0 4px 2px #240823c9) drop-shadow(0 9px 14px #20062175);
+}
+#title .title-actions{position:relative;z-index:2}
+@media(max-height:620px) and (orientation:portrait){
+ #title .title-stack .game-logo{top:54.5%}
+ #title .game-logo #title-mark img{max-height:29svh}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #title .title-stack .game-logo{top:41.5%;width:min(100%,372px);scale:1}
+ #title .game-logo #title-mark img{max-height:37svh}
+}
+
+/* Bring the existing controls nearer the mark, keeping the short-phone safe area. */
+@media(orientation:portrait) and (min-height:621px){
+ #title .title-stack{bottom:calc(max(13px,env(safe-area-inset-bottom)) + clamp(16px,calc((100svh - 620px) * .19),42px))}
+ #title .title-stack:has(#continue:not([hidden])){bottom:calc(max(13px,env(safe-area-inset-bottom)) + clamp(5px,calc((100svh - 640px) * .14),29px))}
+}

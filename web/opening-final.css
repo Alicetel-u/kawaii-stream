@@ -81,15 +81,37 @@
 #scene[data-rino-gameover=yes] #game-over{padding-bottom:22svh;pointer-events:none}
 #scene[data-rino-gameover=yes] #game-over span{display:none}
 #scene[data-rino-gameover=yes] #scene-layout{z-index:10;position:absolute;inset:0;overflow:hidden;display:block;padding:0;pointer-events:none}
-#scene[data-rino-gameover=yes] #novel-choice-dock{position:absolute;inset:62% 8% auto;display:block}
-#scene[data-rino-gameover=yes] #choices{gap:13px}
-#scene[data-rino-gameover=yes] #choices button{
- min-height:49px;width:min(100%,292px);padding:10px 12px;animation:none;
- background:#24132bf0;border:1px solid #ffc2df;border-radius:7px;color:#fff7ec;box-shadow:0 5px 15px #10010e9c;
- font:700 clamp(17px,4.7vw,23px)/1.18 "Kaisei Decol",sans-serif
+#scene[data-rino-gameover=yes] #novel-choice-dock{
+ position:absolute;inset:clamp(48%, calc(62% - max(0px, 690px - 100svh) * .18), 62%) 7% auto;display:block
 }
-#scene[data-rino-gameover=yes] #choices button:first-child{background:#661843;border-color:#ffd58a}
-#scene[data-rino-gameover=yes] #choices button:focus-visible{outline-color:#ffd58a}
+#scene[data-rino-gameover=yes] #choices{gap:clamp(7px,1.55svh,13px)}
+#scene[data-rino-gameover=yes] #choices button{
+ --rino-button-art:url("battle-assets/rino-title139.svg");
+ --rino-button-icon:url("battle-assets/rino-tv139.svg");
+ position:relative;display:grid;place-items:center;isolation:isolate;
+ min-height:52px;height:clamp(52px,7.4svh,66px);width:min(100%,330px);
+ padding:0 29px 3px 57px;animation:none;touch-action:manipulation;
+ background:transparent var(--rino-button-art) center / 100% 100% no-repeat;
+ border:0;border-radius:0;color:#f5ddec;box-shadow:none;
+ font:700 clamp(16px, min(5.05vw,3.05svh),21px)/1.12 "Kaisei Decol",sans-serif;
+ white-space:nowrap;letter-spacing:.045em;
+ text-shadow:0 2px 3px #160610;transition:transform .11s ease,filter .14s ease;
+}
+#scene[data-rino-gameover=yes] #choices button:first-child{
+ --rino-button-art:url("battle-assets/rino-retry139.svg");
+ --rino-button-icon:url("battle-assets/rino-loop139.svg");
+ color:#fff3de;font-size:clamp(17px,min(5.4vw,3.25svh),23px);
+}
+#scene[data-rino-gameover=yes] #choices button::before{
+ content:"";position:absolute;inset:0 auto 3px 8%;margin-block:auto;
+ width:clamp(20px,6.75vw,32px);aspect-ratio:1;
+ background:var(--rino-button-icon) center / contain no-repeat;pointer-events:none;
+}
+#scene[data-rino-gameover=yes] #choices button::after{content:none}
+@media(hover:hover){#scene[data-rino-gameover=yes] #choices button:hover{filter:brightness(1.2)}}
+#scene[data-rino-gameover=yes] #choices button:active{transform:translateY(2px);filter:brightness(1.21)}
+#scene[data-rino-gameover=yes] #choices button:focus-visible{outline:2px solid #ffe6ad;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#scene[data-rino-gameover=yes] #choices button{transition:none}}
 
 /* The opening's three calls keep their wording but read as two punchy lines. */
 #scene[data-beat=intro-choice] #choices .choice-caption[data-two-lines=yes]{

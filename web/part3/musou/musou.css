@@ -1,0 +1,509 @@
+@font-face{font-family:CastJP;src:url("assets/cast-jp148.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Dela;src:url('../survival/fonts/battle-20.woff') format('woff');font-display:swap}
+@font-face{font-family:MusouStory;src:url('assets/musou-story.woff') format('woff');font-display:swap;font-weight:700}
+@font-face{font-family:MusouExtra;src:url('assets/musou.woff') format('woff');font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#190f23;color:#fff4e0;touch-action:none}
+body{font-family:Dela,MusouExtra,sans-serif}
+[hidden]{display:none!important}
+#musou{position:relative;width:100%;height:100dvh;overflow:hidden;isolation:isolate;background:#1a1022 url('../survival/stage-live.webp') center/cover no-repeat;user-select:none}
+#musou::before{content:"";position:absolute;inset:0;background:#1509215c;pointer-events:none}
+/* iOS long press must not select the board, HUD, or stage art. */
+html,body,#musou,#musou *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#musou img,#field{-webkit-user-drag:none}
+#field{position:absolute;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;z-index:2;top:max(env(safe-area-inset-top),14px);left:12px;right:12px;
+ display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;border:2px solid #d58caf;border-bottom-color:#f9cb8d;
+ padding:2px 11px;background:#1b0f29ec;box-shadow:0 3px #7c2c62;min-height:69px}
+#hp{display:flex;align-items:center;gap:2px}
+#hp img{width:26px;height:27px;object-fit:contain}
+#hp img[data-lost=yes]{filter:grayscale(1) brightness(.55);opacity:.48}
+#hp img.break{animation:heart-break .45s ease-out}
+#time{font-size:45px;line-height:1;text-align:center;color:#fff1cd;text-shadow:0 3px #af3369}
+#time.low{color:#ff819e}#score{text-align:right;white-space:nowrap;font-size:clamp(12px,3.7vw,19px);color:#ffc0de}
+#score.bump{animation:score-bump .25s ease-out}
+#chat{position:absolute;z-index:2;top:var(--chat-top,124px);right:11px;
+ margin:0;list-style:none;padding:0 1px 0 0;pointer-events:none;width:min(56vw,220px);
+ display:grid;gap:calc(3px * var(--field-scale,1));isolation:isolate;
+ font:700 clamp(11px,calc(12.5px * var(--field-scale,1)),15px)/1.16 CastJP,"Yu Gothic",sans-serif}
+#chat::before{content:"";position:absolute;inset:0;z-index:-1;
+ clip-path:polygon(10px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 10px);
+ border-right:1px solid #c06c9d;background:linear-gradient(104deg,#190e25f4,#28112cf7 72%,#42162df8);
+ box-shadow:inset 0 1px #fd9bc482,inset 0 -1px #934163}
+#chat:empty::before{display:none}
+#chat li{position:relative;display:grid;grid-template-columns:21px minmax(0,1fr);
+ align-items:center;gap:5px;min-width:0;height:var(--chat-row,24px);padding:0 7px;
+ isolation:isolate;color:#fff4fa}
+#chat li+li::before{content:"";position:absolute;left:32px;right:7px;top:-2px;height:1px;background:#e28ab725}
+#chat li.hot::after{content:"";position:absolute;z-index:-1;inset:0 1px 0;
+ background:linear-gradient(103deg,transparent 2%,#c5429066 57%,#8d386945);
+ clip-path:polygon(9px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 9px)}
+#chat li:first-child .chat-avatar{animation:chat-arrive148 .2s cubic-bezier(.15,.85,.39,1.15) both}
+#chat .chat-avatar{width:20px;height:20px;justify-self:center;background:url('assets/audience148.webp') 0 0 / 80px 20px no-repeat}
+#chat .chat-avatar[data-icon="1"]{background-position-x:-20px}
+#chat .chat-avatar[data-icon="2"]{background-position-x:-40px}
+#chat .chat-avatar[data-icon="3"]{background-position-x:-60px}
+#chat .chat-copy{min-width:0;display:flex;gap:5px;align-items:baseline;white-space:nowrap}
+#chat .chat-name{flex:none;color:#f0a4cd;font-size:.86em}
+#chat .chat-avatar[data-icon="1"]+.chat-copy .chat-name{color:#9eeaeb}
+#chat .chat-avatar[data-icon="2"]+.chat-copy .chat-name{color:#c9b2fb}
+#chat .chat-avatar[data-icon="3"]+.chat-copy .chat-name{color:#ffda9c}
+#chat .chat-message{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#chat li.hot .chat-message{color:#fff0cb}
+@keyframes chat-arrive148{from{scale:.72}to{scale:1}}
+#musou:is([data-phase=intro],[data-phase=win],[data-phase=lose],[data-phase=level]) #chat{display:none}
+#warning{position:absolute;z-index:3;inset:0;pointer-events:none;animation:heat .52s alternate infinite}
+#warning img{position:absolute;width:92%;left:4%;top:31%;filter:drop-shadow(0 0 19px #ff426a)}
+#warning[data-rim=yes] img{display:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:4;text-align:center;overflow:hidden;color:#fff4db}
+#intro{background:linear-gradient(#160925bd,#190b23bd)}
+.intro-card{width:91%;max-width:410px;position:relative}
+.intro-tag{font-size:16px;color:#ffd5a6;margin:0 0 .3rem;letter-spacing:.1em}
+h1{font-size:clamp(37px,11.5vw,57px);line-height:1;margin:.1em 0 -.15em;position:relative;z-index:1;color:#fff3c9;text-shadow:0 4px #a92a73,0 8px #230e22;transform:skew(-5deg)}
+.intro-milk{display:block;margin:0 auto;width:min(47vw,235px,32dvh);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 0 25px #ad1a77)}
+.rule{font:700 clamp(20px,5.3vw,26px)/1.46 MusouStory,MusouExtra,sans-serif;margin:.1em 0 .5em;color:#fff7e1;text-shadow:0 2px #200c30}
+button{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit;border:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.68;cursor:wait}
+.action{min-height:50px;padding:.6em .95em;background:#931d62;border:2px solid #ffe9ba;border-radius:7px;box-shadow:0 4px #420f3d,0 0 17px #ff64b73d;font-size:clamp(17px,5vw,24px)}
+#levels{background:radial-gradient(ellipse at 50% 15%,#5b327ec7,#130b1af5 65%);}
+#levels::before{content:"";position:absolute;inset:-10% 18%;background:linear-gradient(90deg,transparent,#fcb9fb7c,transparent);transform:skew(-12deg);animation:level-beam .8s ease-out both}
+.level-column{width:91%;max-width:400px;isolation:isolate;display:grid;gap:10px}
+.level-logo{display:block;width:86%;height:124px;object-fit:contain;margin:0 auto 1px}
+.card{width:100%;position:relative;display:grid;grid-template-columns:1fr;align-content:center;justify-items:center;padding:12px 8px 12px 34%;min-height:89px;isolation:isolate;background:transparent;animation:float .92s ease-in-out alternate infinite;color:#fff2e0}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1}
+.card:nth-of-type(2){animation-delay:-.6s}.card:nth-of-type(3){animation-delay:-.27s}
+.card strong{font-size:clamp(18px,5.1vw,25px);white-space:nowrap;text-shadow:0 2px #180c30}
+.card span{font:700 clamp(13px,3.8vw,16px)/1.3 MusouStory,MusouExtra,sans-serif}
+.end-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#win::after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(transparent,#170a23c0);z-index:0;pointer-events:none}
+.win-card{position:absolute;z-index:1;bottom:8%;width:90%;display:grid;justify-items:center;gap:12px}
+.win-logo{max-width:100%;width:330px;height:clamp(90px,22vw,159px);object-fit:contain;animation:arrive .45s ease both}
+.win-card p{font-size:19px;color:#fff2cd;margin:0}
+.bad-caption{position:absolute;inset:auto 5% 7%;background:#1b0b28f2;border-top:3px solid #e176ab;padding:12px 12px 15px;text-align:left;z-index:2}
+.bad-label{color:#ffc5df;font-size:16px;margin:0 0 5px}
+#bad-line{font:700 clamp(19px,5vw,24px)/1.47 MusouStory,MusouExtra,sans-serif;min-height:3.1em;margin:0 0 .5rem}
+#bad-next{display:block;margin-left:auto}
+#bad-comments{inset:0;position:absolute;overflow:hidden}
+#bad-comments span{position:absolute;left:0;width:max-content;padding:4px 14px;font-size:23px;color:#ffdfef;background:#520c31ce;animation:flood .63s ease-out both}
+@keyframes flood{from{transform:translateX(100vw)}to{transform:translateX(var(--x))}}
+@keyframes arrive{from{transform:scale(.83)}to{transform:scale(1)}}
+
+@keyframes heat{from{box-shadow:inset 0 0 13px 2px #ec2853}to{box-shadow:inset 0 0 47px 10px #ff4d38}}
+@keyframes score-bump{50%{transform:scale(1.19)}}
+@keyframes heart-break{20%{transform:scale(1.33) rotate(-18deg);filter:brightness(1.75)}70%{transform:scale(.76) rotate(13deg)}}
+@keyframes level-beam{from{opacity:0;translate:-50% 22%}to{opacity:1}}
+@keyframes float{to{transform:translateY(-3px)}}
+@media(max-height:540px){.intro-milk{width:25dvh}.level-logo{height:70px}.card{min-height:65px}.level-column{gap:4px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important}#warning{box-shadow:inset 0 0 25px 4px #dd2846}}
+#stream-stats{position:absolute;z-index:2;bottom:max(9px,env(safe-area-inset-bottom));left:11px;
+ padding:3px 8px;background:#170d26d9;border-left:2px solid #ed99bf;color:#ffe5d9;font:700 13px/1.3 MusouStory,sans-serif;pointer-events:none}
+#stream-stats:empty,#musou:is([data-phase=intro],[data-phase=win],[data-phase=lose]) #stream-stats{display:none}
+#field:focus{outline:none}
+#hp img[data-lost=yes]{filter:none;opacity:.74}
+/* Upgrades: prioritize scanability, and keep Japanese type still while the art floats. */
+.card {
+ animation:none;
+ padding-inline-start:34%;
+}
+.card img { animation:float .92s ease-in-out alternate infinite; }
+.card:nth-of-type(2) img{animation-delay:-.6s}
+.card:nth-of-type(3) img{animation-delay:-.27s}
+.card strong {
+ color:#fff9e7;
+ font:400 clamp(21px,5.9vw,28px)/1.3 Dela,MusouExtra,sans-serif;
+ font-synthesis:none;
+ letter-spacing:.015em;
+ paint-order:stroke fill;
+ -webkit-text-stroke:2px #1b0823;
+ text-shadow:0 2px 0 #1b0823,0 0 5px #160b21;
+}
+.card span {
+ color:#d9c6e0;
+ font:700 clamp(14px,3.8vw,16px)/1.4 MusouStory,MusouExtra,sans-serif;
+ font-synthesis:none;
+}
+.card:is(:focus-visible,:active) img { animation-play-state:paused; }
+@media (max-width:335px) {
+ .card strong {font-size:20px;letter-spacing:0}
+ .card span {font-size:13px}
+}
+
+/* Results re-use the same score format, including the actual remaining hearts. */
+.result-score{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,17px);
+ width:max-content;max-width:100%;padding:5px clamp(8px,3vw,14px);white-space:nowrap;border-block:1px solid #ffc1dc;
+ background:#190e24;color:#fff0ce;font-size:clamp(16px,5.1vw,24px);line-height:1.2}
+.result-hearts{display:inline-flex;align-items:center;gap:2px;color:#ffd9e9}
+.result-hearts img{width:clamp(16px,5.4vw,28px);height:clamp(16px,5.4vw,28px);object-fit:contain}
+.result-hearts img.spent{opacity:.7}.result-hearts b{margin-left:4px}
+.bad-caption .result-score{margin:0 auto 8px}
+@media(max-height:600px){.win-card{bottom:5%;gap:7px}.bad-caption{bottom:4%;padding:8px 10px}}
+
+#musou[data-phase=level] #warning:not([data-rim]){z-index:5}
+#musou[data-phase=level] #warning:not([data-rim]) img{width:76%;left:12%;top:8%}
+.card[data-pick=rate] span{max-width:95%;text-wrap:balance}
+
+.life-stack{display:grid;justify-items:start;gap:1px;min-width:0}
+#evade-stock{display:flex;align-items:center;gap:2px;color:#cbf9ff;font:400 12px/1 Dela,MusouExtra,sans-serif;min-height:15px}
+#evade-stock img{width:21px;height:14px;object-fit:contain;transform:rotate(-90deg);filter:hue-rotate(165deg) saturate(1.25) brightness(1.3)}
+#evade-stock[data-dodge-active=yes]{color:#fff;filter:drop-shadow(0 0 6px #8cf6ff)}
+.card{min-height:106px;padding-top:26px;padding-bottom:8px}
+.card .owned{position:absolute;top:5px;right:12px;color:#faf1ff;background:#220e32;
+ border-radius:4px;border:1px solid #b97caa;padding:2px 5px;line-height:1.2;
+ font:700 12px/1.15 MusouStory,MusouExtra,sans-serif;white-space:nowrap}
+@media(max-height:540px){.card{min-height:82px;padding-top:22px}.card .owned{top:3px}}
+
+/* Keep decorative art to the left of a separate, opaque text face. */
+.card{
+ padding-inline:0;
+}
+.card .card-copy{
+ position:absolute;inset:20px 7% 9px 37%;
+ display:grid;align-content:center;justify-items:center;gap:1px;
+ border-radius:12px;background:#21102c;border:1px solid #d5a5cc5c;
+ padding:3px 6px;z-index:1;min-width:0;max-width:none;
+}
+.card .card-copy strong{
+ padding:0 3px;max-width:100%;line-height:1.20;text-shadow:0 2px 0 #180920;
+}
+.card .card-copy>span{max-width:100%;line-height:1.32}
+.card[data-pick=rate] .card-copy{max-width:none}
+.card .owned{z-index:2}
+#musou:is([data-phase=win],[data-phase=lose]) #field{visibility:hidden}
+#evade-stock[data-dodge-active=yes]{filter:drop-shadow(0 0 7px #ff76bc)}
+#evade-stock{color:#ffd5ec}
+#evade-stock img{filter:hue-rotate(328deg) saturate(1.2) brightness(1.32)}
+@media(max-width:355px){.card .card-copy{left:33%;right:6%}}
+@media(max-height:540px){.card .card-copy{top:17px;bottom:5px}}
+
+/* Campaign overlays use the commissioned raster paintings, with quiet text plates. */
+#musou[data-campaign="3"][data-stage="2"]{background-image:url('../survival/stage-live.webp')}
+#musou[data-campaign="3"][data-stage="3"]{background-image:url('../survival/arena-boss.webp')}
+#act{position:absolute;z-index:2;top:max(87px,calc(env(safe-area-inset-top) + 77px));left:17px;
+ font:16px/1.1 Dela,sans-serif;letter-spacing:.04em;color:#ffd7a8;text-shadow:0 2px 3px #230b2a}
+#boss-life{position:absolute;z-index:2;top:max(112px,calc(env(safe-area-inset-top) + 102px));left:17px;
+ width:min(34%,148px);height:9px;background:#28131e;border:1px solid #fca9b5;box-shadow:0 0 12px #b036655b}
+#boss-life i{display:block;transform-origin:left;height:100%;background:linear-gradient(90deg,#f33a79,#ffd58d);transition:transform .14s linear}
+#skill-cutin{position:absolute;z-index:4;pointer-events:none;top:113px;left:0;right:0;height:clamp(135px,22vh,220px);
+ overflow:hidden;border-block:2px solid #f8aacf;box-shadow:0 8px 25px #1c001fc0;animation:skill-cut135 .25s cubic-bezier(.28,1,.65,1) both}
+#skill-cutin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 47%;}
+#skill-cutin>div{position:absolute;top:0;bottom:0;left:0;width:60%;display:grid;align-content:center;gap:6px;
+ padding:12px 14px;background:linear-gradient(90deg,#200920f2 26%,#200920cb 65%,transparent)}
+#skill-cutin[data-skill=chain]>div{right:0;left:auto;text-align:right;background:linear-gradient(270deg,#251026f1 26%,#251026c9 65%,transparent)}
+#skill-cutin small{color:#ffd68c;font:13px Dela,sans-serif;letter-spacing:.09em}
+#skill-cutin strong{font:700 clamp(18px,5.5vw,24px)/1.2 MusouStory,system-ui,sans-serif;color:#fff0fa;text-shadow:0 2px 4px #1c0819}
+#skill-cutin p{margin:0;font:700 13px MusouStory,system-ui,sans-serif;color:#ffdce9}
+@keyframes skill-cut135{from{transform:translateX(-105%) skewX(-9deg)}to{transform:translateX(0) skewX(0)}}
+#interlude{background:#160b20;isolation:isolate}
+#interlude-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 37%}
+#interlude::after{content:"";position:absolute;inset:48% 0 0;z-index:0;pointer-events:none;
+ background:linear-gradient(transparent,#1209189a 72%,#120918e8)}
+.interlude-caption{
+ --frame-width:min(94.36vw,550px,calc(44svh * 368 / 274));
+ position:absolute;z-index:1;left:0;right:0;margin-inline:auto;
+ width:var(--frame-width);height:calc(var(--frame-width) * 274 / 368);
+ bottom:max(53px,calc(env(safe-area-inset-bottom) + 35px));
+ text-align:left;pointer-events:none;isolation:isolate
+}
+.interlude-caption::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border:1px solid transparent;
+ border-image-source:url("../../battle-assets/dialogue-miruku.webp");
+ border-image-slice:109 0 76 0 fill;
+ border-image-width:calc(var(--frame-width) * 109 / 720) 0 calc(var(--frame-width) * 76 / 720) 0;
+ border-image-repeat:stretch repeat;
+ --top-band:calc(var(--frame-width) * 49 / 720);
+ --bottom-band:calc(var(--frame-width) * 28 / 720);
+ mask-image:linear-gradient(to bottom,#000 0 var(--top-band),transparent calc(var(--top-band) + 12px) calc(100% - var(--bottom-band) - 12px),#000 calc(100% - var(--bottom-band))),linear-gradient(to right,#000 0 7%,#000b 12% 88%,#000 93%);
+}
+#interlude-line{
+ position:absolute;top:33%;left:10%;right:10%;margin:0;transform:rotate(-3deg);
+ white-space:pre-line;line-break:strict;overflow-wrap:anywhere;
+ font:700 clamp(16px,min(5.2vw,3.4svh),24px)/1.48 MusouStory,CastJP,"Yu Gothic",sans-serif;
+ color:#fff5ed;text-shadow:0 1px 3px #08040c,0 1px 2px #08040c
+}
+#count-in{
+ position:absolute;z-index:5;inset:0;display:grid;place-items:center;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 43%,#17081ca0 0,transparent 68%)
+}
+#count-art{grid-area:1/1;width:min(87%,480px);height:min(50svh,360px);object-fit:contain;
+ transform-origin:center;animation:pop-count144 .26s cubic-bezier(.17,.9,.23,1.26) both}
+#count-in[data-cue="1"] #count-art,#count-in[data-cue="2"] #count-art,#count-in[data-cue="3"] #count-art{width:min(66%,355px)}
+#count-in[data-cue=go] #count-art{animation:pop-count-go144 .56s cubic-bezier(.15,.85,.28,1) both}
+#count-copy{grid-area:1/1;clip-path:inset(50%);position:absolute;height:1px;width:1px;overflow:hidden;white-space:nowrap}
+#count-in[data-fallback=yes] #count-copy{position:static;clip-path:none;width:auto;height:auto;
+ font:clamp(70px,20vw,142px)/1 Dela,sans-serif;color:#ffe5a8;text-shadow:3px 4px 0 #9a1552}
+#count-in[data-fallback=yes] #count-art{visibility:hidden}
+@keyframes pop-count144{from{scale:1.19;opacity:.33}to{scale:1;opacity:1}}
+@keyframes pop-count-go144{from{scale:.72}26%{scale:1.09}to{scale:1}}
+@media(prefers-reduced-motion:reduce){#count-in #count-art,#count-in[data-cue=go] #count-art{animation:none}}
+#musou[data-phase=interlude] :is(#chat,#act,#boss-life,#field){visibility:hidden}
+@media(prefers-reduced-motion:reduce){#skill-cutin{animation:none}}
+
+/* Progressive power and a clearly separate boss HUD, outside the comment rail. */
+#power-count{position:absolute;z-index:2;top:max(89px,calc(env(safe-area-inset-top) + 79px));left:134px;color:#ffe0b5;font:13px Dela,system-ui,sans-serif;letter-spacing:.065em;text-shadow:0 2px 4px #170711}
+#boss-life[data-rage=yes]{border-color:#ff95a4;box-shadow:0 0 17px #ff338b78}
+#boss-life[data-rage=yes] i{background:linear-gradient(90deg,#fe173b,#ff7398)}
+#musou[data-phase=interlude] #power-count{visibility:hidden}
+#musou:is([data-phase=lose],[data-phase=win]) :is(#power-count,#boss-life){display:none}
+
+#boss-life span{position:absolute;bottom:-23px;left:0;white-space:nowrap;
+ font:700 12px CastJP,sans-serif;color:#ffe1c9;text-shadow:0 2px 4px #1c0d23}
+/* The final duel never puts the player's skill artwork on top of the boss. */
+#skill-cutin :is(strong,p){font-family:CastJP,"Yu Gothic",sans-serif}
+#musou[data-stage="3"] #skill-cutin{
+ top:calc(var(--chat-top,121px) - 3px);left:auto;right:8px;width:min(61%,306px);
+ height:clamp(69px,8.3svh,78px);
+ border:0;border-block:1px solid #ffa1cd;
+ clip-path:polygon(5% 0,100% 0,100% 86%,96% 100%,0 100%,0 15%);
+ transform-origin:right;
+}
+#musou[data-stage="3"] #skill-cutin img{object-position:64% 38%}
+#musou[data-stage="3"] #skill-cutin>div{left:0;right:auto;width:77%;gap:1px;padding:2px 9px;text-align:left;
+ background:linear-gradient(90deg,#271231f5,#271231c7 62%,transparent)}
+#musou[data-stage="3"] #skill-cutin small{font-size:9px}
+#musou[data-stage="3"] #skill-cutin strong{font-size:clamp(13px,3.85vw,17px)}
+#musou[data-stage="3"] #skill-cutin p{font-size:clamp(10px,2.95vw,13px)}
+#musou[data-stage="3"]:has(#skill-cutin:not([hidden])) #chat{visibility:hidden}
+
+#boss-life[data-rage=full]{border-color:#ffe1a0;box-shadow:0 0 19px #ff493b92}
+#boss-life[data-rage=full] i{background:linear-gradient(90deg,#fe4a35,#ffe890)}
+
+/* Dedicated fiery boss wordmark, beside the live chat. */
+#boss-life span{bottom:auto;top:9px;width:min(132px,34vw);height:46px;display:grid;align-items:start}
+#boss-life span img{display:block;width:100%;height:100%;object-fit:contain;object-position:left top;filter:drop-shadow(0 2px 3px #160514)}
+
+/* Restore the original tilted views counter to the voiced viral cut only. */
+#interlude-views{
+ position:absolute;z-index:2;right:7%;
+ bottom:calc(max(53px, env(safe-area-inset-bottom) + 35px) + min(94.36vw * 274 / 368,550px * 274 / 368,44svh) + 9px);
+ display:flex;align-items:baseline;gap:.23em;pointer-events:none;white-space:nowrap;
+ padding:6px 10px;color:#ffdd89;background:#21102aee;border:2px solid #d891ff;
+ transform:rotate(-5deg);box-shadow:4px 4px #97367e;
+ font:clamp(18px,6vw,27px)/1 Dela,CastJP,sans-serif;font-variant-numeric:tabular-nums
+}
+#interlude-views strong{font-weight:400}
+#interlude-views span{font:700 .64em CastJP,sans-serif;color:#fff2d2}
+#interlude-views[data-milestone=rising]{animation:viewsBump149 .30s cubic-bezier(.12,.7,.36,1.2)}
+#interlude-views[data-milestone=viral]{border-color:#ffcd77;box-shadow:4px 4px #a72566,0 0 16px #ff9e645f;animation:viewsPeak149 .34s cubic-bezier(.12,.7,.36,1.2)}
+@keyframes viewsBump149{from{scale:1.14}to{scale:1}}
+@keyframes viewsPeak149{from{scale:1.22}to{scale:1}}
+#boss-life[data-impact=yes]{filter:drop-shadow(0 0 4px #ff8d61)}
+#boss-life[data-impact=yes] i{filter:brightness(1.5)}
+#boss-life[data-arrival=yes] span{animation:bossArrival149 .53s cubic-bezier(.15,.8,.27,1.22) both}
+@keyframes bossArrival149{from{scale:.82;filter:brightness(1.8)}to{scale:1;filter:none}}
+
+/* The warning grows toward the player without shifting the playfield itself. */
+#warning[data-approach]{
+ --warning-progress:0;
+ background:radial-gradient(ellipse at 50% 38%,transparent 43%,#ad174e2d 72%,#d31a2e77);
+ box-shadow:inset 0 0 calc(22px + 34px * var(--warning-progress)) #e92f466e;
+ animation:none
+}
+#warning[data-approach]::before{
+ content:"";position:absolute;inset:19% -6% 32%;z-index:0;pointer-events:none;
+ background:linear-gradient(168deg,transparent 29%,#f33d5f55 44%,transparent 54%),
+            linear-gradient(192deg,transparent 42%,#ffc47235 51%,transparent 57%);
+ opacity:calc(.27 + .59 * var(--warning-progress));
+ transform:scale(calc(.7 + .5 * var(--warning-progress)))
+}
+#warning[data-approach] img{
+ top:28%;left:6%;width:88%;z-index:1;
+ transform:translateY(calc(-9px + 12px * var(--warning-progress))) scale(calc(.86 + .15 * var(--warning-progress)));
+ filter:drop-shadow(0 4px 5px #3d061e) drop-shadow(0 0 calc(5px + 17px * var(--warning-progress)) #ff573e)
+}
+#warning[data-approach][data-beat=second] img{animation:approachImpact151 .32s ease-out}
+#warning .approach-lamp{display:none}
+#warning[data-approach] .approach-lamp{
+ display:block;position:absolute;z-index:0;top:25%;bottom:9%;width:38%;pointer-events:none;
+ background:radial-gradient(ellipse at center,#ff386f99,transparent 66%);
+ opacity:calc(.28 + .45 * var(--warning-progress));filter:blur(12px);
+}
+#warning[data-approach] .lamp-left{left:-26%;animation:warningSweep156 .91s ease-in-out alternate infinite}
+#warning[data-approach] .lamp-right{right:-26%;animation:warningSweep156 .91s .34s ease-in-out alternate infinite}
+#warning[data-approach][data-beat=second] .approach-lamp{animation-iteration-count:1;animation-fill-mode:both}
+@keyframes warningSweep156{from{translate:0 -9%}to{translate:0 13%}}
+@keyframes approachImpact151{from{opacity:.72}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ #warning[data-approach] img{transform:none;animation:none}
+ #warning[data-approach]::before{transform:none}
+ #warning[data-approach] .approach-lamp{animation:none}
+}
+
+/* Victory is a distinct beat: shatter, portrait reveal, seal, then results. */
+#musou[data-phase=finishing][data-stage="3"]::after{
+ content:"";position:absolute;inset:24% 0 8%;z-index:3;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 25%,#fff2bda6 0%,#f7689d4d 35%,transparent 68%);
+ animation:none;display:none
+}
+#win{isolation:isolate;background:#200f29}
+#win::after{inset:40% 0 0;background:linear-gradient(transparent,#180c24ad 78%);z-index:0}
+#win .win-art{object-position:center 42%;z-index:-1}
+#win .win-flash{position:absolute;z-index:2;inset:20% -10% 8%;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse at 55% 70%,#fff3c9af 0%,#fc66bb75 31%,transparent 65%)}
+#win .win-foil{position:absolute;z-index:0;pointer-events:none;inset:0;opacity:0;
+ background:conic-gradient(from 0deg at 50% 67%,transparent 0 25deg,#ffadd155 29deg,transparent 35deg 63deg,#ffc67566 67deg,transparent 74deg 192deg,#ffdd8f55 202deg,transparent 209deg 267deg,#ff75b953 272deg,transparent 277deg);
+ mix-blend-mode:screen}
+#win .win-cannon{position:absolute;z-index:1;inset:19% -5% 7%;opacity:0;pointer-events:none;
+ background:url('assets/victory-confetti152.webp') center 65% / contain no-repeat}
+#win .win-card{z-index:3;bottom:max(5.7%,calc(env(safe-area-inset-bottom) + 30px));
+ width:min(94%,440px);gap:clamp(6px,1.15svh,12px)}
+#win .win-mark{position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,367px);
+ height:clamp(82px,12.5svh,128px)}
+#win .win-mark::before{
+ content:"";position:absolute;inset:-20% -4% -7%;z-index:-1;opacity:.80;pointer-events:none;
+ background:url('assets/victory-ribbon152.webp') center / contain no-repeat;
+ filter:drop-shadow(0 5px 7px #360d33c9)
+}
+#win .win-logo{width:96%;height:100%;object-fit:contain;animation:none;
+ filter:drop-shadow(0 5px 2px #320c31) drop-shadow(0 0 11px #fa448b68)}
+#win .result-score{
+ position:relative;min-height:40px;padding:6px clamp(14px,4vw,22px);gap:clamp(8px,3vw,18px);
+ isolation:isolate;color:#fff4db;border:0;background:none;
+ font-size:clamp(17px,5.1vw,25px);text-shadow:0 2px #4b1b41
+}
+#win .result-score::before,#win .result-score::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ clip-path:polygon(12px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)
+}
+#win .result-score::before{background:linear-gradient(113deg,#f8a8cb,#ea5b91 42%,#ffe1a0)}
+#win .result-score::after{inset:1px;background:linear-gradient(114deg,#301336f8,#190d26f7 65%,#43163bf7)}
+#win .win-card p{font-size:clamp(14px,4.5vw,20px);color:#fff2cd;text-shadow:0 2px #41162e,0 0 7px #ff649994}
+#win #continue{
+ position:relative;isolation:isolate;width:min(73%,248px);height:clamp(48px,8svh,68px);
+ border:0;border-radius:0;box-shadow:none;padding:0;background:none;
+ font-size:clamp(17px,5vw,23px);text-shadow:0 2px #4c1246,0 0 8px #ff65b163;
+ filter:drop-shadow(0 6px 8px #20082ced)
+}
+#win #continue::before{
+ content:"";position:absolute;inset:-2px -7%;z-index:-1;
+ background:url('assets/victory-button152.webp') center / 100% 100% no-repeat
+}
+#win #continue:hover{filter:drop-shadow(0 3px 10px #fa79baa9) brightness(1.10)}
+#win #continue:active{translate:0 2px}
+#win[data-reveal] .win-art{animation:win-portrait152 .8s cubic-bezier(.15,.73,.29,1) both}
+#win[data-reveal] .win-flash{animation:win-impact152 .42s ease-out both}
+#win[data-reveal] .win-foil{animation:win-foil152 .91s ease-out both}
+#win[data-reveal] .win-cannon{animation:win-cannon152 1.36s .09s ease-out both}
+#win[data-reveal] .win-mark{animation:win-seal152 .49s .07s cubic-bezier(.12,.78,.35,1.05) both}
+#win[data-reveal] .result-score{animation:win-step152 .35s .30s ease-out both}
+
+#win[data-reveal] #continue{animation:win-step152 .41s .50s ease-out both}
+@keyframes win-impact152{from{opacity:.65}to{opacity:0}}
+@keyframes win-portrait152{from{scale:1.095;filter:saturate(1.27) brightness(.79)}to{scale:1;filter:none}}
+@keyframes win-foil152{0%{opacity:0;scale:.7}25%{opacity:1}100%{opacity:.18;scale:1.12}}
+@keyframes win-cannon152{0%{opacity:0;transform:translateY(19%) scale(.47)}28%{opacity:1}100%{opacity:.14;transform:translateY(-8%) scale(1.26)}}
+@keyframes win-seal152{0%{opacity:.18;transform:rotate(-7deg) translateY(14px) scale(.78)}58%{opacity:1;transform:rotate(1deg) scale(1.07)}100%{opacity:1;transform:none}}
+@keyframes win-step152{from{opacity:.12;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-height:620px){
+ #win .win-card{bottom:max(4.5%,calc(env(safe-area-inset-bottom) + 21px));gap:5px}
+ #win .win-mark{height:clamp(64px,13svh,82px)}
+ #win #continue{height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+ #win :is(.win-art,.win-mark,.result-score,#win-detail,#continue){animation:none!important;opacity:1}
+ #win :is(.win-flash,.win-cannon,.win-foil),#musou[data-phase=finishing]::after{display:none}
+}
+
+/* An actual hit-stop beat before the boss fractures and the result takes over. */
+
+
+/* Cut-ins stay above the playfield. Their pictures carry the effects, and each
+   technique uses a distinct cut rather than the same generic slide. */
+#skill-cutin{isolation:isolate;transform-origin:right center}
+#skill-cutin::after{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:linear-gradient(118deg,transparent 22%,#ffc4e06b 38%,transparent 52%);
+ transform:translateX(-100%);animation:skill-glint153 .49s .10s ease-out both
+}
+#skill-cutin img{transform-origin:73% 45%;animation:skill-pose153 .68s cubic-bezier(.16,.69,.25,1) both}
+#skill-cutin[data-skill] > div{
+ right:auto;left:0;text-align:left;z-index:1;
+ background:linear-gradient(90deg,#260d2bf5,#32132ce2 48%,transparent 100%)
+}
+#skill-cutin[data-skill=orbit]{animation:skill-orbit153 .38s cubic-bezier(.18,.74,.24,1.14) both;border-color:#81e9eb}
+#skill-cutin[data-skill=twinnova]{animation:skill-pierce153 .34s cubic-bezier(.13,.79,.38,1) both;border-color:#ffd697}
+#skill-cutin[data-skill=chain]{animation:skill-chain153 .44s cubic-bezier(.16,.72,.31,1) both;border-color:#ff7bc1}
+#skill-cutin[data-skill=fever]{animation:skill-fever153 .52s cubic-bezier(.16,.7,.39,1.08) both;border-color:#ffe69e}
+#skill-cutin[data-skill=fever]::after{background:linear-gradient(118deg,transparent 21%,#ffe7b888 40%,transparent 56%)}
+#musou[data-stage="3"] #skill-cutin .skill-title,#musou[data-stage="3"] #skill-cutin strong{white-space:nowrap}
+#musou[data-stage="3"] #skill-cutin>div{width:75%;padding-right:4px}
+@keyframes skill-glint153{from{transform:translateX(-104%)}to{transform:translateX(100%)}}
+@keyframes skill-pose153{from{scale:1.16;filter:brightness(1.34)}to{scale:1;filter:none}}
+@keyframes skill-orbit153{from{opacity:.1;transform:translateX(24%) rotate(6deg) scale(.77)}to{opacity:1;transform:none}}
+@keyframes skill-pierce153{from{opacity:.15;transform:translateX(57%) skewX(-14deg)}to{opacity:1;transform:none}}
+@keyframes skill-chain153{0%{opacity:.16;filter:brightness(1.55);transform:translateX(-23%) scaleX(.79)}58%{opacity:1;transform:translateX(2%) scaleX(1.02)}100%{transform:none}}
+@keyframes skill-fever153{0%{opacity:.14;transform:scale(.67) skewX(-10deg)}57%{opacity:1;transform:scale(1.065)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ #skill-cutin,#skill-cutin img,#skill-cutin::after{animation:none!important}
+}
+
+/* A single controlled white-out bridges the arena and the clean victory image. */
+#finish-wave{position:absolute;z-index:3;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
+#finish-wave i{
+ position:absolute;left:var(--origin-x,50%);top:var(--origin-y,40%);
+ box-sizing:border-box;width:25vmin;aspect-ratio:1;border:3.1vmin solid #fff0d1;
+ border-radius:50%;translate:-50% -50%;box-shadow:0 0 21px #ff607caa,inset 0 0 18px #ffafd7b0;
+ animation:finishRing156 .83s cubic-bezier(.09,.55,.38,1) both
+}
+#finish-wave i:nth-child(2){animation-delay:.085s;border-color:#ff9db8;border-width:1.4vmin}
+#finish-wave i:nth-child(3){animation-delay:.15s;border-color:#ffcf92;border-width:.95vmin}
+#finish-wave b{position:absolute;inset:0;background:
+ radial-gradient(ellipse at var(--origin-x,50%) var(--origin-y,40%),#fffef9 0%,#fff1c9 20%,#ffb3c7 48%,#fff2dc 88%);
+ animation:finishWhite156 .97s ease-in-out both}
+@keyframes finishRing156{0%{scale:.11;opacity:.85}26%{opacity:.82}100%{scale:9.2;opacity:0}}
+@keyframes finishWhite156{0%,28%{opacity:0}65%{opacity:.26}91%,100%{opacity:.93}}
+#win .win-card{gap:clamp(12px,1.75svh,20px)}
+#win .win-mark{height:clamp(97px,14.2svh,136px);width:min(96%,345px)}
+#win .win-mark::before{inset:-11% -7% 12%;opacity:.60}
+#win .win-logo{
+ position:absolute;inset:0 0 2px;width:100%;height:calc(100% - 2px);
+ max-height:100%;object-fit:contain;object-position:center bottom
+}
+#win[data-reveal] .win-art{animation:winPortrait156 .93s cubic-bezier(.13,.77,.25,1) both}
+#win[data-reveal] .win-flash{
+ inset:0;background:linear-gradient(168deg,#fffdf8,#fff0d9 57%,#ffd4ea);
+ animation:winWhiteReveal156 .47s ease-out both
+}
+#win[data-reveal] .win-cannon{animation:winCannon156 2.20s .05s cubic-bezier(.13,.61,.25,1) both}
+#win[data-reveal] .win-mark{animation:winSeal156 .58s .09s cubic-bezier(.14,.70,.38,1.12) both}
+#win[data-reveal] .result-score{animation:win-step152 .37s .43s ease-out both}
+#win[data-reveal] #continue{animation:win-step152 .44s .61s ease-out both}
+@keyframes winWhiteReveal156{from{opacity:.92}to{opacity:0}}
+@keyframes winPortrait156{0%{transform:translate(1%,3.4%) scale(1.14);filter:brightness(1.15)}43%{transform:translate(-.3%,-.5%) scale(1.035)}100%{transform:none;filter:none}}
+@keyframes winCannon156{0%{opacity:0;transform:translateY(60%) rotate(-7deg) scale(.34)}21%{opacity:1;transform:translateY(-3%) rotate(1deg) scale(1.12)}64%{opacity:.65}100%{opacity:.14;transform:translateY(21%) rotate(8deg) scale(1.34)}}
+@keyframes winSeal156{0%{opacity:.1;transform:translateY(-57%) rotate(-13deg) scale(1.26)}49%{opacity:1;transform:translateY(0) rotate(2deg) scale(1.07)}100%{opacity:1;transform:none}}
+@media(max-height:620px){
+ #win .win-mark{height:clamp(75px,13svh,96px)}
+ #win .win-card{gap:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ #finish-wave{display:none}
+ #win[data-reveal] :is(.win-art,.win-mark,.result-score,#continue){animation:none!important;opacity:1}
+ #win[data-reveal] :is(.win-cannon,.win-flash){display:none}
+}
+
+/* A real display cut of Dela for the technique name, not fake bold or
+   global font changes. Explanations keep the existing readable Japanese sans. */
+@font-face{
+ font-family:SkillDisplay157;src:url('assets/skill-display157.woff2') format('woff2');
+ font-style:normal;font-weight:400;font-display:swap
+}
+#skill-cutin[data-skill] > div{width:69%;gap:5px;padding:9px clamp(11px,3.6vw,18px)}
+#skill-cutin[data-skill] small{
+ font:400 clamp(9px,2.55vw,12px)/1.1 SkillDisplay157,Dela,sans-serif;
+ letter-spacing:.068em;color:#ffc97d
+}
+#skill-cutin[data-skill] strong{
+ display:block;font:400 clamp(16.8px,5.55vw,26px)/1.22 SkillDisplay157,CastJP,sans-serif;
+ white-space:nowrap;letter-spacing:-.025em;color:#fff4d9;font-synthesis:none;
+ text-shadow:0 2px 0 #6d224e,0 3px 4px #170a21
+}
+#skill-cutin[data-skill] p{
+ font:700 clamp(11px,3.36vw,15px)/1.29 CastJP,"Yu Gothic",sans-serif;
+ color:#fff1f7;letter-spacing:.005em;line-break:strict;overflow-wrap:anywhere
+}
+#musou[data-stage="3"] #skill-cutin[data-skill] > div{width:82%;gap:2px;padding:4px 7px 4px 10px}
+#musou[data-stage="3"] #skill-cutin[data-skill] small{font-size:9px}
+#musou[data-stage="3"] #skill-cutin[data-skill] strong{font-size:clamp(13px,4.12vw,18px)}
+#musou[data-stage="3"] #skill-cutin[data-skill] p{font-size:clamp(10px,3vw,13px);line-height:1.19}

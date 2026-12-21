@@ -1,0 +1,89 @@
+/* Reuse the existing illustrated Yui dialogue frame; this is not battle UI. */
+#game #scene[data-hotel101]:not([data-hotel101=""]) #scene-art{object-position:center}
+#game #scene[data-hotel101]:not([data-hotel101=""]) .work-cue{display:none}
+#game #scene[data-hotel101]:not([data-hotel101=""]) :is(.reaction-spark,.reaction-light,.reaction-symbol){display:none}
+#scene[data-hotel101=reveal] #scene-art{animation:hotel101-reveal .46s ease-out both}
+@keyframes hotel101-reveal{from{scale:1.03}to{scale:1}}
+/* Two layers of the same generated illustration. The carpet stays fixed;
+   only the circular mattress surface (with pillows and runner) turns. */
+#hotel101-rotor[hidden]{display:none}
+#hotel101-rotor{
+ position:absolute;z-index:9;inset:0;margin:0;display:grid;place-items:center;
+ pointer-events:none;background:#190e25;overflow:hidden;container-type:size;
+}
+#hotel101-rotor.running{animation:hotel101-reverse .37s 2.53s ease-in both}
+.hotel101-photo{width:min(100cqw,75cqh);aspect-ratio:3/4;position:relative}
+.hotel101-photo>img{display:block;width:100%;height:100%;object-fit:fill}
+.hotel101-disc{
+ position:absolute;left:2.05%;top:11.52%;width:95.1%;height:73.3%;
+ clip-path:ellipse(50% 50%);transform-origin:50% 50%;
+}
+.hotel101-disc i{
+ position:absolute;inset:0;display:block;
+ background:url('art/hotel101-rotor.webp') 41.8367% 43.1461% / 105.1525% 136.4256% no-repeat;
+}
+#hotel101-rotor.running .hotel101-disc{animation:hotel101-turn 3.68s .04s cubic-bezier(.25,.41,.44,1) both}
+#scene[data-hotel101=rotate] #scene-layout #dialogue{animation:hotel101-words .25s 2.52s both}
+@keyframes hotel101-turn{from{rotate:0deg}to{rotate:113deg}}
+@keyframes hotel101-reverse{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes hotel101-words{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ #scene[data-hotel101=reveal] #scene-art,#hotel101-rotor.running .hotel101-disc{animation:none}
+ #hotel101-rotor.running{animation:hotel101-reverse 0s 1.75s both}
+ #scene[data-hotel101=rotate] #scene-layout #dialogue{animation:hotel101-words 0s 1.75s both}
+}
+#game #scene[data-hotel101]:not([data-hotel101=""]) #scene-layout #dialogue{
+ position:absolute;inset:auto 0 max(37px,calc(env(safe-area-inset-bottom) + 17px));
+ margin-inline:auto;width:var(--morning-width);height:var(--morning-height);
+ min-height:0;max-height:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+ color:#fff9ed;isolation:isolate;touch-action:manipulation;
+}
+/* Use the same gold illustration for all three speakers. Keep the baked Yui
+   label for Yui; for the other names cover only the ink inside the plate. */
+#game #scene[data-hotel101]:not([data-hotel101=""]) #scene-layout #dialogue::before{
+ --hotel-plate:calc(var(--morning-width) * 1.24 / 880);
+ border-image-slice:84 77 63 236 fill;
+ border-image-width:calc(var(--hotel-plate) * 84) calc(var(--morning-width) * 77 / 880)
+   calc(var(--morning-width) * 63 / 880) calc(var(--hotel-plate) * 236);
+}
+#game #scene[data-hotel101]:not([data-hotel101=""]):not([data-yui-name-plate=yes]) #scene-layout #speaker:not([hidden]){
+ position:absolute;inset:4.05% auto auto 11.65%;width:14%;height:6.6%;min-height:0;
+ padding:0;border:0;border-radius:4px;box-shadow:none;
+ background:linear-gradient(110deg,#dcd0dc,#e8ddeb 66%,#e1d5e1);
+ color:#171522;font-size:clamp(13px,3.6vw,17px);
+}
+#game #scene[data-hotel101]:not([data-hotel101=""]) #scene-layout #words{
+ font-size:clamp(17px,min(5.05vw,2.9svh),23px);line-height:1.44
+}
+#game #scene[data-hotel101]:not([data-hotel101=""]) #scene-layout #dialogue:focus-visible{
+ outline:none;
+}
+#game #scene[data-hotel101]:not([data-hotel101=""]) #scene-layout #dialogue:focus-visible #advance-milk{
+ filter:drop-shadow(0 0 4px #fff1c6) drop-shadow(0 0 7px #e99bc3);
+}
+@media(forced-colors:active){
+ #game #scene[data-hotel101]:not([data-hotel101=""]) #scene-layout #dialogue:focus-visible{
+  outline:2px solid Highlight;outline-offset:-3px;
+ }
+}
+#game #scene[data-hotel101] #scene-art[src$="hotel101-bath-yui102.webp"]{height:116%;object-position:36% 0}
+/* Fill the taller phone viewport with the same scene palette, without
+   cropping the edge of the rotating bed or moving the carpet. */
+#hotel101-rotor::before{
+ content:"";position:absolute;inset:-30px;background:url('art/hotel101-rotor.webp') center/cover no-repeat;
+ filter:blur(27px) brightness(.27) saturate(.78);
+}
+.hotel101-photo{z-index:1}
+
+/* This shift ends at the hotel, not the chapter 1 warehouse. */
+#cut-hotel115-art{display:none}
+#game[data-cut=hotelHome115] #cut-transition{
+ animation:shift71-home 1.02s cubic-bezier(.27,.63,.22,.98) both;
+}
+#game[data-cut=hotelHome115] #cut-hotel115-art{
+ display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;
+}
+#game[data-cut=hotelHome115] #cut-transition-word{display:none}
+@media(prefers-reduced-motion:reduce){
+ #game[data-cut=hotelHome115] #cut-transition{animation:none;visibility:hidden}
+}

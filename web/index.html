@@ -2,7 +2,6 @@
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="robots" content="noindex,nofollow">
 <script>
   // A true portrait viewport on desktops, not desktop CSS squeezed narrower.
   if (window.top === window && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -10,19 +9,18 @@
     location.replace(new URL('desktop.html' + location.search + location.hash, location.href));
   }
 </script>
-<meta name="game-build" content="2026-12-18-arashi-fate-logo">
+<meta name="game-build" content="2026-12-21-rev169-production-debug">
 <title>可愛い配信者なら、何したっていいよね？！</title>
 <link rel="stylesheet" href="novel.css">
 <link rel="stylesheet" href="art-framing.css">
 <link rel="stylesheet" href="title-logo.css">
 <link rel="stylesheet" href="blocks.css">
-<link rel="stylesheet" href="title-supplied.css?v=restart-panel93">
+<link rel="stylesheet" href="title-supplied.css?v=146">
 <link rel="stylesheet" href="title-motion64.css">
-<link rel="stylesheet" href="debug-jump67.css?v=settings-menu88">
+<link rel="stylesheet" href="debug-jump67.css?v=169">
 <link rel="stylesheet" href="battle-assets.css?v=shared-choices89">
 <link rel="stylesheet" href="prologue.css?v=art-map">
 <link rel="stylesheet" href="opening-progress.css">
-<link rel="preload" href="fonts/KaiseiDecol-Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="dialogue-font.css">
 <link rel="stylesheet" href="dialogue-frame.css?v=original-frame">
 <link rel="preload" href="title-assets/title-art-arashi43.webp" as="image">
@@ -44,25 +42,30 @@
 <script defer src="milk-prologue.js?v=voice67-yui56"></script>
 <script defer src="work-shifts50.js?v=spoken51"></script>
 <script defer src="warehouse71.js?v=1"></script>
+<script defer src="hotel101.js?v=154"></script>
 <script defer src="collab50-data.js?v=round58"></script>
 <script defer src="collab56-speech.js?v=56"></script>
 <script defer src="collab50.js?v=faceoff57"></script>
 <script defer src="collab62-pages.js?v=63"></script>
 <script defer src="round-one-voice67.js?v=66"></script>
-<script defer src="heart-story62.js?v=sections93"></script>
-<script defer src="heart-ui62.js?v=vote-stage91"></script>
-<script defer src="prologue-audio.js?v=bgm-foreground94"></script>
-<script defer src="battle-voice.js?v=round79"></script>
+<script defer src="heart-story62.js?v=rino-retry139"></script>
+<script defer src="heart-ui62.js?v=monument97"></script>
+<script defer src="prologue-audio.js?v=141"></script>
+<script defer src="battle-voice.js?v=136"></script>
 <script defer src="rino-phrases79.js"></script>
-<script defer src="opening-audio.js?v=comment-headline96"></script>
+<script defer src="opening-audio.js?v=159"></script>
 <script defer src="battle-launch.js?v=60"></script>
 <script defer src="decision.js?v=48"></script>
-<script defer src="debug-jump67.js?v=settings-style88"></script>
+<script defer src="debug-jump67.js?v=169"></script>
 <script defer src="stage-tap90.js?v=1"></script>
-<script defer src="novel.js?v=voice-retry95"></script>
-<script defer src="title-compose.js"></script>
-<script defer src="title-motion64.js?v=67"></script>
-<link rel="stylesheet" href="opening-final.css?v=big-labels94">
+<script defer src="cowshed104.js?v=155"></script>
+<script defer src="comment-audio160.js?v=160"></script>
+<script defer src="comment-finale121.js?v=168"></script>
+<script defer src="novel.js?v=154"></script>
+<link rel="stylesheet" href="comment-finale121.css?v=162">
+<script defer src="title-compose.js?v=137"></script>
+<script defer src="title-motion64.js?v=136"></script>
+<link rel="stylesheet" href="opening-final.css?v=rino-actions139">
 <link rel="stylesheet" href="arashi-battle.css?v=spill41">
 <link rel="stylesheet" href="rich-pip.css?v=voice67">
 <link rel="stylesheet" href="battle-gate.css?v=1">
@@ -73,12 +76,9 @@
 <link rel="stylesheet" href="collab50.css?v=backdrop81">
 <link rel="stylesheet" href="heart62.css?v=rino-original93">
 <link rel="stylesheet" href="decision.css?v=48">
-<link rel="preload" href="fonts/DelaGothicOne-Rino58.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="fonts/DelaGothicOne-Decision.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="morning-assets/dialogue-yui.webp" as="image">
-<link rel="preload" href="battle-assets/fate57-crest.webp" as="image">
-<link rel="preload" href="art/arashi-prior-clip.webp" as="image">
-<link rel="preload" href="fonts/DelaGothicOne-Choices.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="post-rino98.css?v=pace100">
+<link rel="stylesheet" href="hotel101.css?v=140">
+<link rel="stylesheet" href="cowshed104.css?v=155">
 </head><body>
 <main id="game">
   <section id="boot-gate" aria-label="ゲームを起動">
@@ -99,7 +99,7 @@
     </div>
     <p class="art-note" id="title-art-note" hidden>タイトル画像は未収録</p>
     <div class="title-stack">
-      <h1 class="game-logo" aria-label="可愛い配信者なら、何したっていいよね？！"><canvas aria-hidden="true" id="title-mark" width="900" height="478" data-src="title-assets/logo-nb.jpg"></canvas></h1>
+      <h1 class="game-logo" aria-label="可愛い配信者なら、何したっていいよね？！"><picture id="title-mark" aria-hidden="true"><source media="(max-width: 440px)" srcset="title-assets/kawaii-stream-logo145-sm.webp"><img src="title-assets/kawaii-stream-logo145.webp" alt="" decoding="async" draggable="false"></picture></h1>
       <div class="title-actions">
         <button id="start" type="button" aria-label="スタート"><span>PRESS START</span><canvas aria-hidden="true" id="title-start-mark" width="900" height="220" data-src="title-assets/press-start-nb.jpg"></canvas></button>
         <button id="continue" type="button" aria-label="つづきから" aria-describedby="title-resume-point" hidden>
@@ -123,6 +123,12 @@
   </section>
   <section id="scene" aria-label="配信・通知事故" hidden>
     <img class="scene-art" id="scene-art" alt="" draggable="false">
+    <figure id="hotel101-rotor" aria-label="ウィン、ウィンとモーター音がして丸いベッドが回る" hidden>
+      <div class="hotel101-photo">
+        <img loading="lazy" src="art/hotel101-rotor.webp" alt="" draggable="false">
+        <div class="hotel101-disc"><i></i></div>
+      </div>
+    </figure>
     <p class="art-note" id="scene-art-note" hidden>この場面の画像は未収録</p>
     <div class="performance" id="performance" aria-hidden="true">
       <img class="scene-art actor-motion" id="motion-art" alt="" draggable="false">
@@ -130,6 +136,15 @@
       <span class="reaction-spark s1">✦</span><span class="reaction-spark s2">✧</span><span class="reaction-spark s3">✦</span>
     </div>
     <div class="stream-frame" aria-hidden="true"></div>
+    <div id="cow104-signal" aria-hidden="true"></div>
+    <div id="cow106-paused" role="status" aria-label="映像停止中。コメントは受信中。">
+      <img loading="lazy" src="battle-assets/cowshed106-paused.webp" alt="" width="640" height="188" draggable="false">
+      <span>コメント受信中</span>
+    </div>
+    <div id="cow104-storm" aria-hidden="true" hidden></div>
+    <div id="cow118-impact" aria-hidden="true" hidden></div>
+    <img id="cow104-title" data-src="battle-assets/cowshed104-logo.webp" alt="牛舎 VS みるく　いいわけバトル" hidden>
+    <p id="cow104-break" role="status" hidden>バトルを準備中…</p>
     <aside id="opening-story-flash" aria-live="polite" aria-atomic="true" hidden>
       <div id="opening-story-inset" aria-hidden="true" hidden>
         <div class="clip-display"><img id="opening-story-thumb" alt=""></div>
@@ -153,24 +168,24 @@
     <section id="battle-brief" aria-label="運命の3択" hidden>
       <div class="battle-brief-copy fate-copy">
         <p id="collab-round" aria-live="polite" hidden><span class="collab-round-opponent">VS RINO</span><span class="collab-round-split">／</span><span id="collab-round-number"></span></p>
-        <h2 id="battle-brief-title" aria-label="運命の3択"><img id="battle-brief-art" class="fate-logo" src="battle-assets/fate57-crest.webp" alt="運命の3択" width="1000" height="640" draggable="false"></h2>
+        <h2 id="battle-brief-title" aria-label="運命の3択"><img id="battle-brief-art" class="fate-logo" loading="lazy" src="battle-assets/fate57-crest.webp" alt="運命の3択" width="1000" height="640" draggable="false"></h2>
         <p class="fate-instruction">GO! のあと、好きな返しを選んでね。</p>
       </div>
-      <button type="button" id="brief-start" aria-label="バトル開始"><img src="battle-assets/arashi-fate-start.webp" alt="" draggable="false"></button>
+      <button type="button" id="brief-start" aria-label="バトル開始"><img loading="lazy" src="battle-assets/arashi-fate-start.webp" alt="" draggable="false"></button>
     </section>
     <div id="battle-launch" aria-hidden="true" hidden><img id="battle-launch-art" alt=""></div>
     <aside id="decision" aria-label="選択確定" hidden>
       <div class="decision-stage">
-        <img class="decision-sticker" src="battle-assets/miruku-decides.webp" alt="" draggable="false">
+        <img class="decision-sticker" loading="lazy" src="battle-assets/miruku-decides.webp" alt="" draggable="false">
         <p class="decision-call">これに決めた！</p>
         <div class="decision-answer" id="decision-answer" role="status" aria-atomic="true" hidden>
-          <img src="battle-assets/decision-plate.webp" alt="" draggable="false">
+          <img loading="lazy" src="battle-assets/decision-plate.webp" alt="" draggable="false">
           <span id="decision-word" class="decision-word"></span>
         </div>
       </div>
     </aside>
     <p id="prologue-result" hidden></p>
-    <button type="button" id="game-over" aria-label="ゲームオーバー。タップして進む" hidden><img src="battle-assets/game-over-final.webp" alt="GAME OVER"><span>タップして進む</span></button>
+    <button type="button" id="game-over" aria-label="ゲームオーバー。タップして進む" hidden><img loading="lazy" src="battle-assets/game-over-final.webp" alt="GAME OVER"><span>タップして進む</span></button>
     <p id="work-cue" hidden>バイト中</p>
     <aside id="shift71-phone" aria-label="タイムーの仕事通知" hidden>
       <span class="shift71-app-icon" aria-hidden="true">時</span>
@@ -179,17 +194,17 @@
     <p id="shift71-label" hidden></p>
     <p id="collab-caption" hidden></p>
     <div id="collab-thumbnail80" hidden>
-      <div class="collab-thumbnail80-image"><img src="art/collab55-thumbnail.webp" alt="配信に映った次回予告。オフコラボやります！" draggable="false"></div>
+      <div class="collab-thumbnail80-image"><img loading="lazy" src="art/collab55-thumbnail.webp" alt="配信に映った次回予告。オフコラボやります！" draggable="false"></div>
     </div>
     <div id="collab-vs" aria-label="みるく VS RINO" hidden>
       <div class="collab-vs-milk"></div><div class="collab-vs-rino"></div>
-      <img class="collab-vs-logo" src="battle-assets/collab55-vs-logo.webp" alt="VS RINO">
+      <img class="collab-vs-logo" loading="lazy" src="battle-assets/collab55-vs-logo.webp" alt="VS RINO">
     </div>
     <div id="collab-mixer" hidden aria-label="同時に反応する二本の音量バー">
       <div class="collab-meter-row"><span>PC全体音</span><i aria-hidden="true"></i></div>
       <div class="collab-meter-row"><span>オンライン</span><i aria-hidden="true"></i></div>
     </div>
-    <img id="collab-verdict" src="battle-assets/game-over-final.webp" alt="GAME OVER" hidden>
+    <img id="collab-verdict" loading="lazy" src="battle-assets/game-over-final.webp" alt="GAME OVER" hidden>
     <div id="hearts-62" aria-label="ふたりのハート" hidden>
       <div id="heart-milk-62" class="heart-62"><img alt=""><div class="heart-shards72" aria-hidden="true"></div><div class="heart-event79" aria-hidden="true"><i></i><b></b></div></div>
       <div id="heart-rino-62" class="heart-62"><img alt=""><div class="heart-shards72" aria-hidden="true"></div><div class="heart-event79" aria-hidden="true"><i></i><b></b></div></div>
@@ -216,7 +231,7 @@
       <ul id="comments" aria-live="polite" aria-label="配信コメント" tabindex="0"></ul>
     </div>
     <div class="bottom-ui" id="novel-choice-dock">
-    <h2 id="opening-mission"><img src="battle-assets/opening-mission72.webp" alt="炎上を回避しろ！" draggable="false"></h2>
+    <h2 id="opening-mission"><img loading="lazy" src="battle-assets/opening-mission72.webp" alt="炎上を回避しろ！" draggable="false"></h2>
     <div id="choices" aria-label="選択肢" hidden></div>
     <button type="button" id="dialogue" aria-label="台詞を送る">
       <span id="speaker"></span><span id="words" aria-live="polite"></span><span id="advance" aria-hidden="true">▾</span><img id="advance-milk" src="battle-assets/advance-milk76.webp" alt="" aria-hidden="true" draggable="false">
@@ -225,17 +240,24 @@
     </div>
   </section>
       <button id="game-sound" type="button" aria-label="ゲームの音" aria-pressed="true" hidden>音 ON</button>
+  <div id="comment-battle121" hidden>
+    <iframe id="comment-run121" title="コメントサバイバル" allow="autoplay" inert></iframe>
+    <div id="cow121-loading"><p role="status">バトルを準備中…</p><button id="cow121-retry" type="button" hidden>もう一度読み込む</button></div>
+  </div>
   <div id="cut-transition" aria-hidden="true">
     <div id="cut-transition-word"></div>
-    <img id="cut-battle-art" src="battle-assets/arashi-strike.webp" alt="">
-    <img id="cut-home71-art" src="art/warehouse71-transition.webp" alt="" draggable="false">
-    <img id="cut-work-art" class="rich-cut-art" src="battle-assets/transition-work61.webp" alt="" draggable="false">
-    <img id="cut-coffee-art" src="morning-assets/cup.webp" alt="" draggable="false">
-    <img id="cut-live-art" class="rich-cut-art" src="battle-assets/transition-live61.webp" alt="" draggable="false">
+    <img id="cut-off98-art" data-src="art/post-rino98-off.webp" alt="" draggable="false">
+    <img id="cut-battle-art" data-src="battle-assets/arashi-strike.webp" alt="">
+    <img id="cut-hotel115-art" data-src="art/hotel101-home-cut115.webp" alt="" draggable="false">
+    <img id="cut-home71-art" data-src="art/warehouse71-transition.webp" alt="" draggable="false">
+    <img id="cut-work-art" class="rich-cut-art" data-src="battle-assets/transition-work61.webp" alt="" draggable="false">
+    <img id="cut-coffee-art" data-src="morning-assets/cup.webp" alt="" draggable="false">
+    <img id="cut-live-art" class="rich-cut-art" data-src="battle-assets/transition-live61.webp" alt="" draggable="false">
   </div>
   <audio id="opening-bgm" loop preload="none" data-src="audio/opening-bgm.mp3"></audio>
   <audio id="prologue-speech" preload="none"></audio>
   <audio id="prologue-bgm" loop preload="none" data-src="audio/battle-song-yuki-mix38.mp3"></audio>
+  <audio id="stream-bgm" loop preload="none" data-src="audio/stream-moonbeam-ribbon.mp3"></audio>
   <audio id="prologue-alarm" preload="none" data-src="audio/prologue-alarm.mp3"></audio>
 </main>
 </body></html>

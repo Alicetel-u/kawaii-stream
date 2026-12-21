@@ -107,7 +107,7 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
      if(fragments)for(let i=0;i<8;i++)fragments.append(document.createElement('i'));
     }
     update(state.win?[state.hit[0],4]:[4,state.hit[1]]);
-    root.dataset.result=actors[loser];overlay.dataset.phase='verdict';audio?.heartHit?.();
+    root.dataset.result=actors[loser];overlay.dataset.phase='verdict';audio?.heartShatter?.();
     by('heart-vote-title-62').textContent=state.win?'次もオンラインコラボ！':state.online===state.offline?'同票：オフコラボを回避できず':'オフコラボへの票が多数';
    });
    later(reduced?960:4230,finish);

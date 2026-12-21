@@ -1,0 +1,31 @@
+@font-face{
+ font-family:KawaiiDisplay;src:url('./fonts/battle-20.woff') format('woff');
+ font-display:block;font-style:normal;font-weight:400;
+}
+@font-face{
+ font-family:KawaiiStory;src:url('./fonts/story-20.woff') format('woff');
+ font-display:block;font-style:normal;font-weight:700;
+}
+#game{--display:KawaiiDisplay,sans-serif;--story:KawaiiStory,serif;font-family:var(--display);font-synthesis:none}
+#game button,#game .eyebrow,#game #result,#game #match-num,#game #wave-num,#game #clock,#game #score,
+#game #level,#game #heart-count,#game #over-count,#game #boss-meter,#game .wave-cue,#game .wave-count,
+#game .skill-letter,#game .skill-letter strong,#game .skill-letter small{
+ font-family:var(--display);font-weight:400;
+}
+#game .wave-line,#game .wave-caption small,#game .wave-comment,#game #intro p,#game #result-line,#game .skill-letter em{
+ font-family:var(--story);font-weight:700;font-synthesis:none;
+}
+#game .wave-line{
+ color:#fff3df;font-size:clamp(20px,5.9vw,27px);line-height:1.52;
+ text-wrap:balance;line-break:strict;overflow-wrap:normal;word-break:normal;
+ letter-spacing:.006em;text-shadow:0 2px 3px #1b101b,0 5px 8px #19071b;
+}
+#game .wave-caption small{font-size:17px}
+#game .line-keep{white-space:nowrap}
+#game .wave-comment{font-size:clamp(15px,4.5vw,19px);line-height:1.5}
+#game .skill-letter strong{font-size:clamp(15px,4.8vw,22px);line-height:1.2;text-shadow:0 2px #7e2154,0 3px 4px #260823}
+#game .skill-letter em{font-size:clamp(13px,3.6vw,16px);line-height:1.35;color:#fff2e6}
+#game h1,#game #result{line-height:1.07;letter-spacing:-.042em}
+#game #intro .hint{font-size:clamp(15px,4.2vw,19px)}
+#game #heart-count,#game #over-count{font-size:11px}
+#game #boss-name,#game #boss-mode{font-size:clamp(11px,3.32vw,15px)}

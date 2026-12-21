@@ -1,0 +1,73 @@
+/* Standalone private aftermath. No battle or title styles are altered. */
+#cut-off98-art{display:none}
+#scene[data-post-rino98]:not([data-post-rino98=""])[data-morning-insert=thread] #scene-art{
+ filter:brightness(.71) saturate(.74);
+}
+#scene[data-post-rino98]:not([data-post-rino98=""])[data-morning-insert=thread] #morning-thread li[data-attachment=clip]{
+ width:100%;max-width:98%;
+}
+#scene #morning-thread li[data-attachment=clip] .morning-bubble{
+ width:100%;padding:0;overflow:hidden;display:block;
+}
+#morning-thread li[data-attachment=clip] img{
+ display:block;width:100%;height:clamp(45px,10.5cqh,91px);object-fit:cover;object-position:center 32%;
+}
+#morning-thread li[data-attachment=clip] strong,#morning-thread li[data-attachment=clip] .morning-bubble>span{
+ display:block;padding:.38em .65em;line-break:strict;overflow-wrap:normal;text-wrap:pretty;
+}
+#morning-thread li[data-attachment=clip] .morning-bubble>span{
+ padding-top:0;color:#354653;font-size:.91em;
+}
+#scene[data-post-rino98]:not([data-post-rino98=""]) #scene-art{object-position:center}
+#game #scene:is([data-post-rino98=message],[data-post-rino98=clip],[data-post-rino98=detail],[data-post-rino98=bed],[data-post-rino98=morning]) #scene-layout #dialogue{
+  inset:auto 5% max(18px,env(safe-area-inset-bottom)) auto;width:62px;height:62px;
+  padding:0;border:0;background:none;box-shadow:none;overflow:visible;
+}
+#game #scene:is([data-post-rino98=message],[data-post-rino98=clip],[data-post-rino98=detail],[data-post-rino98=bed],[data-post-rino98=morning]) #scene-layout #dialogue::before{content:none}
+#game #scene:is([data-post-rino98=message],[data-post-rino98=clip],[data-post-rino98=detail],[data-post-rino98=bed],[data-post-rino98=morning]) #scene-layout :is(#speaker,#words){display:none}
+#game #scene:is([data-post-rino98=message],[data-post-rino98=clip],[data-post-rino98=detail],[data-post-rino98=bed],[data-post-rino98=morning]) #advance-milk{right:0;bottom:0;max-width:100%}
+
+#game[data-cut=off98] #cut-transition{animation:post98-off .93s ease-out both}
+#game[data-cut=off98] #cut-transition[data-off98-ready=yes] #cut-off98-art{
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+}
+#game[data-cut=off98] #cut-transition[data-off98-ready=yes] #cut-transition-word{display:none}
+#game:is([data-cut=sleep98],[data-cut=dawn98]) #cut-transition-word:empty{display:none}
+#game[data-cut=sleep98] #cut-transition,#game[data-cut=dawn98] #cut-transition{
+  transform:none;animation:post98-dissolve .82s ease both;
+}
+#game:is([data-cut=sleep98],[data-cut=dawn98]) #cut-transition::before{inset:0;transform:none;border:0;background:#080715}
+#game[data-cut=dawn98] #cut-transition::before{background:linear-gradient(147deg,#2b2946,#733c6c 52%,#f5ae83)}
+@keyframes post98-off{
+  0%{visibility:visible;transform:none;clip-path:inset(0);opacity:0}
+  24%,49%{clip-path:inset(0);opacity:1}
+  74%{clip-path:inset(49% 0);opacity:1}
+  100%{visibility:hidden;transform:none;clip-path:inset(50% 0);opacity:0}
+}
+@keyframes post98-dissolve{0%{visibility:visible;opacity:1}28%{opacity:1}100%{visibility:hidden;opacity:0}}
+@media (prefers-reduced-motion:reduce){
+ #game:is([data-cut=off98],[data-cut=sleep98],[data-cut=dawn98]) #cut-transition{visibility:hidden;animation:none}
+}
+
+
+/* Motivated movement only: the notification pulls us into the handset;
+   the spoken punchline gets a fast close-up, while bedtime holds still. */
+#game #scene[data-post-rino98=detail] #scene-art{animation:after100-detail .55s cubic-bezier(.18,.62,.31,1) both}
+#game #scene[data-post-rino98=reply] #scene-art{animation:after100-comeback .29s cubic-bezier(.13,.78,.3,1) both}
+#game[data-cut=app100] #cut-transition{
+ transform:none;animation:after100-phone .39s ease-out both;
+}
+#game[data-cut=app100] #cut-transition::before{
+ inset:0;transform:none;border:0;background:#21112d;
+}
+#game[data-cut=app100] #cut-transition-word{display:none}
+#game[data-cut=sleep98] #cut-transition{animation:post98-dissolve .66s ease-out both}
+#game[data-cut=dawn98] #cut-transition{animation:after100-sun .68s ease both}
+@keyframes after100-detail{from{scale:1.03;filter:brightness(.78)}to{scale:1.075;filter:brightness(1)}}
+@keyframes after100-comeback{from{scale:1.045}to{scale:1}}
+@keyframes after100-phone{0%{visibility:visible;opacity:.94;clip-path:inset(0)}100%{visibility:hidden;opacity:0;clip-path:inset(0 0 0 100%)}}
+@keyframes after100-sun{0%{visibility:visible;opacity:1;clip-path:inset(0)}100%{visibility:hidden;opacity:0;clip-path:inset(0 0 0 78%)}}
+@media(prefers-reduced-motion:reduce){
+ #game #scene[data-post-rino98]:not([data-post-rino98=""]) #scene-art{animation:none}
+ #game:is([data-cut=app100],[data-cut=dawn98],[data-cut=sleep98]) #cut-transition{visibility:hidden;animation:none}
+}

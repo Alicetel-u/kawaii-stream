@@ -33,9 +33,12 @@ window.makeOpeningAudio=({isMuted})=>{
     'audience-spill':'audience-spill.mp3',
   };
   const source=key=>{
-    if(Object.hasOwn(commentVoice,key))return 'audio/audience75/'+commentVoice[key];
+    if(Object.hasOwn(commentVoice,key))return 'audio/audience-yamato/'+commentVoice[key];
     if(/^rino79-(teaser|invite|chat|superchat|vote|win|bad)$/.test(key))return 'audio/rino-phrase79/'+key.slice(7)+'.mp3';
     if(key==='game-over-impact')return 'audio/outcome78/game-over.mp3';
+    if(key==='cow121-yui-2')return 'audio/cow121/cow121-yui-2-159.mp3';
+    if(/^cow121-(?:signoff|yui-[1-3])$/.test(key))return 'audio/cow121/'+key+'.mp3';
+    if(/^rino-after-(win|a|b|c)$/.test(key))return 'audio/rino-after119/'+key+'.mp3';
     if(yui77.has(key))return 'audio/yui-77/'+key+'.mp3';
     if(/^duel76-[0-2]-[0-2]$/.test(key))return 'audio/duel76/'+key.slice(7)+'.mp3';
     if(/^w71-(?:line-(?:0[1-9]|1[0-6])|fx-(?:home|setdown))$/.test(key))return 'audio/warehouse71/'+key+'.mp3';
@@ -46,6 +49,12 @@ window.makeOpeningAudio=({isMuted})=>{
     const newMilk=milkMao66[alias[key]||key];
     if(newMilk)return 'audio/milk-mao66/'+newMilk+'.mp3';
     if(key==='vs-rino-hit')return 'audio/decision48/answer-hit.mp3';
+    if(key==='cow104-man')return 'audio/cowshed104/man-on-air.mp3';
+    if(/^cow113-(?:milk-(?:love|tease|resume|deny|answer)|chat-(?:tsun-voice|mochi|komugi|tsun-how))$/.test(key))return 'audio/cowshed113/'+key.slice(7)+'.mp3';
+    if(/^cow114-storm-(?:man|who|behind)$/.test(key))return 'audio/cowshed114/'+key.slice(7)+'.mp3';
+    if(key==='cow104-radio')return 'audio/cowshed104/radio.mp3';
+    if(/^h154-(?:x2-job-entry|hotel101-[a-z0-9-]+)$/.test(key))return 'audio/hotel-dialogue154/'+key.slice(5)+'.mp3';
+    if(key==='hotel101-motor')return 'audio/hotel101/motor.mp3';
     if(key==='chat-arrival')return 'audio/message53/arrive.mp3';
     if(/^morning53-(hesitate|relief)$/.test(key))return 'audio/message53/'+key.slice(10)+'.mp3';
     if(/^col67-[a-z0-9-]+$/.test(key))return 'audio/collab-67/'+key.slice(6)+'.mp3';
@@ -70,6 +79,8 @@ window.makeOpeningAudio=({isMuted})=>{
       const job=fetch(src).then(r=>{if(!r.ok)throw Error('Voice unavailable');return r.arrayBuffer();})
         .then(bytes=>context.decodeAudioData(bytes)).catch(()=>{clips.delete(src);return null;});
       clips.set(src,job);
+      // Decoded audio lives in memory; HTTP caching can still reuse evicted clips.
+      if(clips.size>22)clips.delete(clips.keys().next().value);
     }
     return clips.get(src);
   }
@@ -114,7 +125,6 @@ window.makeOpeningAudio=({isMuted})=>{
     if(!Engine)return;
     try{context??=new Engine();}catch{return;}
     resume();
-    decoded(source('hello'));decoded(source('intro-clip'));decoded(source('intro-picked'));decoded(source('inset-clip'));decoded(source('chat-arrival'));decoded(source('game-over-impact'));
   }
   function stop(){
     ++ticket;clearWatch();onMediaEnd=null;retryMedia=null;speech.pause();speech.dataset.cue='';speech.dataset.playback='idle';

@@ -1,7 +1,7 @@
 window.makePrologueAudio=({button})=>{
   if(typeof Audio!=='function')return {apply(){}};
   const storage='milku-novel.sound-off.v1';
-  let muted=false,mood='',battle,alarm,titleGate=false,blocked=false,titleWatch,away=false;
+  let muted=false,mood='',battle,commentBattle,stream,alarm,titleGate=false,blocked=false,titleWatch,away=false;
   let openingCtx,openingBuffer,openingLoad,openingSource,useMedia=false,playRequest=0,mediaPending=false;
   const morningKeys=new Set(['intro-wake','intro-phone','morning-invite','morning-hesitate',
     'morning-reply-thread','morning-okay','intro-coffee','morning-sticky']);
@@ -13,6 +13,30 @@ window.makePrologueAudio=({button})=>{
   const media=(id,volume)=>{const node=document.getElementById(id);node.src=node.dataset.src;node.volume=volume;return node;};
   try{muted=localStorage.getItem(storage)==='yes';}catch{}
   function bootBattle(){if(!battle){battle=media('prologue-bgm',1);battle.preload='auto';}return battle;}
+  function bootCommentBattle(){
+    if(!commentBattle){
+      commentBattle=new Audio();commentBattle.id='comment-battle-bgm';
+      commentBattle.hidden=true;commentBattle.loop=true;commentBattle.preload='auto';commentBattle.volume=.92;
+      commentBattle.src='part3/survival/battle-mix12.mp3';opening.after(commentBattle);
+    }
+    return commentBattle;
+  }
+  const commentSettings=()=>document.querySelector?.('#qa-settings-panel')?.open===true;
+  let commentPlaying=null;
+  function syncCommentBattle(){
+    const on=mood==='commentBattle'&&!muted&&!away&&!commentSettings();
+    if(!on){
+      if(commentBattle){commentBattle.pause();if(mood!=='commentBattle'&&commentBattle.readyState)commentBattle.currentTime=0;}
+      return;
+    }
+    const track=bootCommentBattle();
+    if(!track.paused||commentPlaying)return;
+    const play=Promise.resolve(track.play());
+    commentPlaying=play;
+    play.then(()=>{
+      if(mood!=='commentBattle'||muted||away||commentSettings())track.pause();
+    }).catch(()=>{}).finally(()=>{if(commentPlaying===play)commentPlaying=null;});
+  }
   const badge=()=>{
     button.setAttribute('aria-pressed',String(!muted));
     button.textContent=muted?'音 OFF':blocked?'音を出す':'音 ON';
@@ -205,15 +229,48 @@ window.makePrologueAudio=({button})=>{
       if(mood==='work'&&!muted)mark('media');else syncWork();
     }).catch(()=>{if(request===workTicket){workPending=false;media.dataset.playback='blocked';}});
   }
+  // Talk bed: no gain automation against voices. Level is baked into the file
+  // so it stays quiet on iOS, where element volume may be ignored.
+  let streamTicket=0,streamPending=false;
+  function syncStream(){
+    if(away)return;
+    if(mood!=='stream'||muted){
+      if(!stream)return;
+      ++streamTicket;streamPending=false;stream.pause();
+      if(stream.readyState>=1)stream.currentTime=0;
+      stream.dataset.playback='idle';
+      return;
+    }
+    if(!stream)stream=media('stream-bgm',1);
+    if(streamPending||!stream.paused)return;
+    const ticket=++streamTicket;streamPending=true;
+    stream.play().then(()=>{
+      if(ticket!==streamTicket)return;
+      streamPending=false;stream.dataset.playback='media';
+    }).catch(()=>{
+      if(ticket===streamTicket){streamPending=false;stream.dataset.playback='blocked';}
+    });
+  }
+  function musicMood(s,key){
+    if(s?.mode==='work')return 'work';
+    if(key==='title')return 'opening';
+    // Dialogue and the visual freeze do not reset the stream track.
+    if(s?.cow104==='man'||s?.cow104==='frozen')return 'stream';
+    if(s?.mode==='live'&&s.music==='live'&&['greet','tease','react','wrap','signoff'].includes(s.cow104))return 'stream';
+    return s?.music||(morningKeys.has(key)?'morning':'');
+  }
   function sync(fadeMorning=false){
     if(away)return;
     badge();
     if(mood!=='work')syncWork();
+    if(mood!=='stream')syncStream();
     if(mood==='battle'&&!muted){const track=bootBattle();if(track.paused)track.play().catch(()=>{});}
     else if(battle){battle.pause();if(mood!=='battle')battle.currentTime=0;}
+    syncCommentBattle();
     syncOpening();
     syncMorning(fadeMorning);
     if(mood==='work')syncWork();
+    if(mood==='stream')syncStream();
     if(muted){cancelDelayedAlarm();if(alarm)alarm.pause();}
   }
   function unlock(){
@@ -254,18 +311,19 @@ window.makePrologueAudio=({button})=>{
     if(away)return;
     away=true;
     clearTimeout(titleWatch);
-    ++playRequest;++morningTicket;++workTicket;
-    mediaPending=morningPending=workPending=false;
-    for(const track of [opening,battle,morning,work])track?.pause();
+    ++playRequest;++morningTicket;++workTicket;++streamTicket;
+    mediaPending=morningPending=workPending=streamPending=false;
+    for(const track of [opening,battle,commentBattle,morning,work,stream])track?.pause();
     // This context only owns the music; the speech context is independent.
     if(openingCtx?.state==='running')openingCtx.suspend?.().catch(()=>{});
-    window.qaAudioLog82?.('BGMを一時停止',{mood,position:Math.round((battle?.currentTime||0)*100)/100,engine:openingCtx?.state||null});
+    window.qaAudioLog82?.('BGMを一時停止',{mood,position:Math.round(((mood==='stream'?stream:battle)?.currentTime||0)*100)/100,engine:openingCtx?.state||null});
   }
   function recover(){
     const returning=away;away=false;
     if(returning)window.qaAudioLog82?.('BGMの復帰',{mood,muted,engine:openingCtx?.state||null});
     if(muted){if(returning)sync();return;}
     if(mood==='opening'){syncOpening();watchOpening();}
+    if(mood==='stream')syncStream();
     if(mood==='battle'&&battle?.paused)battle.play().catch(()=>{});
     if(openingCtx&&openingCtx.state!=='running'&&openingCtx.state!=='closed'){
       openingCtx.resume().then(()=>{
@@ -276,12 +334,13 @@ window.makePrologueAudio=({button})=>{
       });
     }else sync();
   }
-  return {beginTitle,finishTitle,background,recover,get muted(){return muted;},apply(s,key){
+  return {beginTitle,finishTitle,background,recover,syncCommentBattle,get muted(){return muted;},apply(s,key){
     cancelDelayedAlarm();
     if(key!=='intro-alarm')stopMorningTail();
     const leavingMorning=mood==='morning';
-    const next=s?.mode==='work'?'work':s?.music||(key==='title'?'opening':morningKeys.has(key)?'morning':'');
+    const next=musicMood(s,key);
     button.hidden=!button.closest?.('#qa-settings-panel')&&!next&&!s?.voice&&!s?.workVoice&&!(/^(?:intro-|morning-|hello$)/.test(key));
+    if(key==='cow104-answer')bootCommentBattle();
     if(key==='hello')bootBattle();
     if(key==='intro-cancel')loadMorning();
     if(key==='intro-alarm')loadWork();

@@ -1,8 +1,7 @@
 (() => {
   if(typeof HTMLCanvasElement==='undefined')return;
-  // Compose the supplied opaque JPGs over the unmodified illustration.
-  // Drop the flat neutral surround at render time; keep the original letters.
-  for(const id of ['title-mark','title-start-mark']){
+  // Only the unchanged start control still uses the legacy matte.
+  for(const id of ['title-start-mark']){
     const canvas=document.getElementById(id);
     const input=new Image();
     input.onload=()=>{
@@ -17,11 +16,11 @@
         const x=p%width,y=Math.floor(p/width),k=p*4;
         // These two JPGs have a neutral textured surround, not an alpha channel.
         const r=rgba[k],g=rgba[k+1],b=rgba[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
-        const legal=id==='title-mark'?y>Math.round(height*.14)&&y<Math.round(height*.92):y>Math.round(height*.19)&&y<Math.round(height*.78);
+        const legal=y>Math.round(height*.19)&&y<Math.round(height*.78);
         if(legal&&((hi>=203&&lo>=164)||(hi>=178&&hi-lo>=44&&((r>=g+28)||(b>=g+21)||(hi>=220&&g>=r-48)))))solid[p]=1;
       }
       let left=width,top=height,right=-1,bottom=-1;
-      const minimum=id==='title-mark'?22:35;
+      const minimum=35;
       for(let root=0;root<count;root++){
         if(!solid[root]||labels[root])continue;
         let read=0,n=1; q[0]=root;labels[root]=1;

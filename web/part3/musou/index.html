@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17101e"><title>みるく無双｜コメントバトル確認</title>
+<link rel="preload" href="assets/skill-display157.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="musou.css?v=163">
+<script defer src="engine.js?v=156"></script><script defer src="recovery125.js?v=125"></script><script defer src="layout128.js?v=131"></script><script defer src="../survival/scene-voice-meta.js?v=150"></script><script defer src="count-in144.js?v=146"></script><script defer src="audience148.js?v=164"></script><script defer src="../../comment-audio160.js?v=160"></script><script defer src="screen.js?v=168"></script>
+</head><body><main id="musou" data-phase="intro" aria-label="みるく無双">
+<canvas id="field" tabindex="0" aria-label="ドラッグ、または WASD・矢印キーでみるくを移動"></canvas>
+<header id="hud" hidden><div class="life-stack"><div id="hp" aria-label="ハート3つ"></div><div id="evade-stock" hidden><img src="assets/enemy-enter.webp" alt=""><b>×0</b></div></div><b id="time" aria-label="残り秒数">30</b><strong id="score">0 BLOCK</strong></header>
+<div id="power-count" hidden></div><div id="act" hidden>STAGE 1 / 3</div><div id="boss-life" hidden aria-label="炎上コメントの残り体力"><span aria-hidden="true"><img src="assets/boss-name146.webp" alt="" width="420" height="156" loading="lazy"></span><i></i></div>
+<aside id="skill-cutin" hidden aria-live="polite"><img id="skill-shot" alt=""><div><small>SKILL GET!</small><strong id="skill-title"></strong><p id="skill-desc"></p></div></aside>
+<section id="interlude" class="overlay" hidden aria-label="配信の幕間"><img id="interlude-shot" alt="">
+<div id="interlude-views" hidden aria-label="切り抜きの再生数"><strong>38</strong><span>再生</span></div>
+<div class="interlude-caption" aria-label="みるく"><p id="interlude-line" aria-live="polite"></p></div></section>
+<div id="stream-stats"  aria-label="配信状況"></div>
+<ol id="chat" aria-label="牛舎のコメント"></ol>
+<div id="count-in" hidden role="status" aria-live="polite"><img id="count-art" alt=""><span id="count-copy"></span></div>
+<div id="warning" role="status" aria-label="炎上コメント接近中" hidden><img src="assets/warning.webp" alt="炎上コメント接近！"><span class="approach-lamp lamp-left" aria-hidden="true"></span><span class="approach-lamp lamp-right" aria-hidden="true"></span></div>
+<section id="intro" class="overlay">
+<div class="intro-card"><p class="intro-tag">牛舎 VS みるく</p><h1>みるく無双</h1>
+<img class="intro-milk" src="../survival/sprite.webp" alt="みるく">
+<p class="rule">うごくだけ！<br>ハートは自動で撃つよ<br>30秒生き残ったら勝ち！</p>
+<button class="action" id="start" type="button" disabled>バトル開始</button></div>
+</section>
+<section id="levels" class="overlay" aria-label="レベルアップ：強化を選ぶ" hidden>
+<div class="level-column"><img class="level-logo" loading="lazy" src="assets/level.webp" alt="LEVEL UP!">
+<button type="button" class="card" data-pick="more"><img loading="lazy" src="assets/card-more.webp" alt=""><span class="card-copy"><strong>弾が増える</strong><span>同時に撃つハートが＋1</span></span><small class="owned">弾数×0</small></button>
+<button type="button" class="card" data-pick="rate"><img loading="lazy" src="assets/card-rate.webp" alt=""><span class="card-copy"><strong>速くなる</strong><span>移動＋18%・連射アップ<br>被弾を自動で防ぐ＋1回</span></span><small class="owned">速さ×0</small></button>
+<button type="button" class="card" data-pick="wide"><img loading="lazy" src="assets/card-wide.webp" alt=""><span class="card-copy"><strong>範囲が広がる</strong><span>大きくなって敵を巻き込む</span></span><small class="owned">範囲×0</small></button></div>
+</section>
+<div id="finish-wave" hidden aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+<section id="win" class="overlay" aria-label="鎮火・勝利" hidden>
+<img class="end-art win-art" loading="lazy" src="../survival/wave-clear.webp" alt="">
+<div class="win-foil" aria-hidden="true"></div><div class="win-cannon" aria-hidden="true"></div><div class="win-flash" aria-hidden="true"></div>
+<div class="win-card">
+<div class="win-mark"><img class="win-logo" loading="lazy" src="assets/win.webp" alt="鎮火！"></div>
+<div id="win-score" class="result-score"></div>
+<button class="action" id="continue" type="button"><span>配信に戻る</span></button>
+</div></section>
+<section id="bad" class="overlay" aria-label="BAD END" hidden>
+<img id="bad-art" class="end-art" alt=""><div id="bad-comments" aria-hidden="true"></div>
+<div class="bad-caption"><div id="bad-score" class="result-score"></div><p class="bad-label">みるく</p><p id="bad-line" aria-live="polite"></p>
+<button class="action" id="bad-next" type="button" disabled>次へ</button></div>
+</section>
+</main></body></html>
