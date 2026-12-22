@@ -272,36 +272,45 @@ test('ram shows a single heart, rolls rival offscreen, then brings the bike back
  h.adapter.destroy()
 });
 
-test('original reaction artwork fits upper safe area without covering the rider',async()=>{
- for(const [w,hg] of [[320,568],[360,667],[390,844],[430,932],[844,390]]){
+test('reaction artwork anchors above Milk without clipping the viewport',async()=>{
+ for(const [w,hg] of [[320,568],[375,540],[390,560],[360,667],[390,690],[390,844],[430,932],[844,390]]){
   const h=await start('touch',w,hg);launch(h);danger(h);
-  const check=(name,ratio)=>{
+  const view=()=>h.adapter.snapshot().presentation;
+  const check=(name,ratio,down)=>{
    const rect=h.guideRects.get(name);A.ok(rect,name);
    const [x,y,width,height]=rect;
+   const pr=view(),p=state(h),laneY=hg*(hg/w<1.05?.452:.492)+p.lanePos*hg*(hg/w<1.05?.094:.105);
+   const k=12.25*pr.heightPx,v=Math.max(0,p.height)*pr.heightPx,room=Math.max(22,pr.lane0-Math.min(w*.36,180)*.92-9-k);
+   const alt=v<=k?v:k+room*-Math.expm1(-(v-k)/room);
+   const riderTop=laneY-alt-pr.riderWidth*(down?.80:.86);
    near(width/height,ratio);
-   A.ok(x>=7&&x+width<=w-7&&y>=hg*.03&&y+height<=hg*.236);
+   A.ok(x>=7&&x+width<=w-7&&y>=5.5&&y+height<=hg*.85,'guide out of viewport: '+JSON.stringify({w,hg,name,rect}));
+   A.ok(Math.abs((x+width/2)-pr.playerX)<=w*.18,'guide drifted horizontally from Milk: '+JSON.stringify({w,hg,name,rect,pr}));
+   if(hg>w)A.ok(y+height<=riderTop+8,'portrait normal jump/crash should place guide above Milk: '+JSON.stringify({w,hg,name,rect,riderTop}));
    return rect
   };
-  const tap=check('race-tap188.webp',960/421);
-  A.ok(tap[2]>=Math.min(w*.39,hg*.42));
-  if(hg/w>2)near(tap[0]+tap[2]/2,w/2);
+  const tap=check('race-tap188.webp',960/421,false);
+  A.ok(tap[2]>=Math.min(w*.28,108));
   landed(h);
-  const push=check('race-push187.webp',960/193);
-  near(push[0]+push[2]/2,w/2);
+  const push=check('race-push187.webp',960/193,true);
+  A.ok(push[2]>=Math.min(w*.36,150));
   h.adapter.destroy()
  }
 });
 
-test('highest lane leaves the bike and danger ring clear, even after the apex',async()=>{
+test('highest lane keeps TAP centered over Milk and clamped cleanly inside top edge',async()=>{
  for(const [w,hg] of [[320,568],[390,667],[390,844],[430,932],[844,390]]){
   const h=await start('touch',w,hg);launch(h);danger(h);
   const p=state(h);
   Object.assign(p,{lane:0,lanePos:0,height:27,vy:0});
   h.frame();
   const rect=h.guideRects.get('race-tap188.webp');
-  const bike=Math.min(w*.36,hg*(hg/w<1.05?.094:.105)*2.03,180)*.982;
-  A.ok(rect[0]>w*.303+bike*.56);
-  roll(h,5);A.deepEqual(h.guideRects.get('race-tap188.webp'),rect);
+  const pr=h.adapter.snapshot().presentation;
+  A.ok(rect[0]>=7&&rect[0]+rect[2]<=w-7&&rect[1]>=5.5);
+  A.ok(Math.abs((rect[0]+rect[2]/2)-pr.playerX)<=w*.18,'high jump guide should stay centered over Milk, not jump sideways');
+  roll(h,5);
+  const after=h.guideRects.get('race-tap188.webp');
+  A.ok(after&&Math.abs((after[0]+after[2]/2)-pr.playerX)<=w*.18);
   h.tap();h.frame();A.equal(h.guideRects.size,0);
   h.adapter.destroy()
  }
@@ -318,3 +327,64 @@ test('opening upward swipe rolls the rival away without an anger prerequisite',a
   h.adapter.destroy()
  }
 });
+
+test('safe landing carries invincibility briefly so immediate comments smash, then expires',async()=>{
+ const h=await start(),s=h.game.state,p=state(h);
+ launch(h);danger(h);h.tap();landed(h);
+ A.ok(p.grounded&&p.landInvuln>1.2,'perfect break landing should keep invincibility briefly');
+ s.objects=[board(950,p.x+10,p.lane,10)];
+ roll(h,18);
+ A.equal(playerEvents(h,'smash').length,1);A.equal(s.anger,0);A.equal(p.hits,0);
+ appStep(h,()=>p.landInvuln===0,200);
+ s.objects=[board(951,p.x+8,p.lane,10)];
+ roll(h,20);
+ A.equal(s.anger,1);
+ h.adapter.destroy()
+});
+
+test('Stage 2 and Stage 3 big jumps line up into multi-comment smash chains with CHAIN callouts',async()=>{
+ for(const [stageNo,startX,endX,minChain,expectedLabel] of [[2,1255,1560,2,'2 CHAIN!!'],[3,2655,3010,3,'3 CHAIN!!!']]){
+  const h=await start('touch',390,690,60,182),s=h.game.state,p=state(h),r=s.rival;
+  Object.assign(p,{x:startX,lane:1,lanePos:1,speed:46.8});
+  Object.assign(r,{x:startX-22,lane:0,lanePos:0,speed:45});
+  let broke=false,sawChainText=false;
+  for(let i=0;i<360&&p.x<endX;i++){
+   if(!p.grounded&&p.danger&&!broke){h.tap();broke=true}
+   h.frame();
+   if(h.paintedText.has(expectedLabel))sawChainText=true;
+  }
+  const smashes=playerEvents(h,'smash').filter(e=>e.stage===stageNo);
+  const maxChain=smashes.reduce((m,e)=>Math.max(m,e.chain||0),0);
+  A.equal(s.stage,stageNo,'reached stage '+stageNo);
+  A.equal(s.anger,0,'stage '+stageNo+' smash chain should not raise anger');
+  A.ok(maxChain>=minChain,'stage '+stageNo+' max smash chain '+maxChain+' < '+minChain);
+  A.ok(sawChainText,'stage '+stageNo+' did not render '+expectedLabel);
+  h.adapter.destroy()
+ }
+});
+
+test('countdown displays Kawaii Break Race title art and finish triggers GOAL emblem celebration',async()=>{
+ const h=await mount(182,60,'touch',390,690);
+ h.frame();
+ A.equal(h.adapter.snapshot().mode,'countdown');
+ A.ok([...h.gameArt].some(src=>src.endsWith('race-title-kawaii.webp')),'Kawaii Break Race title art should render on countdown');
+ h.start();
+ const s=h.game.state,p=s.player,r=s.rival;
+ s.stage=3;s.airTop=90;s.objects=[];
+ Object.assign(p,{x:s.distance-12,lane:1,lanePos:1,speed:65});
+ Object.assign(r,{x:s.distance-36,lane:0,lanePos:0,speed:48});
+ appStep(h,()=>h.adapter.snapshot().mode==='finish',90);
+ let sawGoalArt=false,sawWinBanner=false;
+ for(let i=0;i<240&&!h.result();i++){
+  h.frame();
+  if([...h.gameArt].some(src=>src.endsWith('race-goal-kawaii.webp')))sawGoalArt=true;
+  if(h.paintedText.has('★ １位でゴール!! ★'))sawWinBanner=true;
+ }
+ A.ok(sawGoalArt,'GOAL custom artwork should render during finish celebration');
+ A.ok(sawWinBanner,'1st place GOAL banner should render during finish celebration');
+ A.ok(h.result()&&h.result().won===true,'finish result should deliver after celebration');
+ h.adapter.destroy();
+});
+
+
+
