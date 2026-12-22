@@ -26,7 +26,9 @@ function mount(a,b){
  const mq=g.matchMedia?.('(prefers-reduced-motion: reduce)');let reduced=!!mq?.matches;const onMotion=e=>{reduced=!!e.matches};mq?.addEventListener?.('change',onMotion);
  function emit(k,d){if(dead||broken)return;const cb=cfg.onCue;if(cb)try{cb(k,d||{})}catch(_){}}
  function cue(t,sub){ui.cue.dataset.visible=t?'yes':'no';ui.cue1.textContent=t||'';ui.cue2.textContent=sub||''}
- function showFan(name,msg,hold){ui.who.textContent='● LIVE　'+name;ui.fan.textContent=msg;fanUntil=S.time+(hold||3.4)}
+ const reactions=['ひゃっ…！','うそぉ！','見ないで！','あわわっ','やだぁ…','むぅっ！','今のナシ！','えへへ…','ばれた？','もぉ〜！'];
+ let reactionIndex=-1;
+ function showFan(name,msg,hold){ui.who.textContent=name;ui.fan.textContent=msg;fanUntil=S.time+(hold||3.4)}
  function announce(t){ui.sr.textContent=t}
  function setNotice(s){pulseText=s;pulseAge=1}
 
@@ -55,12 +57,12 @@ function mount(a,b){
   if(key==='Space'){keyPress=startPress();pulseTap()}else{queueLane(key==='ArrowUp'?-1:1);}syncGuide()
  });on(g,'keyup',e=>{if(!keys.delete(e.code))return;stopEvent(e);if(e.code==='Space')keyPress=null});
  on(g,'blur',()=>{clearControls();inactiveDrive();last=0});on(document,'visibilitychange',()=>{clearControls();if(document.hidden)inactiveDrive();last=0});
- const base=(cfg.assetBase||'part3/race/assets/').replace(/\/?$/,'/');const urls={title:base+'race-title-kawaii.webp',goal:base+'race-goal-kawaii.webp',crest2:base+'race-crest190-2.webp',crest3:base+'race-crest190-3.webp',course2:base+'race-skyline190-highway.webp',course3:base+'race-skyline190-dome.webp',entrance2:base+'race-stage190-2.webp',entrance3:base+'race-stage190-3.webp',mud:base+'race-mud186.webp',fallenRival:base+'race-fallen-rival187.webp',fallenRivalBike:base+'race-fallen-rival-bike187.webp',tap:base+'race-tap188.webp',push:base+'race-push187.webp',gauge:base+'race-anger-gauge188.webp',segment:base+'race-anger-segment188.webp',fallenMilk:base+'race-fallen-milk187.webp',fallenBike:base+'race-fallen-bike187.webp',course:base+'race-skyline184.webp',track:base+'race-asphalt184.webp',ramp:base+'race-crest187.webp',barrier:base+'race-barrier184.webp',boost:base+'race-boost184.webp',rider:base+'race-rider183.webp',cutin:base+'race-cutin184.webp',win:'art/race182-win-milk189.webp',lose:'art/race182-lose-milk189.webp',ready:'battle-assets/ready.webp','3':'battle-assets/count-3.webp','2':'battle-assets/count-2.webp','1':'battle-assets/count-1.webp',go:'battle-assets/go.webp'};
+ const base=(cfg.assetBase||'part3/race/assets/').replace(/\/?$/,'/');const urls={title:base+'race-title-kawaii.webp',goal:base+'race-goal-kawaii.webp',crest2:base+'race-crest190-2.webp',crest3:base+'race-crest190-3.webp',course2:base+'race-skyline190-highway.webp',course3:base+'race-skyline190-dome.webp',entrance2:base+'race-stage190-2.webp',entrance3:base+'race-stage190-3.webp',slipSign:base+'slip197.svg',mud:base+'race-mud186.webp',fallenRival:base+'race-fallen-rival187.webp',fallenRivalBike:base+'race-fallen-rival-bike187.webp',tap:base+'race-tap188.webp',push:base+'race-push187.webp',gauge:base+'race-anger-gauge188.webp',segment:base+'race-anger-segment188.webp',fallenMilk:base+'race-fallen-milk187.webp',fallenBike:base+'race-fallen-bike187.webp',course:base+'race-skyline184.webp',track:base+'race-asphalt184.webp',ramp:base+'race-crest187.webp',barrier:base+'race-barrier184.webp',boost:base+'race-boost184.webp',rider:base+'race-rider183.webp',cutin:base+'race-cutin184.webp',win:'art/race182-win-milk189.webp',lose:'art/race182-lose-milk189.webp',ready:'battle-assets/ready.webp','3':'battle-assets/count-3.webp','2':'battle-assets/count-2.webp','1':'battle-assets/count-1.webp',go:'battle-assets/go.webp'};
  function load(name,tryNo){const im=new Image();im.decoding='async';imgTasks.push(im);return new Promise((resolve,reject)=>{im.onload=()=>{if(!dead)images[name]=im;resolve()};im.onerror=()=>{if(dead){resolve();return}if(tryNo===0)load(name,1).then(resolve,reject);else reject(Error('レース画像を読み込めませんでした: '+name))};im.src=(urls[name]||base+'race-'+name+'.webp')+(tryNo?'?retry=1':'')})}
  function warmSector(n){if(n<2||n>3||stageLoaded.has(n))return;stageLoaded.add(n);Promise.allSettled([load('course'+n,0),load('entrance'+n,0),load('crest'+n,0)])}
  function enterSector(n,e){if(n<2||n>3||activeStage===n)return;priorStage=activeStage;activeStage=n;stageAt=S.time;stageFlash=1;stageFlashN=n;if(n===3){domeBurst=1;spawnConfetti(34)}else{smashShake=Math.max(smashShake,.5)}warmSector(n);if(n===2)warmSector(3);showFan(n===2?'すず':'ハル',n===2?'高架に出た！スピード上げてけー！':'満員ドームだ！！ペンラ上げてー！',2.3);emit('stage',e||{stage:n,from:priorStage});announce('ステージ'+n+'　'+sectorName[n])}
  const critical=Promise.all(['course','track','rider','rival','ramp','barrier','tap','push','gauge','segment','fallenMilk','fallenBike','fallenRival','fallenRivalBike','ready','3','2','1','go'].map(n=>load(n,0)));
- const heroArt=Promise.allSettled(['title','goal'].map(n=>load(n,0)));Promise.allSettled(['cutin','stamp','boost','mud'].map(n=>load(n,0)));
+ const heroArt=Promise.allSettled(['title','goal'].map(n=>load(n,0)));Promise.allSettled(['cutin','stamp','boost','mud','slipSign'].map(n=>load(n,0)));
  Promise.all([critical,heroArt]).then(()=>{if(dead)return;ready=true;warmSector(2);ui.anger.style.backgroundImage='url("'+urls.gauge+'")';for(const seg of angerSeg)seg.style.backgroundImage='url("'+urls.segment+'")';mode='countdown';last=0;el.focus({preventScroll:true});showFan(...cheers[0],2.8)}).catch(e=>{if(dead)return;broken=true;mode='error';cue('通信待ち','画像を読み込めませんでした');cfg.onError?.(e)});
  const countdown=cfg.shortCountdown?[['READY',1.348,'ready'],['GO!',.610,'go']]:[['READY',1.348,'ready'],['3',1.020,'3'],['2',.905,'2'],['1',.835,'1'],['GO!',.610,'go']];let countIndex=-1,countBeat=0;
  function clock(dt){goClock+=dt;let start=0,at=0;while(at<countdown.length-1&&goClock>=start+countdown[at][1]){start+=countdown[at][1];at++}countBeat=goClock-start;
@@ -85,7 +87,7 @@ function mount(a,b){
   else if(ch===2)requestRadio('すず','連続スマッシュきたー！',2);
   emit('smash',e);announce(ch>1?ch+'連続コメント突破！':'コメントを突破！');return
  }
- damageLeft=.92;angerBump=1;emit('comment',e);announce('怒り '+(e.anger??S.anger)+'／5');if((e.anger??0)===4)requestRadio('もち','みるく、あと一言でキレそう…',4)}return}
+ reactionIndex=(reactionIndex+1)%reactions.length;damageLeft=.92;angerBump=1;emit('comment',e);announce('怒り '+(e.anger??S.anger)+'／5');if((e.anger??0)===4)requestRadio('もち','みるく、あと一言でキレそう…',4)}return}
  if(e.type==='angerMax'){if(mode!=='race')return;mode='anger';angerAge=lastAngerDraw=0;finishResult={won:false,win:false,reason:'anger',anger:true,time:S.time,distance:S.player.x,position:S.player.x>=S.rival.x?1:2};clearControls();inactiveDrive();pulseAge=0;cue('');emit('angerMax',e);announce('怒りが限界！');return}
  if(e.type==='break'){if(p){breakFx=1;breakPerfect=!!e.perfect;spawnBreakBurst(breakPerfect);if(sector()===3&&e.perfect){domeBurst=Math.max(domeBurst,.75);spawnConfetti(10)}emit('break',e);announce(e.perfect?'ブレイク成功！':'姿勢を戻した');if(e.perfect)requestRadio('らむね','そのブレイク、神！',3)}return}
  if(e.type==='lane'){if(p)emit('lane',e);return}if(e.type==='pass'){const ahead=S.player.x>=S.rival.x;emit('pass',{...e,ahead});if(ahead){setNotice('PASS!');requestRadio('あずき','そこで前に出た！',2)}return}if(!p&&e.type==='crash'){emit('rivalCrash',e);requestRadio('もち','牛舎代表、ころんだ！？',3);return}
@@ -128,7 +130,7 @@ function mount(a,b){
  function altitude(z){const hs=heightScale(),k=12.25*hs,v=Math.max(0,z)*hs;if(v<=k)return v;const room=Math.max(22,roadY(0)-Math.min(w*.36,180)*.92-9-k);return k+room*-Math.expm1(-(v-k)/room)}
  const playerX=()=>w*.303;
  const mapX=x=>playerX()+(x-S.player.x)*worldScale();
- const riderWidth=(r,me)=>Math.min(w*(me?.36:.25),stride()*(me?2.03:1.66),me?180:152)*(1+(r.lanePos-1)*.018);
+ const riderWidth=(r,me)=>Math.min(w*(me?.36:.24),stride()*(me?2.03:1.66),me?180:152)*(1+(r.lanePos-1)*.018);
  function inkText(t,x,y,px,color,weight,align){c.save();c.font=(weight||850)+' '+px+'px system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';c.textAlign=align||'center';c.textBaseline='middle';c.fillStyle=color;c.fillText(t,x,y);c.restore()}
  function gradient(y,yy,a,b){const gr=c.createLinearGradient(0,y,0,yy);gr.addColorStop(0,a);gr.addColorStop(1,b);return gr}
  function dustBurst(q,color){const p=S.player,xx=playerX()-riderWidth(p,true)*.22,yy=roadY(p.lanePos)-altitude(p.height);for(let i=0;i<(reduced?3:q);i++){const life=.30+i*.013;dust.push({x:xx+(i%4)*2,y:yy-1,u:-w*(.18+(i%5)*.10),v:-18-(i%7)*10+(i%2)*15,l:life,life,color})}if(dust.length>34)dust.splice(0,dust.length-34)}
@@ -272,6 +274,10 @@ function mount(a,b){
  line(c,a,y,b,y-hh,'#fae8be',1.2);line(c,b,y-hh,d,y,'#f0c29c',1.2)
  }
  function mud(o){const x=mapX(o.x),ww=o.w*worldScale(),y=roadY(o.lane)+1,hh=cap(stride()*.24,10,20);if(x+ww<0||x>w)return;
+  if(images.slipSign){
+   const size=cap(stride()*.59,26,52);
+   c.drawImage(images.slipSign,x+ww*.67-size*.5,y-size*.96,size,size*148/168);
+  }
   if(images.mud){c.drawImage(images.mud,x,y-hh*.62,ww,hh*1.24);return}
   c.save();const edges=[[0,.52],[.06,.10],[.20,.17],[.29,0],[.49,.13],[.66,.06],[.84,.22],[.93,.09],[1,.41],[.96,.73],[.78,.84],[.57,1],[.39,.8],[.18,.93],[.04,.72]].flatMap(([u,v])=>[x+u*ww,y+(v-.55)*hh]);poly(c,edges,'#6d4d40','#382f32',1.3);
   line(c,x+ww*.12,y+1,x+ww*.39,y-1,'#bb9874',1.8);line(c,x+ww*.56,y-2,x+ww*.78,y-3.5,'#d2b796',1.4);
@@ -397,7 +403,29 @@ function mount(a,b){
    c.drawImage(art,-sz*.5,-sh,sz,sh);c.restore();
   }
  }
- c.save();if(r.slipLeft>0&&!reduced){const slip=cap(r.slipLeft/(r.slipDuration||.52),0,1);c.translate(0,Math.sin(slip*Math.PI*2)*sz*.023);c.translate(x,pose.y);c.transform(1,0,.12*Math.sin(slip*Math.PI),1,0,0);c.translate(-x,-pose.y)}
+ c.save();if(!me&&r.slipLeft>0&&!reduced){const slip=cap(r.slipLeft/(r.slipDuration||.52),0,1);c.translate(0,Math.sin(slip*Math.PI*2)*sz*.023);c.translate(x,pose.y);c.transform(1,0,.12*Math.sin(slip*Math.PI),1,0,0);c.translate(-x,-pose.y)}
+ if(me&&r.slipLeft>0&&r.grounded&&!reduced){
+   const t=1-cap(r.slipLeft/.52,0,1),strength=Math.sin(Math.PI*t);
+   const sway=Math.sin(4*Math.PI*t)*strength;
+   const rear=x-sz*.34;
+   c.save();c.lineCap='round';
+   for(let j=0;j<2;j++){
+     const y=cy-3-j*sz*.043;
+     c.beginPath();c.moveTo(rear,y);
+     c.bezierCurveTo(rear-sz*.24,y+sz*.16*sway,rear-sz*.52,y-sz*.17*sway,rear-sz*.83,y);
+     c.globalAlpha=.76*strength;c.strokeStyle=j?'#ffeacf':'#402031';c.lineWidth=j?2:5;c.stroke()
+   }
+   for(let j=0;j<14;j++){
+     const u=(t*2+j*.618)%1;
+     c.globalAlpha=(1-u)*strength;
+     c.fillStyle=['#ffdfb4','#9b543d','#fff1db'][j%3];
+     c.beginPath();c.ellipse(rear-u*sz*.66,cy-4-Math.sin(u*Math.PI)*sz*(.1+j%5*.053),sz*(.06-.035*u),sz*.023,-.5+u,0,Math.PI*2);c.fill()
+   }
+   c.restore();
+   c.translate(x,pose.y+sway*sz*.045);
+   c.rotate(.105*sway);c.transform(1,0,.18*sway,1,0,0);
+   c.translate(-x,-pose.y)
+ }
  c.translate(pose.x,pose.y);c.rotate(-pose.angle);c.translate(-pose.ax,-pose.ay);
  // Local throttle feedback only: the tires stay on the same world line; the rider leans into the pull.
  if(me&&r.grounded&&!crashed&&mode==='race'&&r.speed>1){
@@ -551,7 +579,7 @@ function mount(a,b){
  poly(c,[px*.78,-px*.22,px*.4,px*.47,px*1.85,-px*.09],'#fff6f9');
  line(c,px*.78,-px*.12,px*.4,px*.47,'#63163f',px*.15);
  line(c,px*.4,px*.47,px*1.85,0,'#63163f',px*.15);
- inkText('ひゃっ…！',bw*.51,-bh*.50,px,'#b12060',900);
+ inkText(reactions[reactionIndex],bw*.51,-bh*.50,px,'#b12060',900);
  c.restore()
  }
  function spawnConfetti(n){

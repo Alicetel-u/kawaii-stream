@@ -2,6 +2,9 @@
 (()=>{
  'use strict';
  const soundMap={
+  slip:['part3/race/assets/skid197.wav',.72],
+  breakEarly:['part3/race/assets/tap197.wav',.72],
+  breakPerfect:['part3/race/assets/perfect197.wav',.82],
   ready:['part3/musou/assets/audio/count-ready.mp3',.82],
   '3':['part3/musou/assets/audio/count-3.mp3',.82],
   '2':['part3/musou/assets/audio/count-2.mp3',.82],
@@ -28,14 +31,14 @@
  };
  // Only these event names are consumed; no new sounds, platform synth or music mixing.
  // Aliases share decoded source buffers: each unique recording is fetched once.
- const aliases={wheelie:'pop',bumpClear:'pass',lane:'launch',perfectLand:'superLand',roughLand:'land',slip:'launch',recover:'lift',mash:'select',rivalCrash:'hit',pass:'lift',breakEarly:'select',breakPerfect:'superLand',heart:'pop',smash:'hit',comment:'land',angerMax:'land',finalLand:'superLand',finalShine:'lift',stageSweep:'launch'};
+ const aliases={wheelie:'pop',bumpClear:'pass',lane:'launch',perfectLand:'superLand',roughLand:'land',recover:'lift',mash:'select',rivalCrash:'hit',pass:'lift',heart:'pop',smash:'hit',comment:'land',angerMax:'land',finalLand:'superLand',finalShine:'lift',stageSweep:'launch'};
  const soundKey=key=>aliases[key]||key;
  // Vary the performance of the same adopted recordings, not the soundtrack or voices.
  // Danger is part of the recorded boss horn, not a generated sine/beep; one short
  // swell per airborne alert. Skid stretches the noise/whoosh rather than playing
  // a success ding. Local operation and opponent cues have different weights.
- const mix={wheelie:[.92,1.08],bumpClear:[.96,1.13],lane:[.82,1.29],launch:[.84,.97],slip:[.90,.64],mash:[.29,1.25],recover:[.76,1.15],rivalCrash:[.40,.86],pass:[.68,1.21],roughLand:[.73,.83],perfectLand:[.50,1],breakEarly:[.58,1.13],breakPerfect:[.78,1.12],heart:[.78,1.08],smash:[.76,1.22],comment:[.86,.66],angerMax:[.94,.53],finalLand:[.61,.97],finalShine:[.23,1.09],stageSweep:[.84,1.03]};
- const excerpt={danger:[.21,.52],mash:[.005,.12],breakEarly:[.006,.19],breakPerfect:[.008,.38],smash:[.01,.35],comment:[0,.19],angerMax:[0,.19],finalShine:[.013,.212],stageSweep:[0,.113]};
+ const mix={wheelie:[.92,1.08],bumpClear:[.96,1.13],lane:[.82,1.29],launch:[.84,.97],mash:[.29,1.25],recover:[.76,1.15],rivalCrash:[.40,.86],pass:[.68,1.21],roughLand:[.73,.83],perfectLand:[.50,1],heart:[.78,1.08],smash:[.76,1.22],comment:[.86,.66],angerMax:[.94,.53],finalLand:[.61,.97],finalShine:[.23,1.09],stageSweep:[.84,1.03]};
+ const excerpt={danger:[.21,.52],mash:[.005,.12],smash:[.01,.35],comment:[0,.19],angerMax:[0,.19],finalShine:[.013,.212],stageSweep:[0,.113]};
  const ranks={stageTwo:70,stageThree:70,finalLand:80,angerMax:105,breakPerfect:92,breakEarly:86,heart:89,smash:79,comment:76,ready:95,'3':95,'2':95,'1':95,go:95,finish:100,loss:100,hit:88,slip:81,danger:83,superLand:77,perfectLand:75,roughLand:73,land:71,recover:78,superLaunch:68,launch:64,rivalCrash:66,bumpClear:61,wheelie:43,lane:30,pass:52,mash:50};
  const holds={stageTwo:315,stageThree:360,finalLand:230,angerMax:490,breakPerfect:200,breakEarly:115,heart:230,smash:155,comment:120,ready:1,'3':1,'2':1,'1':1,go:270,finish:380,loss:380,hit:165,danger:210,slip:170,superLand:225,perfectLand:175,roughLand:130,land:100,recover:195,superLaunch:150,launch:85,rivalCrash:125,bumpClear:95,wheelie:65,lane:60,pass:110,mash:52};
  const coolMs={finalLand:1800,breakEarly:150,breakPerfect:180,heart:300,smash:90,comment:95,wheelie:130,bumpClear:150,lane:105,danger:620,mash:85,slip:390,rivalCrash:320,recover:460,pass:580};
