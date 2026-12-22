@@ -342,3 +342,49 @@ test('safe landing carries invincibility briefly so immediate comments smash, th
  h.adapter.destroy()
 });
 
+test('Stage 2 and Stage 3 big jumps line up into multi-comment smash chains with CHAIN callouts',async()=>{
+ for(const [stageNo,startX,endX,minChain,expectedLabel] of [[2,1255,1560,2,'2 CHAIN!!'],[3,2655,3010,3,'3 CHAIN!!!']]){
+  const h=await start('touch',390,690,60,182),s=h.game.state,p=state(h),r=s.rival;
+  Object.assign(p,{x:startX,lane:1,lanePos:1,speed:46.8});
+  Object.assign(r,{x:startX-22,lane:0,lanePos:0,speed:45});
+  let broke=false,sawChainText=false;
+  for(let i=0;i<360&&p.x<endX;i++){
+   if(!p.grounded&&p.danger&&!broke){h.tap();broke=true}
+   h.frame();
+   if(h.paintedText.has(expectedLabel))sawChainText=true;
+  }
+  const smashes=playerEvents(h,'smash').filter(e=>e.stage===stageNo);
+  const maxChain=smashes.reduce((m,e)=>Math.max(m,e.chain||0),0);
+  A.equal(s.stage,stageNo,'reached stage '+stageNo);
+  A.equal(s.anger,0,'stage '+stageNo+' smash chain should not raise anger');
+  A.ok(maxChain>=minChain,'stage '+stageNo+' max smash chain '+maxChain+' < '+minChain);
+  A.ok(sawChainText,'stage '+stageNo+' did not render '+expectedLabel);
+  h.adapter.destroy()
+ }
+});
+
+test('countdown displays Kawaii Break Race title art and finish triggers GOAL emblem celebration',async()=>{
+ const h=await mount(182,60,'touch',390,690);
+ h.frame();
+ A.equal(h.adapter.snapshot().mode,'countdown');
+ A.ok([...h.gameArt].some(src=>src.endsWith('race-title-kawaii.webp')),'Kawaii Break Race title art should render on countdown');
+ h.start();
+ const s=h.game.state,p=s.player,r=s.rival;
+ s.stage=3;s.airTop=90;s.objects=[];
+ Object.assign(p,{x:s.distance-12,lane:1,lanePos:1,speed:65});
+ Object.assign(r,{x:s.distance-36,lane:0,lanePos:0,speed:48});
+ appStep(h,()=>h.adapter.snapshot().mode==='finish',90);
+ let sawGoalArt=false,sawWinBanner=false;
+ for(let i=0;i<240&&!h.result();i++){
+  h.frame();
+  if([...h.gameArt].some(src=>src.endsWith('race-goal-kawaii.webp')))sawGoalArt=true;
+  if(h.paintedText.has('★ １位でゴール!! ★'))sawWinBanner=true;
+ }
+ A.ok(sawGoalArt,'GOAL custom artwork should render during finish celebration');
+ A.ok(sawWinBanner,'1st place GOAL banner should render during finish celebration');
+ A.ok(h.result()&&h.result().won===true,'finish result should deliver after celebration');
+ h.adapter.destroy();
+});
+
+
+
