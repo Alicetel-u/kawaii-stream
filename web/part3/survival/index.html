@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#17101e">
+<link rel="preload" as="image" href="./stage-live.webp">
+<link rel="preload" as="image" href="./impact-burst.webp">
+<title>コメントサバイバル｜みるく</title>
+<link rel="stylesheet" href="./survival.css?v=121">
+<link rel="preload" href="./fonts/battle-20.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="./fonts/story-20.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./type20.css?v=20">
+<script defer src="./simulation.js?v=20"></script><link rel="stylesheet" href="./cutin.css?v=19">
+<script defer src="./cutin.js?v=19"></script><link rel="stylesheet" href="./wave-story.css?v=19"><script defer src="./wave-story.js?v=20"></script><link rel="preload" as="image" href="./heart-blade.webp">
+<script defer src="./weapon-fx.js?v=19"></script><script defer src="./scene-voice-meta.js?v=20"></script><script defer src="./sound-mix.js?v=20"></script><script defer src="./play.js?v=121"></script>
+</head><body><main id="game" aria-label="コメントサバイバル" data-phase="intro">
+<canvas id="arena" aria-label="行き先をタップ、またはドラッグや矢印キーでみるくを移動"></canvas>
+<header id="hud" hidden>
+  <div><div id="life" aria-label="ライフ"></div><span id="match-num">MATCH 1 / 3</span></div>
+  <div id="hud-center"><div id="clock" aria-label="残り秒数">9</div><span id="wave-num">WAVE 1 / 3</span></div>
+  <div id="level"><span>LV.</span> <b id="lv">1</b><small id="score">0 BLOCK</small></div>
+  <span id="over-count"></span><span id="heart-count" aria-label="ハート累計"></span><div id="charge" role="progressbar" aria-label="強化までのハート" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+</header>
+<button id="audio" type="button" aria-pressed="true" aria-label="音 ON">音 ON</button>
+<div id="boss-meter" hidden><strong id="boss-name">拡散ボス</strong><small id="boss-mode"></small><span><em></em><i></i></span></div>
+<div id="skill-note" role="status" aria-live="polite"></div>
+<div id="skill-cutin" hidden aria-hidden="true">
+  <div class="skill-panel" data-art="double" hidden><img src="./skill-double.webp" alt="" draggable="false"><div class="skill-letter"><small>SKILL GET</small><strong></strong><em></em></div></div>
+  <div class="skill-panel" data-art="orbit" hidden><img src="./skill-orbit.webp" alt="" draggable="false"><div class="skill-letter"><small>SKILL GET</small><strong></strong><em></em></div></div>
+  <div class="skill-panel" data-art="chain" hidden><img src="./skill-chain.webp" alt="" draggable="false"><div class="skill-letter"><small>SKILL GET</small><strong></strong><em></em></div></div>
+  <div class="skill-panel" data-art="magnet" hidden><img src="./skill-magnet.webp" alt="" draggable="false"><div class="skill-letter"><small>SKILL GET</small><strong></strong><em></em></div></div>
+  <div class="skill-panel" data-art="full" hidden><img src="./skill-full.webp" alt="" draggable="false"><div class="skill-letter"><small>SKILL GET</small><strong></strong><em></em></div></div>
+  <div class="skill-panel" data-art="shield" hidden><img src="./skill-shield.webp" alt="" draggable="false"><div class="skill-letter"><small>SKILL GET</small><strong></strong><em></em></div></div>
+  <div class="skill-panel overdrive" data-art="phantom" hidden><img src="./skill-phantom.webp" alt="" draggable="false"><div class="skill-letter"><small>第3試合 強化</small><strong></strong><em></em></div></div>
+  <div class="skill-panel overdrive" data-art="twinnova" hidden><img src="./skill-twinnova.webp" alt="" draggable="false"><div class="skill-letter"><small>第3試合 強化</small><strong></strong><em></em></div></div>
+  <div class="skill-panel overdrive" data-art="fever" hidden><img src="./skill-fever.webp" alt="" draggable="false"><div class="skill-letter"><small>第3試合 強化</small><strong></strong><em></em></div></div>
+</div>
+<div id="wave-story" hidden>
+  <img class="wave-shot" alt="" draggable="false"><div class="wave-shade"></div>
+  <div class="wave-top"><strong class="wave-cue"></strong><span class="wave-dots" aria-hidden="true"></span></div>
+  <span class="wave-count" hidden></span>
+  <button class="wave-advance" type="button" aria-label="次のシーン"></button>
+  <div class="wave-caption">
+    <p class="wave-comment" hidden></p><small>みるく</small><p class="wave-line" aria-live="polite"></p>
+    <div class="wave-rail" aria-hidden="true"><i class="wave-flow"></i></div>
+  </div>
+</div>
+<section id="overlay" aria-label="ゲーム開始">
+  <img id="result-art" src="./wave-clear.webp" alt="" hidden>
+  <div id="intro">
+    <div class="eyebrow">牛舎 VS みるく <i>♥</i></div>
+    <img class="cover" alt="" src="./sprite.webp" width="220" height="220">
+    <h1>コメント<br>サバイバル</h1>
+    <p>行き先をタップ。<br>みるくが勝手にぶっ壊す！</p>
+    <p class="hint">ハートで強化。第3試合でさらに進化！<br>3試合の先に、拡散ボス。</p>
+    <button id="begin" class="action" type="button" disabled>バトル開始</button>
+  </div>
+  <div id="outcome" hidden>
+    <div class="eyebrow">コメントサバイバル</div>
+    <h2 id="result"></h2><p id="result-line"></p><p id="stats"></p>
+    <button id="again" type="button" class="action">もう一回</button>
+  </div>
+</section>
+</main></body></html>

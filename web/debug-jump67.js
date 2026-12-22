@@ -6,6 +6,7 @@
   // Alternate outcomes have explicit labels, not implied sequential steps.
   const destinations=[
     ['第3章｜休日',[
+      [3,'holiday182-race','コメントレース本戦'],
       [3,'holiday170-archive','翌朝・配信アーカイブ'],
       [3,'holiday170-noon','休日の始まり・昼の起床']
     ]],

@@ -173,7 +173,7 @@
  const audioState=()=>{if(ctx?.state==='running'&&audioAllowed()){delete view.dataset.audioError;syncSound();}};
  ctx?.addEventListener('statechange',audioState);
  window.addEventListener('pagehide',()=>ctx?.removeEventListener('statechange',audioState),{once:true});
-
+ 
  for(const spec of Object.values(bank))for(const a of spec[4])a.addEventListener('playing',()=>{if(!audioAllowed())a.pause();});
  publishPause();
  const bit=(src)=>{let i=new Image();i.src=src;return i;};

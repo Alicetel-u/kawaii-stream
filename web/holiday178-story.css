@@ -19,3 +19,5 @@
 @keyframes archive178-double-take{0%,100%{transform:none}35%{transform:translateY(-3px) scale(1.017)}}
 /* Honor scripted breath/line breaks, including the heart on its spoken phrase. */
 #scene:is([data-holiday178=play],[data-holiday178=skip]) #words{white-space:pre-line;line-break:strict}
+
+#game #scene[data-holiday182]:not([data-holiday182=race]) #scene-art{object-position:50% 35%}

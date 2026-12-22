@@ -37,6 +37,8 @@ window.makeOpeningAudio=({isMuted})=>{
     if(/^rino79-(teaser|invite|chat|superchat|vote|win|bad)$/.test(key))return 'audio/rino-phrase79/'+key.slice(7)+'.mp3';
     if(key==='game-over-impact')return 'audio/outcome78/game-over.mp3';
     if(/^holiday170-(?:noon|beer|bar|cheers|snack|karaoke|dawn|archive)$/.test(key))return 'audio/holiday170/'+key.slice(11)+'.mp3';
+    if(key==='holiday188-anger')return 'audio/holiday188/anger.mp3';
+    if(/^holiday182-(?:deflect|challenge|bet|win|lose)$/.test(key))return 'audio/holiday182/'+key.slice(11)+'.mp3';
     if(/^holiday178-(?:play|regret|skip|reply)$/.test(key))return 'audio/holiday178/'+key.slice(11)+'.mp3'+(key==='holiday178-skip'?'?v=179':'');
     if(key==='cow121-yui-2')return 'audio/cow121/cow121-yui-2-159.mp3';
     if(/^cow121-(?:signoff|yui-[1-3])$/.test(key))return 'audio/cow121/'+key+'.mp3';

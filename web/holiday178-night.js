@@ -26,7 +26,7 @@
       name.className='h178-fan-name';name.textContent=data[0];copy.className='h178-fan-line';copy.textContent=data[2];
       li.append(badge,name,copy);return li;
     };
-    let mode='',index=0,t=0,last=0,anim=0,dock=0;
+    let mode='',index=0,t=0,last=0,anim=0,dock=0,activeJoins=joins,activeTimes=times;
     const dialogue=scene.querySelector('#dialogue'), choices=scene.querySelector('#choices');
     function layout(){
       const r=scene.getBoundingClientRect();
@@ -51,30 +51,37 @@
       if(!rail.isConnected)return;
       const dt=last?Math.min(.12,(now-last)/1000):0;last=now;
       if(!doc.hidden&&!scene.hidden&&!doc.querySelector('dialog[open]'))t+=Math.max(0,dt);
-      if(index<times.length&&t>=times[index]){
-        append(joins[index]);index++;
-        if(index===2)summary.textContent='牛舎から続々と返信。「こっちもチュキ♡」「昨日の牛舎、全員集合」。';
+      if(index<activeTimes.length&&t>=activeTimes[index]){
+        append(activeJoins[index]);index++;
+        if(mode.startsWith('race-'))summary.textContent=activeJoins.slice(0,index).map(([n,_,m])=>n+'：'+m).join('、');
+        else if(index===2)summary.textContent='牛舎から続々と返信。「こっちもチュキ♡」「昨日の牛舎、全員集合」。';
       }
-      if(index<times.length)anim=o.requestAnimationFrame(tick);
+      if(index<activeTimes.length)anim=o.requestAnimationFrame(tick);
     }
     const observe=typeof o.ResizeObserver==='function'&&new o.ResizeObserver(layout);
     if(observe){observe.observe(scene);if(dialogue)observe.observe(dialogue);if(choices)observe.observe(choices);}
     const stop=()=>{o.cancelAnimationFrame(anim);last=0;};
     const redraw=()=>{layout();o.requestAnimationFrame(()=>{if(rail.isConnected)layout();});};
     return {
-      set(next){
+      set(next,custom){
         if(mode===next)return;
         // A quick advance reveals the existing title action without cutting
         // off the livestream wave, replaying the first post or repeating it to AT.
-        if(mode==='reply'&&next==='end'){
+        if((mode==='reply'||mode.startsWith('race-'))&&next==='end'){
           mode=next;redraw();return;
         }
         stop();mode=next;
-        list.replaceChildren();index=0;t=0;
+        list.replaceChildren();index=0;t=0;activeJoins=joins;activeTimes=times;
         rail.classList.toggle('is-settled',next==='end');
         if(next==='hello'){
           // Don't let the viewer give away the joke before Milk finishes greeting.
           rail.hidden=true;summary.textContent='';
+        }else if(next.startsWith('race-')&&custom?.length){
+          const posts=custom.slice(0,3).map(([name,msg],i)=>[name,i%4,msg]);
+          rail.hidden=false;append(posts[0],true);
+          summary.textContent=posts[0][0]+'：'+posts[0][2];
+          activeJoins=posts.slice(1);activeTimes=activeJoins.map((_,i)=>.62+i*.52);
+          if(activeJoins.length)anim=o.requestAnimationFrame(tick);
         }else{
           rail.hidden=false;append(first,true);
           if(next==='end'){
@@ -92,13 +99,13 @@
   }
   window.renderHoliday178Night=(scene,state)=>{
     if(!scene?.ownerDocument?.defaultView||!scene.append)return;
-    const phase=state?.holiday178Night;
-    if(!['hello','reply','end'].includes(phase)){
+    const phase=state?.holiday182&&state.holiday182!=='race'&&state.chat?.length?'race-'+state.holiday182:state?.holiday178Night;
+    if(!['hello','reply','end'].includes(phase)&&!phase?.startsWith('race-')){
       const old=runs.get(scene);if(old){old.destroy();runs.delete(scene);}
       if(role(scene))delete scene.dataset.holiday178Night;
       return;
     }
     scene.dataset.holiday178Night=phase;
-    let run=runs.get(scene);if(!run){run=build(scene);runs.set(scene,run);}run.set(phase);
+    let run=runs.get(scene);if(!run){run=build(scene);runs.set(scene,run);}run.set(phase,state?.chat);
   };
 })();

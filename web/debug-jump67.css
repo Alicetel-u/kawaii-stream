@@ -157,7 +157,3 @@
  #debug-jump-panel .debug-jump-list{padding-inline:9px}
  #debug-jump-panel .debug-jump-options button{font-size:13px}
 }
-
-/* Public play keeps its existing controls. The debug gear is available only
-   inside a session explicitly started from the hidden scene jump. */
-#game:not([data-debug-jump-active=yes]) #qa-settings[data-production-debug]{display:none}
