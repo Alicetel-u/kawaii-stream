@@ -1,0 +1,21 @@
+/* Placement only; the game keeps its authored dialogue frame and primary controls. */
+#game #scene[data-holiday178=play] #scene-art{object-position:50% 40%}
+#game #scene[data-holiday178=delete] #scene-art,
+#game #scene[data-holiday178=deleted] #scene-art{object-position:50% 30%}
+#game #scene[data-holiday178=regret] #scene-art,
+#game #scene[data-holiday178=skip] #scene-art{object-position:50% 34%}
+#game #scene[data-holiday178=night] #scene-art,
+#game #scene[data-holiday178=reply] #scene-art,
+#game #scene[data-holiday178=end] #scene-art{object-position:50% 35%}
+@media (prefers-reduced-motion:no-preference) {
+  #scene[data-holiday178=play] #scene-art:not([data-loading]):not([data-missing]){
+    animation:archive178-lean 1.85s cubic-bezier(.16,.59,.22,1) both; transform-origin:50% 37%;
+  }
+  #scene[data-holiday178=reply] #scene-art:not([data-loading]):not([data-missing]){
+    animation:archive178-double-take .41s cubic-bezier(.2,.78,.28,1) both; transform-origin:48% 39%;
+  }
+}
+@keyframes archive178-lean{0%{transform:scale(1.015)}40%{transform:scale(1.037)}100%{transform:scale(1.025)}}
+@keyframes archive178-double-take{0%,100%{transform:none}35%{transform:translateY(-3px) scale(1.017)}}
+/* Honor scripted breath/line breaks, including the heart on its spoken phrase. */
+#scene:is([data-holiday178=play],[data-holiday178=skip]) #words{white-space:pre-line;line-break:strict}

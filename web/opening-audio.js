@@ -36,6 +36,8 @@ window.makeOpeningAudio=({isMuted})=>{
     if(Object.hasOwn(commentVoice,key))return 'audio/audience-yamato/'+commentVoice[key];
     if(/^rino79-(teaser|invite|chat|superchat|vote|win|bad)$/.test(key))return 'audio/rino-phrase79/'+key.slice(7)+'.mp3';
     if(key==='game-over-impact')return 'audio/outcome78/game-over.mp3';
+    if(/^holiday170-(?:noon|beer|bar|cheers|snack|karaoke|dawn|archive)$/.test(key))return 'audio/holiday170/'+key.slice(11)+'.mp3';
+    if(/^holiday178-(?:play|regret|skip|reply)$/.test(key))return 'audio/holiday178/'+key.slice(11)+'.mp3'+(key==='holiday178-skip'?'?v=179':'');
     if(key==='cow121-yui-2')return 'audio/cow121/cow121-yui-2-159.mp3';
     if(/^cow121-(?:signoff|yui-[1-3])$/.test(key))return 'audio/cow121/'+key+'.mp3';
     if(/^rino-after-(win|a|b|c)$/.test(key))return 'audio/rino-after119/'+key+'.mp3';

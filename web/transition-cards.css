@@ -9,7 +9,7 @@
 #game[data-cut=live] #cut-transition[data-live-ready=yes] #cut-live-art{display:block}
 #game[data-cut=work] #cut-transition[data-work-ready=yes] #cut-transition-word,
 #game[data-cut=live] #cut-transition[data-live-ready=yes] #cut-transition-word{display:none}
-#game[data-cut=work] #cut-transition{
+#game:is([data-cut=work],[data-cut=outing176]) #cut-transition{
  --swipe-edge:#ffd286;--cut-duration:.87s;
  animation:shift-wipe-61 var(--cut-duration) cubic-bezier(.43,0,.37,1) both;
 }
@@ -17,7 +17,7 @@
  --swipe-edge:#ff87c7;--cut-duration:.89s;
  animation:live-wipe-61 var(--cut-duration) cubic-bezier(.43,0,.37,1) both;
 }
-#game[data-cut=work] #cut-transition::before{
+#game:is([data-cut=work],[data-cut=outing176]) #cut-transition::before{
  transform:skewX(-19deg);inset:-15% -31%;
  background:
   repeating-linear-gradient(110deg,transparent 0 13%,#eeb15526 13.5%,transparent 14.5% 21%),
@@ -35,11 +35,12 @@
  border-inline:8px solid #ff93ce;
  box-shadow:inset 9px 0 #4ff7e859,inset -9px 0 #ffd49578;
 }
-#game:is([data-cut=work],[data-cut=live]) #cut-transition::after{
+#game:is([data-cut=work],[data-cut=live],[data-cut=outing176]) #cut-transition::after{
  content:"";position:absolute;pointer-events:none;inset:13% -37%;z-index:-1;
  background:linear-gradient(164deg,transparent 33%,var(--swipe-edge) 34% 34.5%,transparent 35% 54%,var(--swipe-edge) 54.5% 55%,transparent 55.5%);
  opacity:.58;animation:cut-edge-61 var(--cut-duration) ease-out both;
 }
+#game[data-cut=outing176] #cut-transition-word{display:none}
 #game[data-cut=work] #cut-work-art{
  animation:shift-card-61 .87s cubic-bezier(.2,.82,.22,1) both;
 }
@@ -73,8 +74,8 @@
  .rich-cut-art{max-height:64svh;width:min(78%,570px)}
 }
 @media (prefers-reduced-motion:reduce){
- #game:is([data-cut=work],[data-cut=live]) #cut-transition{animation:none;visibility:hidden}
- #game:is([data-cut=work],[data-cut=live]) #cut-transition :is(.rich-cut-art){animation:none}
+ #game:is([data-cut=work],[data-cut=live],[data-cut=outing176]) #cut-transition{animation:none;visibility:hidden}
+ #game:is([data-cut=work],[data-cut=live],[data-cut=outing176]) #cut-transition :is(.rich-cut-art){animation:none}
 }
 
 /* A quieter match cut into Yui's coffee: show the existing steaming cup

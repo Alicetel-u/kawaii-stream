@@ -1,0 +1,25 @@
+/* Scoped to the new daily-life scene; do not change the default dialogue design. */
+#holiday170-record[hidden]{display:none}
+#scene[data-holiday170]:not([data-holiday170=""]) #scene-art{object-position:50% 41%}
+#scene[data-holiday170=bar] #scene-art{object-position:50% 38%}
+#game #scene[data-holiday170=dawn] #scene-art{object-position:50% 33%}
+@media(orientation:portrait) and (max-height:710px){
+ #game #scene[data-holiday170=dawn] #scene-art{object-position:50% 90%}
+}
+#scene[data-holiday170-end=yes] #scene-layout #dialogue{display:none}
+/* The visible archive graphic is a single game artwork. CSS handles placement only. */
+#holiday170-record{position:absolute;z-index:2;inset:auto 0 calc(var(--morning-height,225px) + max(42px,env(safe-area-inset-bottom) + 20px) + 13px);width:min(91%,440px);margin:0 auto;pointer-events:none;user-select:none}
+#holiday170-record [hidden]{display:none}
+.holiday175-record-art{display:block;width:100%;height:auto;pointer-events:none}
+.holiday175-record-fallback{color:#fff7f2;background:#111927;padding:.5em .8em;font-family:system-ui,sans-serif}
+.holiday175-record-fallback p{margin:.12em 0}
+#holiday170-record.is-arriving{animation:holiday175-record-focus .48s cubic-bezier(.18,.75,.25,1) both}
+#scene[data-holiday170-end=yes] #scene-layout #choices:not([hidden]){bottom:max(64px,calc(env(safe-area-inset-bottom) + 34px))}
+@keyframes holiday175-record-focus{0%{opacity:0;transform:translateY(7px) scale(.98);filter:blur(2px)}100%{opacity:1;transform:none;filter:none}}
+@media(orientation:landscape) and (max-height:520px){
+ #holiday170-record{inset:auto 4% calc(var(--morning-height,150px) + 27px) auto;width:min(46%,355px)}
+ #scene[data-holiday170-end=yes] #scene-layout #choices:not([hidden]){bottom:max(18px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  #scene[data-holiday170] #holiday170-record{animation:none!important}
+}

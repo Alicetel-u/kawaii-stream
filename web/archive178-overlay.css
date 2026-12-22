@@ -1,0 +1,67 @@
+/* The manufactured housing, printed title, cassette spools and grain come from
+   the existing hand-finished archive plate; only the changing readout is type. */
+.archive178-fx{position:absolute;inset:0;z-index:2;pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.archive178-fx[hidden],.archive178-fx .archive178-fallback{display:none}
+.archive178-plate{position:absolute;left:0;right:0;bottom:calc(var(--morning-height,225px) + max(42px,env(safe-area-inset-bottom) + 20px) + 13px);width:min(91%,440px);margin:0 auto;container-type:inline-size}
+.archive178-casing{position:relative;aspect-ratio:960 / 234;isolation:isolate}
+.archive178-cassette{display:block;width:100%;height:100%;object-fit:contain}
+.archive178-data{position:absolute;inset:40.2% 30% 9.2% 24.55%;display:flex;align-items:center;justify-content:center;gap:3.5%;padding:0 1% 0 1.5%;background:#191919;border-block:1px solid #514d43;color:#fff3d8;clip-path:polygon(2.5% 0,100% 0,100% 86%,96% 100%,0 100%,0 18%);white-space:nowrap}
+.archive178-number{font-family:"Dela Heart",sans-serif;font-weight:400;font-size:clamp(13px,5.3cqi,25px);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.018em}
+.archive178-unit{font:700 clamp(11px,3.25cqi,15px)/1 "Kaisei Decol",serif;color:#f3caa0}
+.archive178-ink{display:none}
+.archive178-playhead{display:none}
+.archive178-fx[data-phase=viral] .archive178-casing{animation:a178Focus .3s cubic-bezier(.18,.7,.18,1) both}
+@keyframes a178Focus{from{opacity:.08;transform:translateY(5px)}to{opacity:1;transform:none}}
+.archive178-fx[data-phase=playback] .archive178-plate{display:none}
+.archive178-fx[data-phase=playback] .archive178-playhead{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(44px,calc(env(safe-area-inset-top) + 21px));display:flex;align-items:stretch;overflow:hidden;box-shadow:0 2px 7px #100e1740;transform:rotate(-1.6deg);background:#17171b;color:#fff2dc;animation:a178Playback .26s ease-out both}
+.archive178-print{display:block;width:clamp(91px,25cqw,120px);height:clamp(19px,5.3cqw,26px);background:#e9d9b8 url("art/holiday175-archive.webp") 41.4% 18% / 268% auto no-repeat}
+.archive178-playlabel{align-self:center;padding-inline:.54em;font:700 clamp(11px,2.95cqw,14px)/1.2 "Kaisei Decol",serif;color:#fff0da;white-space:nowrap}
+@keyframes a178Playback{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.archive178-fx[data-phase=deleted] .archive178-casing{animation:a178Eject .74s cubic-bezier(.34,.06,.86,.33) both}
+.archive178-fx[data-phase=deleted] .archive178-data{visibility:hidden}
+.archive178-fx[data-phase=deleted] .archive178-ink{display:flex;align-items:center;justify-content:center;position:absolute;inset:42% 30% 10% 25%;border:2px solid #622d29;background:#f1e6ca;color:#6d201c;transform:rotate(-2deg);font:700 clamp(17px,6.1cqi,29px)/1 "Kaisei Decol",serif;letter-spacing:.11em}
+@keyframes a178Eject{0%,54%{opacity:1;transform:none}69%{opacity:.96;transform:translateX(-4px) rotate(-.5deg)}100%{opacity:0;transform:translateX(31%) rotate(2deg)}}
+.archive178-fx[data-art=missing] .archive178-cassette,.archive178-fx[data-art=missing] .archive178-print{visibility:hidden}
+.archive178-fx[data-art=missing] .archive178-casing{background:#242023}
+.archive178-fx[data-art=missing] .archive178-fallback{display:block;position:absolute;left:5%;top:7%;color:#fff5df;font-weight:700}
+.archive178-fx[data-art=missing] .archive178-data{inset:40% 4% 8% 4%;clip-path:none}
+@media(orientation:landscape) and (max-height:520px){
+ .archive178-plate{inset:auto 4% calc(var(--morning-height,150px) + 27px) auto;width:min(46%,355px)}
+ .archive178-fx[data-phase=playback] .archive178-playhead{top:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .archive178-fx *{animation:none!important}
+ .archive178-fx[data-phase=deleted] .archive178-casing{animation:a178PlainOut .001s linear .72s forwards!important}
+}
+@keyframes a178PlainOut{to{opacity:0}}
+
+/* Retain the discovery clue when the new replay total takes the large slot.
+   Sample the original printed date/clock as a miniature paper strip, rather than
+   covering the original timestamp with a number and silently losing the clue. */
+.archive178-time{position:absolute;right:3.2%;top:12%;width:28.9%;height:29.4%;background:#e9d9b8 url("art/holiday175-archive.webp") 44.6% 74.7% / 224% auto no-repeat;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%)}
+.archive178-fx[data-art=missing] .archive178-time{display:none}
+
+/* The native hit surface is the cassette, while the printed artwork carries its design. */
+#scene .archive179-trigger{appearance:none;position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:inherit;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#scene .archive179-trigger[hidden],.archive179-trigger [hidden]{display:none}
+#scene .archive179-trigger:focus-visible{outline:2px solid #ffc895;outline-offset:2px}
+#scene .archive179-trigger:active .archive179-label{transform:translateY(1px);filter:brightness(1.18)}
+.archive179-label,.archive179-label-fallback{position:absolute;display:block;left:74.375%;top:61.9658%;width:25.625%;height:auto;pointer-events:none}
+.archive179-label-fallback{color:#fff1da;background:#311524;font:700 clamp(12px,4cqi,17px)/1.4 "Kaisei Decol",serif;text-align:center}
+
+/* The empty dialogue layout must not intercept touches on the printed cassette. */
+.archive178-fx[data-phase=confirm]{z-index:4}
+
+/* Printed directional cue, not a second input. At rest its point sits under the delete ink. */
+#scene .archive178-fx[data-phase=confirm] .archive179-trigger:not([hidden])::after{
+ content:'';position:absolute;display:block;left:78%;top:93%;
+ width:clamp(27px,8.8cqi,38px);aspect-ratio:160/168;
+ background:url('art/archive180-pointer.webp') center/contain no-repeat;
+ pointer-events:none;transform-origin:72% 12%;
+}
+@media(prefers-reduced-motion:no-preference){
+ #scene .archive178-fx[data-phase=confirm] .archive179-trigger:not([hidden])::after{
+  animation:archive180-nudge 1.35s cubic-bezier(.24,.72,.35,1) 3;
+ }
+}
+@keyframes archive180-nudge{0%,55%,100%{transform:none}19%{transform:translate(-2px,4px) rotate(-3deg)}34%{transform:translate(1px,-2px)}}

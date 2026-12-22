@@ -2,6 +2,7 @@
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
 <script>
   // A true portrait viewport on desktops, not desktop CSS squeezed narrower.
   if (window.top === window && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -9,7 +10,7 @@
     location.replace(new URL('desktop.html' + location.search + location.hash, location.href));
   }
 </script>
-<meta name="game-build" content="2026-12-21-rev169-production-debug">
+<meta name="game-build" content="2026-12-21-rev181-night-opening-art">
 <title>可愛い配信者なら、何したっていいよね？！</title>
 <link rel="stylesheet" href="novel.css">
 <link rel="stylesheet" href="art-framing.css">
@@ -17,7 +18,7 @@
 <link rel="stylesheet" href="blocks.css">
 <link rel="stylesheet" href="title-supplied.css?v=146">
 <link rel="stylesheet" href="title-motion64.css">
-<link rel="stylesheet" href="debug-jump67.css?v=169">
+<link rel="stylesheet" href="debug-jump67.css?v=166">
 <link rel="stylesheet" href="battle-assets.css?v=shared-choices89">
 <link rel="stylesheet" href="prologue.css?v=art-map">
 <link rel="stylesheet" href="opening-progress.css">
@@ -53,15 +54,24 @@
 <script defer src="prologue-audio.js?v=141"></script>
 <script defer src="battle-voice.js?v=136"></script>
 <script defer src="rino-phrases79.js"></script>
-<script defer src="opening-audio.js?v=159"></script>
+<script defer src="opening-audio.js?v=179"></script>
 <script defer src="battle-launch.js?v=60"></script>
 <script defer src="decision.js?v=48"></script>
-<script defer src="debug-jump67.js?v=169"></script>
+<script defer src="debug-jump67.js?v=178"></script>
 <script defer src="stage-tap90.js?v=1"></script>
 <script defer src="cowshed104.js?v=155"></script>
 <script defer src="comment-audio160.js?v=160"></script>
 <script defer src="comment-finale121.js?v=168"></script>
-<script defer src="novel.js?v=154"></script>
+<script defer src="holiday170-voices.js?v=174"></script>
+<script defer src="holiday170.js?v=177"></script>
+<link rel="stylesheet" href="holiday170.css?v=176">
+<script defer src="holiday178.js?v=181"></script>
+<link rel="stylesheet" href="archive178-overlay.css?v=180">
+<script defer src="archive178-overlay.js?v=179"></script>
+<link rel="stylesheet" href="holiday178-night.css?v=178">
+<script defer src="holiday178-night.js?v=179"></script>
+<link rel="stylesheet" href="holiday178-story.css?v=179">
+<script defer src="novel.js?v=181"></script>
 <link rel="stylesheet" href="comment-finale121.css?v=162">
 <script defer src="title-compose.js?v=137"></script>
 <script defer src="title-motion64.js?v=136"></script>
@@ -70,7 +80,7 @@
 <link rel="stylesheet" href="rich-pip.css?v=voice67">
 <link rel="stylesheet" href="battle-gate.css?v=1">
 <link rel="stylesheet" href="fate-logo.css?v=59">
-<link rel="stylesheet" href="transition-cards.css?v=62">
+<link rel="stylesheet" href="transition-cards.css?v=176">
 <link rel="stylesheet" href="warehouse71.css?v=1">
 <link rel="stylesheet" href="morning.css?v=yui59">
 <link rel="stylesheet" href="collab50.css?v=backdrop81">
@@ -122,6 +132,13 @@
     </dialog>
   </section>
   <section id="scene" aria-label="配信・通知事故" hidden>
+    <aside id="holiday170-record" hidden>
+      <img class="holiday175-record-art" width="960" height="234" data-src="art/holiday175-archive.webp" alt="配信アーカイブ、昨夜 02:17、配信終了" draggable="false">
+      <div class="holiday175-record-fallback" hidden>
+        <p>配信アーカイブ</p>
+        <p><time datetime="02:17">昨夜 02:17</time>　<strong>配信終了</strong></p>
+      </div>
+    </aside>
     <img class="scene-art" id="scene-art" alt="" draggable="false">
     <figure id="hotel101-rotor" aria-label="ウィン、ウィンとモーター音がして丸いベッドが回る" hidden>
       <div class="hotel101-photo">

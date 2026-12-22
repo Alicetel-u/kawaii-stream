@@ -1,0 +1,41 @@
+/* Only the night broadcast gets this cast feed. The badge sheet is the same
+   illustrated set the audience wore during the comment battle; no new font. */
+#scene[data-holiday178-night] .h178-audience{
+ position:absolute;z-index:3;right:max(3.5%,env(safe-area-inset-right));bottom:var(--h178-dock,38%);max-width:93%;width:max-content;
+ margin:0;padding:0;pointer-events:none;user-select:none;-webkit-user-select:none;
+ font:700 clamp(12px,3.55vw,17px)/1.25 'Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,system-ui,sans-serif;
+}
+#scene[data-holiday178-night] .h178-audience[hidden]{display:none}
+#scene[data-holiday178-night] #comments{visibility:hidden;pointer-events:none}
+.h178-audience ul{list-style:none;width:100%;margin:0;padding:0;display:grid;gap:3px;justify-items:end}
+.h178-chat-row{
+ --accent:#f37fae;--badge:19px;
+ position:relative;box-sizing:border-box;display:flex;align-items:center;gap:5px;max-width:100%;min-width:0;min-height:26px;
+ padding:3px 11px 3px 6px;color:#fff6ef;isolation:isolate;
+ filter:drop-shadow(0 2px 1px #190a193f);animation:h178-chat-in .22s cubic-bezier(.21,.79,.25,1) both;
+}
+.h178-chat-row::before{
+ content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#172129f5,#17171ef0);
+ border-left:3px solid var(--accent);border-top:1px solid #f8e2ed6e;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%);
+}
+.h178-chat-row.is-first{min-height:31px;padding-right:13px;color:#261221;--badge:21px;font-size:1.055em}
+.h178-chat-row.is-first::before{background:linear-gradient(103deg,#ffe7e9,#fff6e5 83%,#fbcfd9);border-left-color:#ed3f84;border-top:2px solid #fff7f0}
+.h178-chat-row[data-fan="1"]{--accent:#86e7ec}.h178-chat-row[data-fan="2"]{--accent:#c9aff1}.h178-chat-row[data-fan="3"]{--accent:#ffca83}
+.h178-fan-badge{display:block;flex:none;width:var(--badge);height:var(--badge);background:url('part3/musou/assets/audience148.webp') 0 50%/400% 100% no-repeat}
+.h178-chat-row[data-fan="1"] .h178-fan-badge{background-position-x:33.333%}
+.h178-chat-row[data-fan="2"] .h178-fan-badge{background-position-x:66.667%}
+.h178-chat-row[data-fan="3"] .h178-fan-badge{background-position-x:100%}
+.h178-fan-name{font-size:.89em;color:var(--accent);font-weight:700;white-space:nowrap}
+.h178-chat-row.is-first .h178-fan-name{color:#943752}
+.h178-fan-line{font-size:inherit;line-height:1.24;white-space:normal;overflow-wrap:break-word;line-break:strict}
+.h178-audience-summary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.h178-audience.is-settled li{animation:none}
+@keyframes h178-chat-in{from{opacity:0;transform:translate(8px,4px)}to{opacity:1;transform:none}}
+@media(max-height:740px) and (orientation:portrait){
+ .h178-chat-row{min-height:24px}.h178-chat-row.is-first{min-height:28px}
+}
+@media(orientation:landscape){
+ #scene[data-holiday178-night] .h178-audience{left:max(2%,env(safe-area-inset-left));right:auto;bottom:max(14px,env(safe-area-inset-bottom));max-width:46%;font-size:clamp(12px,2.2vh,15px)}
+ .h178-audience ul{justify-items:start}
+}
+@media(prefers-reduced-motion:reduce){.h178-chat-row{animation:none}}
