@@ -42,7 +42,7 @@
    board(0,4365,15.6,6.1);board(1,4400,15.6,6.1);board(2,4436,15.6,6.1);
    return os.sort((x,y)=>x.x-y.x||x.id-y.id);
  }
- function rider(name,lane,x){return {name,lane,lanePos:lane,x,speed:BASE,grounded:true,height:0,vy:0,pitch:0,surfaceSlope:0,wheelie:0,wheelTime:0,airTime:0,airHold:0,airApex:0,airEntry:0,airBoost:false,airBroken:false,perfectBreak:false,settling:0,boosting:true,superAir:false,ramp:null,section:null,danger:false,warningAge:0,everDanger:false,spinRate:0,tumbling:false,slipLeft:0,inMud:false,crashLeft:0,crashDuration:0,crashProgress:0,crashSpin:0,crashAngle:0,crashReason:null,riderThrow:0,mashWait:0,invuln:0,heat:0,rearm:false,overheated:false,stun:0,boostKick:0,hits:0,crashes:0,jumps:0,cleanLandings:0,muds:0,bumps:0,contacts:0,_touched:new Set()};}
+ function rider(name,lane,x){return {name,lane,lanePos:lane,x,speed:BASE,grounded:true,height:0,vy:0,pitch:0,surfaceSlope:0,wheelie:0,wheelTime:0,airTime:0,airHold:0,airApex:0,airEntry:0,airBoost:false,airBroken:false,perfectBreak:false,settling:0,boosting:true,superAir:false,ramp:null,section:null,danger:false,warningAge:0,everDanger:false,spinRate:0,tumbling:false,slipLeft:0,inMud:false,crashLeft:0,crashDuration:0,crashProgress:0,crashSpin:0,crashAngle:0,crashReason:null,riderThrow:0,mashWait:0,invuln:0,landInvuln:0,heat:0,rearm:false,overheated:false,stun:0,boostKick:0,hits:0,crashes:0,jumps:0,cleanLandings:0,muds:0,bumps:0,contacts:0,_touched:new Set()};}
  function create(opt){let seed=Number.isFinite(opt)?opt:Number.isFinite(opt?.seed)?opt.seed:182;
    let S={},ai,carry,queue,signals,tapWas,tapQ,source,hills,gates;
    function refresh(){if(source!==S.objects){source=S.objects;hills=source.filter(o=>o.type==='ramp');gates=source.filter(o=>o.type!=='ramp');}}
@@ -64,7 +64,7 @@
      if(r.crashLeft||r.invuln>0)return false;
      r.crashes++;r.crashLeft=r.crashDuration=reason==="ram"?10:1.72;r.crashProgress=0;r.riderThrow=0;r.crashReason=reason;r.crashAngle=angle;r.crashSpin=angle;
      r.speed=Math.min(r.speed,13.5);r.mashWait=.065;r.stun=r.crashLeft;
-     r.danger=false;r.warningAge=0;r.wheelTime=r.wheelie=0;r.boosting=false;r.airBoost=false;r.tumbling=false;r.slipLeft=0;
+     r.danger=false;r.warningAge=0;r.wheelTime=r.wheelie=0;r.boosting=false;r.airBoost=false;r.tumbling=false;r.slipLeft=0;r.landInvuln=0;
      r.grounded=true;r.ramp=null;r.superAir=false;r.vy=0;r.height=terrain(r.x,r.lanePos).y;
      fire('crash',r,{...extra,reason,angle,duration:r.crashDuration});return true;
    }
@@ -79,7 +79,7 @@
    function solve(r,input,pace){
      const ox=r.x,oy=r.height;
      if(input.tap)pulse(r);if(input.lane&&!(r.crashReason==='ram'&&(r.crashLeft||r.invuln>.44)))steer(r,input.lane);
-     r.invuln=Math.max(0,r.invuln-H);r.mashWait=Math.max(0,r.mashWait-H);r.slipLeft=Math.max(0,r.slipLeft-H);
+     r.invuln=Math.max(0,r.invuln-H);r.landInvuln=Math.max(0,r.landInvuln-H);r.mashWait=Math.max(0,r.mashWait-H);r.slipLeft=Math.max(0,r.slipLeft-H);
      r.inMud=r.slipLeft>0;r.wheelTime=Math.max(0,r.wheelTime-H);
      if(!r.slipLeft)r.lanePos=toward(r.lanePos,r.lane,4.6*H);
      const crashed=r.crashLeft>0;
@@ -146,7 +146,7 @@
          const error=Math.abs(r.pitch-surf.slope);
          const crash=!r.airBroken&&r.everDanger&&r.warningAge>=.50&&r.pitch>1.59&&error>1.32;
          const safe=!crash;r.height=surf.y;r.vy=0;r.grounded=true;r.ramp=null;r.airBoost=false;
-         if(safe)r.cleanLandings++;
+         if(safe){r.cleanLandings++;if(r.name==='player')r.landInvuln=r.perfectBreak?1.35:.95;}
          fire('land',r,{stage:S.stage,final:!!r.section?.final,objectId:r.section?.id,grade:crash?'crash':r.perfectBreak?'perfect':'clean',manual:r.airBroken,clean:safe,kick:0,slope:surf.slope,angleError:error,super:r.superAir,airTime:r.airTime,apex:r.airApex});
          if(crash)trip(r,'overturn',r.pitch-surf.slope,{objectId:r.section?.id,super:r.superAir});
          if(crash)r.pitch=surf.slope;else r.settling=.55;r.tumbling=r.danger=r.everDanger=r.superAir=false;r.spinRate=r.airHold=0;
@@ -155,10 +155,10 @@
      if(!r.crashLeft)for(const o of gates){
        if(o.x>r.x+1.05)break;
        if(ox>o.x+o.w||r._touched.has(o.id)||Math.abs(r.lanePos-o.lane)>.41)continue;
-       if(o.type==='mud'&&r.grounded&&r.height<.75&&r.x>=o.x){r._touched.add(o.id);r.muds++;r.slipLeft=.52;r.inMud=true;r.lane=r.lanePos<.5?0:r.lanePos<1.5?1:2;fire('slip',r,{duration:r.slipLeft,objectId:o.id});}
+       if(o.type==='mud'&&r.grounded&&r.height<.75&&r.x>=o.x){if(r.name==='player'&&r.landInvuln>0)continue;r._touched.add(o.id);r.muds++;r.slipLeft=.52;r.inMud=true;r.lane=r.lanePos<.5?0:r.lanePos<1.5?1:2;fire('slip',r,{duration:r.slipLeft,objectId:o.id});}
        else if(o.type==='block'&&r.height<o.h+.15){
          r._touched.add(o.id);
-         if(r.name==='player'&&r.airBoost&&!r.grounded){
+         if(r.name==='player'&&((r.airBoost&&!r.grounded)||r.landInvuln>0)){
            fire('smash',r,{objectId:o.id});continue;
          }
          r.hits++;
