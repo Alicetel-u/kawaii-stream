@@ -6,6 +6,8 @@
   // Alternate outcomes have explicit labels, not implied sequential steps.
   const destinations=[
     ['第3章｜休日',[
+      [3,'race182-interstory-2','ステージ2中間ストーリー'],
+      [3,'race182-interstory-3','ステージ3中間ストーリー'],
       [3,'holiday182-race','コメントレース本戦'],
       [3,'holiday170-archive','翌朝・配信アーカイブ'],
       [3,'holiday170-noon','休日の始まり・昼の起床']
@@ -37,9 +39,12 @@
     ]]
   ];
   const allowedHost=host=>['127.0.0.1','localhost','kawaii-stream-qa.festivedrift128.chatgpt.site'].includes(host);
+  // The main-check Space is not on the QA host, so its wrapper opts in
+  // explicitly before the game scripts load. Production never sets this.
+  const debugEnabled=host=>allowedHost(host)||window.__KAWAII_DEBUG_JUMP__===true;
   const audioKey='kawaii-stream.audio-log82';
   let recent=[];
-  if(allowedHost(window.location?.hostname)){
+  if(debugEnabled(window.location?.hostname)){
     try{recent=JSON.parse(window.sessionStorage.getItem(audioKey)||'[]').slice(-48);}catch{}
     window.qaAudioLog82=(type,details={})=>{
       recent.push({type,...details});
@@ -60,7 +65,7 @@
   window.debugJump67Destinations=destinations;
   window.makeDebugJump67=({title,onJump,canJump=()=>true,game,onExit,onReturn,soundButton,
     hostname=window.location?.hostname, clock=()=>performance.now()}={})=>{
-    if(!allowedHost(hostname)||!title||typeof onJump!=='function')return null;
+    if(!debugEnabled(hostname)||!title||typeof onJump!=='function')return null;
     const doc=title.ownerDocument;
     if(!doc||title.querySelector('#debug-jump-corner'))return null;
     const elem=(tag,attrs={},content='')=>{

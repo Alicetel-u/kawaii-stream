@@ -1338,12 +1338,26 @@
 
   debugJump67=browserClock&&window.makeDebugJump67?.({
     soundButton:by('game-sound'),onReturn:()=>navigate('title'),
-    title:by('title'),game:by('game'),canJump:(c,k)=>reviewAllows(c,k)&&Object.hasOwn(packs[c]?.states||{},k),
+    title:by('title'),game:by('game'),
+    canJump:(c,k)=>/^race182-interstory-[23]$/.test(k)
+      ?c===3&&Object.hasOwn(packs[3]?.states||{},'holiday182-race')
+      :reviewAllows(c,k)&&Object.hasOwn(packs[c]?.states||{},k),
     onJump(c,k){
-      if(current!=='title'||by('title').inert||!reviewAllows(c,k)||!Object.hasOwn(packs[c]?.states||{},k))return false;
+      const interstory=/^race182-interstory-([23])$/.exec(k);
+      const target=interstory?'holiday182-race':k;
+      if(current!=='title'||by('title').inert||!reviewAllows(c,target)||!Object.hasOwn(packs[c]?.states||{},target))return false;
       debugRun67=true;debugJump67?.setActive?.(true);
-      chapter=c;checkpointSubs=c===3&&(window.isHoliday170?.(k)||window.isHoliday178?.(k)||window.isHoliday182?.(k))?22000+(packs[2].states['cow121-signoff']?.gain||0):10000+(c-1)*12000;subs=checkpointSubs;dayChoice=null;finished=false;applied.clear();
-      battleVoice?.ready(false);openingAudio?.ready();if(k==='holiday182-race')window.unlockRace182?.();navigate(k);
+      chapter=c;checkpointSubs=c===3&&(window.isHoliday170?.(target)||window.isHoliday178?.(target)||window.isHoliday182?.(target))?22000+(packs[2].states['cow121-signoff']?.gain||0):10000+(c-1)*12000;subs=checkpointSubs;dayChoice=null;finished=false;applied.clear();
+      battleVoice?.ready(false);openingAudio?.ready();if(target==='holiday182-race')window.unlockRace182?.();navigate(target);
+      if(interstory){
+        const stage=Number(interstory[1]);let tries=0;
+        const show=()=>{
+          if(current!=='holiday182-race')return;
+          if(race182Run?.debugInterstory?.(stage))return;
+          if(++tries<20)setTimeout(show,100);
+        };
+        show();
+      }
     },
     onExit(){if(debugRun67)navigate('title');}
   });

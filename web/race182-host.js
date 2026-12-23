@@ -278,6 +278,14 @@
   }
   doc.addEventListener('visibilitychange',settle);w?.addEventListener('pagehide',park);w?.addEventListener('pageshow',unpark);doc.addEventListener('freeze',park);doc.addEventListener('resume',unpark);
   settle();
-  return {destroy:teardown,stopAudio,snapshot(){return race?.snapshot?.();}};
+  return {destroy:teardown,stopAudio,snapshot(){return race?.snapshot?.();},
+   debugInterstory(stage){
+    if(destroyed||!window.Race182Interstory?.show)return false;
+    stopMotor();race?.pause?.('interstory');
+    window.Race182Interstory.show({host,stage,lead:1,onDone(){
+      if(destroyed)return;syncMusic?.();race?.resume?.('interstory');
+    }});
+    return true;
+   }};
  };
 })();
