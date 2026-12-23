@@ -266,10 +266,7 @@
      else if(onInterStory)onInterStory({...info,onDone:done});
      else done();
     },
-    onFinish(result){if(destroyed)return;
-     if(result?.won&&window.Race182Interstory?.showFinale){
-      window.Race182Interstory.showFinale({host:game,onDone(){if(!destroyed){teardown();onFinish(result);}}});
-     }else{teardown();onFinish(result);}},
+    onFinish(result){if(destroyed)return;teardown();onFinish(result);},
     onError(error){window.qaAudioLog82?.('コメントレース読み込み失敗',{message:String(error)});teardown();onError?.(error);}
    });
   }catch(e){teardown();throw e;}

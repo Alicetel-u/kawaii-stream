@@ -116,7 +116,7 @@ function mount(a,b){
 
  if(e.type==='contact'&&e.fromBehind){dustBurst(8,'#e0b795');requestRadio('もち','タイヤ、当たったｗ',2)}
  }
- function update(dt){if(mode==='anger'){angerAge+=dt;if(angerAge>=.82&&!delivered){delivered=true;cfg.onFinish?.(finishResult)}return}paintClock+=dt;if(mode==='countdown'){dt=clock(dt);if(mode==='countdown')return}if(mode==='finish'){finishAge+=dt;if(finishAge>1.28&&celebrated===0){celebrated=1;cue('');announce('レース結果')}if(finishAge>=3.45&&!delivered){delivered=true;cfg.onFinish?.(finishResult)}return}if(mode!=='race')return;
+ function update(dt){if(mode==='anger'){angerAge+=dt;if(angerAge>=.82&&!delivered){delivered=true;cfg.onFinish?.(finishResult)}return}paintClock+=dt;if(mode==='countdown'){dt=clock(dt);if(mode==='countdown')return}if(mode==='finish'){finishAge+=dt;if(finishAge>1.28&&celebrated===0){celebrated=1;cue('');announce('レース結果')}if(finishAge>=4.85&&!delivered){delivered=true;cfg.onFinish?.(finishResult)}return}if(mode!=='race')return;
  lastInput={tap:tapEdges>0,lane:laneEdges.shift()||0};
  if(dt>0&&tapEdges>0)tapEdges--;const es=engine.step(dt,lastInput)||[];S=engine.state;
  driveWasActive=true;cfg.onDrive?.({speed:S.player.speed,maxSpeed:S.airTop||g.CommentRaceEngine.maxSpeed||80.4,throttle:true,turbo:!!S.player.airBoost,brake:false,airborne:!S.player.grounded,disabled:!!S.player.crashLeft,racing:true});
@@ -913,7 +913,6 @@ function mount(a,b){
   c.restore();
  }
  function spawnGoalFirework(fx,fy,pal,delay){
-  if(reduced)return;
   const pts=[],n=22,isHeart=pal===0||pal===2;
   const cols=pal===0?['#ff5ca8','#fff3a6','#ffffff','#ff9fd0']:pal===1?['#7efdf2','#ffffff','#ffe37a','#ff78be']:['#ffe169','#ff5ca8','#82fff6','#ffffff'];
   for(let i=0;i<n;i++){
@@ -930,7 +929,6 @@ function mount(a,b){
   goalFireworks.push({x:fx,y:fy,age:-delay,life:1.18,rad:Math.min(w,h)*(.20+(pal%2)*.05),pts});
  }
  function spawnGoalCannons(won){
-  if(reduced)return;
   const cols=won?['#ff599e','#ffe26e','#7efdf2','#ffffff','#ff99cc','#ffd060']:['#7efdf2','#ffffff','#ff88be','#d6e6ff'];
   const cnt=won?76:42;
   for(let i=0;i<cnt;i++){
@@ -986,7 +984,6 @@ function mount(a,b){
   c.restore();
  }
  function drawGoalParticles(dt){
-  if(reduced)return;
   // Fireworks
   if(goalFireworks.length){
    c.save();c.globalCompositeOperation='lighter';
@@ -1036,9 +1033,10 @@ function mount(a,b){
   if(mode!=='finish')return;
   const won=!!finishResult?.won,t=finishAge;
   // Trigger bonus firework bursts during the celebration
-  if(won&&!reduced){
+  if(won){
    if(goalBurstAt===0&&t>=1.22){goalBurstAt=1;spawnGoalCannons(true);spawnGoalFirework(w*.24,h*.20,2,0);spawnGoalFirework(w*.76,h*.18,0,.14)}
    else if(goalBurstAt===1&&t>=2.15){goalBurstAt=2;spawnGoalFirework(w*.50,h*.15,1,0);spawnGoalFirework(w*.20,h*.32,0,.18);spawnGoalFirework(w*.80,h*.30,2,.30)}
+   else if(goalBurstAt===2&&t>=3.25){goalBurstAt=3;spawnGoalCannons(true);spawnGoalFirework(w*.28,h*.18,0,0);spawnGoalFirework(w*.72,h*.16,2,.16);spawnGoalFirework(w*.50,h*.30,1,.32)}
   }
   // Phase 1: Explosive on-track GOAL!! impact (0.0s .. 1.38s)
   if(t<1.42){
@@ -1255,7 +1253,7 @@ function mount(a,b){
  function pause(reason='host'){reasons.add(reason);clearControls();inactiveDrive();last=0}
  function resume(reason='host'){reasons.delete(reason);last=0}
  function snapshot(){const boundaries=bounds(),age=activeStage>1?S.time-stageAt:-1,pickups=boundaries.slice(1,-1).map((metres,i)=>({stage:i+2,metres,x:mapX(metres),remaining:metres-S.player.x,approach:cap((30-metres+S.player.x)/30,0,1)})),visibleGate=pickups.find(a=>a.remaining<=30&&a.x>=-w*.22&&a.x<=w+w*.12)||null;
- return{mode,transition:{age,gate:visibleGate,wipe:age>=0?cap(age/(reduced?.18:.55),0,1):0,logo:age>=0?cap(age/1.06,0,1):0,reduced},stage:activeStage,stageBounds:bounds().slice(),stageEntranceWidth:entranceWidth,stageEntrance:mode==='race'&&activeStage>1&&S.time-stageAt<1.06,controls:{device:controlMode,accelerating:!!S.player.airBoost,input:{...lastInput},pitch:S.player.pitch,guide:[ui.foot.textContent,ui.laneHelp.textContent,ui.tiltHelp.textContent],grounded:S.player.grounded,grade:landingGrade,crashLeft:S.player.crashLeft||0,danger:!!S.player.danger,slipLeft:S.player.slipLeft||0},anger:S.anger||0,maxAnger:S.maxAnger||5,reason:S.reason||finishResult?.reason||null,paused:blocked(),time:S.time,distance:S.player.x,length:S.distance,lane:S.player.lane,position:S.player.x>=S.rival.x?1:2,countdown:countIndex>=0?countdown[countIndex][0]:null,won:finishResult?.won??null,art:Object.keys(images),finished:delivered,jump:S.player.grounded?null:{super:!!S.player.superAir,height:S.player.height,vy:S.player.vy},presentation:{riderWidth:riderWidth(S.player,true),worldPx:worldScale(),heightPx:heightScale(),playerX:playerX(),horizon:horizon(),roadOffset:S.player.x*worldScale(),panoramaOffset:skyOffset(),landmarkX:mapX(200),lane0:roadY(0),lane1:roadY(1),lane2:roadY(2),fx:activeFx.length}}}
+ return{mode,transition:{age,gate:visibleGate,wipe:age>=0?cap(age/(reduced?.18:.55),0,1):0,logo:age>=0?cap(age/1.06,0,1):0,reduced},stage:activeStage,stageBounds:bounds().slice(),stageEntranceWidth:entranceWidth,stageEntrance:mode==='race'&&activeStage>1&&S.time-stageAt<1.06,controls:{device:controlMode,accelerating:!!S.player.airBoost,input:{...lastInput},pitch:S.player.pitch,guide:[ui.foot.textContent,ui.laneHelp.textContent,ui.tiltHelp.textContent],grounded:S.player.grounded,grade:landingGrade,crashLeft:S.player.crashLeft||0,danger:!!S.player.danger,slipLeft:S.player.slipLeft||0},anger:S.anger||0,maxAnger:S.maxAnger||5,reason:S.reason||finishResult?.reason||null,paused:blocked(),time:S.time,distance:S.player.x,length:S.distance,lane:S.player.lane,position:S.player.x>=S.rival.x?1:2,countdown:countIndex>=0?countdown[countIndex][0]:null,won:finishResult?.won??null,art:Object.keys(images),finished:delivered,jump:S.player.grounded?null:{super:!!S.player.superAir,height:S.player.height,vy:S.player.vy},goalFx:{fireworks:goalFireworks.length,cannons:goalCannons.length,burst:goalBurstAt,finishAge},presentation:{riderWidth:riderWidth(S.player,true),worldPx:worldScale(),heightPx:heightScale(),playerX:playerX(),horizon:horizon(),roadOffset:S.player.x*worldScale(),panoramaOffset:skyOffset(),landmarkX:mapX(200),lane0:roadY(0),lane1:roadY(1),lane2:roadY(2),fx:activeFx.length}}}
  stats();draw(0);fic=g.requestAnimationFrame(frame);return{pause,resume,destroy,teardown:destroy,snapshot,element:el,interstoryPending:()=>interPending}
  }
  g.CommentRace=Object.freeze({mount});
