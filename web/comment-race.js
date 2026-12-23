@@ -98,7 +98,7 @@ function mount(a,b){
  if(e.type==='angerMax'){if(mode!=='race')return;mode='anger';angerAge=lastAngerDraw=0;finishResult={won:false,win:false,reason:'anger',anger:true,time:S.time,distance:S.player.x,position:S.player.x>=S.rival.x?1:2};clearControls();inactiveDrive();pulseAge=0;cue('');emit('angerMax',e);announce('怒りが限界！');return}
  if(e.type==='break'){if(p){breakFx=1;breakPerfect=!!e.perfect;spawnBreakBurst(breakPerfect);if(sector()===3&&e.perfect){domeBurst=Math.max(domeBurst,.75);spawnConfetti(10)}emit('break',e);announce(e.perfect?'ブレイク成功！':'姿勢を戻した');if(e.perfect)requestRadio('らむね','そのブレイク、神！',3)}return}
  if(e.type==='lane'){if(p)emit('lane',e);return}if(e.type==='pass'){const ahead=S.player.x>=S.rival.x;emit('pass',{...e,ahead});if(ahead){setNotice('PASS!');requestRadio('あずき','そこで前に出た！',2)}return}if(!p&&e.type==='crash'){emit('rivalCrash',e);requestRadio('もち','牛舎代表、ころんだ！？',3);return}
- if(e.type==='finish'){if(mode==='finish')return;const won=!!(e.won??S.won);finishResult={won,position:won?1:2,time:S.time,distance:S.distance};mode='finish';finishAge=0;clearControls();inactiveDrive();cut=0;triggerGoalCelebration(won);if(!images.goal)cue(won?'GOAL!!':'FINISH',won?'１位でゴール！':'牛舎先着！');else cue('');announce(won?'１位でゴール':'牛舎が先にゴール');emit('finish',finishResult);showFan('牛舎一同',won?'優勝だあああ！！　みるく最高！！':'牛舎が先にゴールした！',6);return}
+ if(e.type==='finish'){if(mode==='finish')return;const won=!!(e.won??S.won);finishResult={won,position:won?1:2,time:S.time,distance:S.distance};mode='finish';finishAge=0;clearControls();inactiveDrive();cut=0;triggerGoalCelebration(won);if(!images.goal)cue(won?'GOAL!!':'FINISH','');else cue('');announce(won?'ゴールした':'牛舎が先にゴール');emit('finish',finishResult);showFan('牛舎一同',won?'優勝だあああ！！　みるく最高！！':'牛舎が先にゴールした！',6);return}
  if(!p)return;emit(e.type,e);if(e.type==='mash'){guideKick=1;return}if(e.type==='danger'){announce('タップでブレイク！');return}if(e.type==='slip'){dustBurst(12,'#dfc8aa');requestRadio('もち','今、タイヤ滑った！？',3)}
  if(e.type==='crash'){landingGrade='crash';landPulse=.96;hitPulse=.9;dustBurst(20,'#efcda1');requestRadio('もち','うわ、ひっくり返った！',6)}
  if(e.type==='launch'){superAir=!!e.super;ribbon=[];trailTick=0;worldBurst('launch',e);if(sector()===3&&e.super){domeBurst=Math.max(domeBurst,.7);spawnConfetti(10)}if(e.super)requestRadio('すず','えっ、そこまで飛ぶ！？',1);pulseAge=0}
@@ -1112,18 +1112,6 @@ function mount(a,b){
      }
      c.restore();
     }
-    // Crisp celebratory sub-ribbon underneath GOAL!!
-    if(t>.12){
-     const su=cap((t-.12)/.16,0,1),ss=reduced?1:mix(.6,1,1-Math.pow(1-su,3));
-     const ry=cy+baseH*.54+10,fs=cap(w*.052,16,24),subTxt=won?'★ １位でゴール!! ★':'２位フィニッシュ！';
-     const bw=Math.min(w*.82,fs*11.2),bh=fs*1.85;
-     c.save();c.globalAlpha=su*exitFade;c.translate(cx,ry);c.scale(ss,ss);
-     c.beginPath();c.roundRect(-bw*.5,-bh*.5,bw,bh,bh*.5);
-     c.fillStyle=won?'#21112e':'#142030';c.fill();
-     c.lineWidth=3;c.strokeStyle=won?'#ffe072':'#82fff6';c.stroke();
-     inkText(subTxt,0,1,fs,won?'#fff5c8':'#d8fbff',950);
-     c.restore();
-    }
    }
   }
   goalFlash=Math.max(0,goalFlash-dt*3.4);
@@ -1157,7 +1145,6 @@ function mount(a,b){
    }
   }
  }
- else{inkText(won?'１位':'２位',left+w*.5,h*.83,cap(w*.13,36,64),PAPER,950,'center');}
  if(won&&!reduced)for(let i=0;i<36;i++){const px=(i*61.7+Math.sin(i+finishAge*1.4)*18)%w,py=((i*67+finishAge*(42+i%4*15))%(h*.82));c.save();c.translate(px,py);c.rotate(finishAge*2+i);if(i%6===0)heart(0,0,5.2,0,i%12?'#ff66ab':'#ffe26e');else{c.fillStyle=i%4===0?PINK:i%4===1?GOLD:i%4===2?'#82fff6':'#faeacc';c.fillRect(-2,-4,3+(i%3),6+i%4)}c.restore()}
  c.restore();ui.cue.style.opacity=String(1-t);el.querySelector('.cr-fan').style.opacity=String(1-t);el.querySelector('.cr-bottom').style.opacity=String(1-t)
  }
