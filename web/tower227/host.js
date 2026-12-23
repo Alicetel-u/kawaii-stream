@@ -1,0 +1,78 @@
+(function(w){'use strict';
+w.applyTower227=packs=>{let st=packs[4]?.states;if(!st?.['room221-4'])return;for(let k of Object.keys(st))if(/^rush224-|^diamond222-|^run225-/.test(k))delete st[k];
+ st['room221-4'].next='tower227-live';const base={mode:'live',section:'tower227-live',speaker:'みるく',tower227:true,art:'holiday178-night',artAlt:'牛舎のみんなに呼びかけるみるく',music:'stream'};
+ st['tower227-live']={...base,cut:'live',line:'牛舎ちゃん！ 今日は、この塔をぜーんぶぶっ壊しちゃうよ！',displayLines:['牛舎ちゃん！','今日は、この塔をぜーんぶ','ぶっ壊しちゃうよ！'],chat:[['すず','デカい塔きた！'],['もち','一緒にぶっ壊そー！']],voice:'tower227-live',next:'tower227-play'};
+ st['tower227-play']={...base,line:'',cut:false,towerGame:true,music:'commentBattle'};
+ st['tower227-win']={...base,cut:false,art:'tower227-win',artAlt:'宝石を抱えて笑うみるく',line:'やったあ！ 全部ぶっ壊しちゃった！ 牛舎ちゃん、応援ありがと♡',displayLines:['やったあ！','全部ぶっ壊しちゃった！','牛舎ちゃん、応援ありがと♡'],voice:'tower227-win',chat:[['ねむポテ','全部壊したｗｗｗ'],['こむぎ','おめでとう！']],next:'title'};
+ st['tower227-lose']={...base,cut:false,art:'race182-lose',artAlt:'悔しがるみるく',line:'あーっ、時間切れ！ もう一回、行くよ！',displayLines:['あーっ、時間切れ！','もう一回、行くよ！'],voice:'tower227-lose',chat:[['もち','今度こそ！'],['すず','支柱から狙おう']],next:'tower227-play'};
+};
+const sf={
+ fire:['part3/survival/sound/slash.mp3',.54],glass:['part3/survival/shatter-mix12.mp3',.93],metal:['audio/decision48/answer-hit.mp3',.83],clank:['diamond222/ball.mp3',.68],metalDrop:['diamond222/pocket.mp3',.61],
+ crack:['audio/heart97/monument-shatter97.mp3',.86],thud:['audio/decision48/answer-hit.mp3',.7],
+ smash:['part3/survival/shatter-mix12.mp3',.9],chargeReady:['part3/survival/sound/charged.mp3',.81],chargeMax:['part3/race/assets/perfect197.wav',.82],blast:['audio/decision48/answer-hit.mp3',.94],
+ voiceFirst:['audio/tower230/first.mp3',.92],voiceChain:['audio/tower230/chain.mp3',.92],voiceFinal:['audio/tower230/final.mp3',.92],voiceCharge:['audio/tower230/charge.mp3',.92],voiceBomb:['audio/tower230/bomb.mp3',.92],core:['part3/race/assets/perfect197.wav',.88],
+ chain:['part3/race/assets/perfect197.wav',.64],finish:['part3/race/assets/perfect197.wav',.86],clear:['part3/survival/sound/phase.mp3',.72],stage:['audio/round74/start-up76.mp3',.45],lose:['part3/survival/sound/hit.mp3',.62]
+};
+w.makeTower227Host=({game,isMuted,audioContext,syncMusic,onFinish})=>{
+ let root=document.createElement('section');root.id='tower227';root.tabIndex=0;root.setAttribute('role','application');root.setAttribute('aria-label','みるくタワーブレイク。塔の物体をタップで撃つ、長押しして離すと強攻撃。爆弾と物理連鎖で全3会場を破壊');let cv=document.createElement('canvas');cv.setAttribute('aria-label','全画面の塔破壊ゲーム');let o=document.createElement('output');o.setAttribute('aria-live','polite');root.append(cv,o);game.append(root);
+ let rect=cv.getBoundingClientRect(),H=Math.max(640,Math.min(980,rect.height/Math.max(1,rect.width)*390)),draw=w.Tower227Draw.init(cv,matchMedia('(prefers-reduced-motion: reduce)').matches),tower=w.Tower227.make(H,ev),s=tower.s,ro=new ResizeObserver(draw.resize);ro.observe(cv);
+ let closed=false,live=false,raf=0,last=0,held=null,bank=new Map(),bus=null,sources=new Set(),players=new Set(),soundsAt=new Map(),spoken=new Set(),voiceUntil=-99,voiceQueue=null,impactQueue=-99;
+ function paused(){return document.hidden||!!document.querySelector('#qa-settings-panel')?.open;}
+ function prime(){let ctx=audioContext?.();if(!ctx||closed)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});if(bus===ctx)return;bus=ctx;for(let [k,[url]] of Object.entries(sf)){fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&ctx.decodeAudioData(a)).then(b=>{if(b&&!closed)bank.set(k,b)}).catch(()=>{});}}
+ function play(k,pitch=1,vol=1,len=.35,interval=.07){
+  if(closed||paused()||isMuted()||s.t-(soundsAt.get(k)||-99)<interval)return;let v=sf[k],b=bank.get(k);if(!v)return;soundsAt.set(k,s.t);
+  if(bus?.state==='running'&&b){if(sources.size>7&&!['core','clear','finish','chain','blast'].includes(k)&&!k.startsWith('voice'))return;let n=bus.createBufferSource(),g=bus.createGain();n.buffer=b;n.playbackRate.value=pitch;n.connect(g);g.connect(bus.destination);sources.add(n);n.onended=()=>{sources.delete(n);n.disconnect();g.disconnect();};let t=bus.currentTime+.003,end=Math.min(len,b.duration);g.gain.setValueAtTime(v[1]*vol,t);g.gain.setValueAtTime(v[1]*vol,t+Math.max(0,end/pitch-.055));g.gain.linearRampToValueAtTime(0,t+end/pitch);n.start(t,0,end);}
+  else{if(players.size>=4&&!['core','clear','finish','blast'].includes(k)&&!k.startsWith('voice'))return;let a=new Audio(v[0]);a.volume=v[1]*vol;a.playbackRate=pitch;players.add(a);let stop=()=>{if(players.delete(a)){a.pause();}};a.onended=a.onerror=stop;a.play().then(()=>setTimeout(stop,len*1000/pitch)).catch(stop);}
+ }
+ function speakOnce(key,voice,len){
+  if(spoken.has(key))return;spoken.add(key);if(s.t>=voiceUntil){play(voice,1,1,len,.75);voiceUntil=s.t+len+.15;}
+  else voiceQueue={voice,len,until:s.t+1.7};
+ }
+ function react(name,text){draw.comment(name,text,s.t);}
+ function updateEffects(){
+  if(impactQueue>=0&&s.t>=impactQueue){impactQueue=-99;play('blast',.79,.74,.24,.12);}
+  if(voiceQueue){if(s.t>voiceQueue.until)voiceQueue=null;else if(s.t>=voiceUntil){let q=voiceQueue;voiceQueue=null;play(q.voice,1,1,q.len,.75);voiceUntil=s.t+q.len+.15;}}
+ }
+ function ev(k,d){
+  const cutin=draw.ev(k,d);root.dataset.action=k;if(cutin){play('chain',1.08,.78,.44,.7);react('ねむポテ','気持ちよすぎｗ');speakOnce('chain','voiceChain',1.7);}
+  if(k==='chargeReady')play('chargeReady',1,.92,.32,.25);
+  if(k==='chargeMax'){play('chargeMax',1.04,.82,.28,.6);speakOnce('charge','voiceCharge',1.8);}
+  if(k==='explosion'){play('blast',d.source==='bomb'?.68:.82,1,.40,.14);play('glass',.91,.72,.35,.14);if(d.source==='bomb'){react('こむぎ','爆弾きたー！');speakOnce('bomb','voiceBomb',1.6);}}
+  if(k==='fire'){play('fire',d.charge>0?.82:1.09,1,d.charge>0?.31:.20,.07);if(d.charge>0)play('metal',.90,.72,.22,.12);}
+  if(k==='strike'&&d.strong){if(d.mat==='glass'){play('glass',1.20,.83,.20,.075);}else{play('metal',.83,.87,.24,.09);if(d.mat==='steel'||d.mat==='orb'||d.mat==='crown')play('clank',1.05,.74,.22,.115);}}
+  if(k==='break'){
+   let pitch=1+Math.min(10,s.combo)*.028;
+   play('glass',pitch,d.mat==='glass'?1:.78,.38,.06);if(impactQueue<0)impactQueue=s.t+.065;
+   if(d.mat!=='glass'){play('metal',.76+Math.min(6,s.combo)*.022,.82,.31,.075);play('metalDrop',.87,.75,.30,.12);}
+   if(d.cause==='finish-wave'||d.core||d.w*d.h>5000)play('crack',.91,.80,.43,.15);
+   if(!spoken.has('first')){react('すず','うおっ、崩れた！');speakOnce('first','voiceFirst',1.8);}
+   if(s.combo>=3)o.textContent=s.combo+'連鎖！';
+  }
+  if(k==='collision'&&d.force>3.2){play('thud',d.force>6?.73:.96,Math.min(.92,.2+d.force*.065),.28,.085);if((d.mat==='steel'||d.mat==='orb')&&d.force>4.3)play('clank',.88,.67,.20,.13);}
+  if(k==='core')play('core',.93,1,.5,.16);
+  if(k==='finishStart'){play('finish',.91,1,.55,.3);o.textContent='ファイナルブレイク！';if(s.stage===2&&s.section===1){react('もち','全部いけー！');speakOnce('final','voiceFinal',1.9);}}
+  if(k==='clear'){play('clear',1,.92,.62,.3);play('smash',.76,.88,.43,.12);o.textContent='塔を破壊！';}
+  if(k==='stage'){play('stage',1.15,.87,.35,.12);}
+  if(k==='ready'){o.textContent=w.Tower227.JP[s.stage]+' '+(s.section?'奥の塔':'前の塔');if(!s.section&&s.stage>0)react('すず',s.stage===1?'次の塔デカい！':'ラスト、いけー！');}
+  if(k==='victory'){play('clear',1.08,.95,.65,.25);play('core',1.05,.85,.60,.25);o.textContent='全塔破壊！ '+s.score+'点';}
+  if(k==='lose'){play('lose',.82,.9,.4);o.textContent='時間切れ';}
+ }
+ function point(e){let b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*390/b.width,y:(e.clientY-b.top)*H/b.height};}
+ function down(e){if(closed||held!==null||e.isPrimary===false||e.button>0||paused())return;prime();syncMusic?.();held=e.pointerId;try{root.setPointerCapture(e.pointerId)}catch{}let p=point(e);if(live)tower.press(p.x,p.y);e.preventDefault();}
+ function move(e){if(held===e.pointerId&&live){let p=point(e);tower.move(p.x,p.y);e.preventDefault();}}
+ function up(e){if(e.pointerId!==held)return;held=null;tower.release();e.preventDefault();}
+ function cancel(){held=null;tower.cancel();}
+ function kb(e){if(!['Space','Enter'].includes(e.code)||e.repeat||paused()||closed)return;e.preventDefault();if(e.type==='keydown'&&held===null){held='kb';prime();syncMusic?.();let a=tower.world.items.find(a=>!a.dead);if(live&&a)tower.press(a.b.position.x,a.b.position.y);}else if(e.type==='keyup'&&held==='kb'){held=null;tower.release();}}
+ function mute(){impactQueue=-99;voiceQueue=null;for(let n of sources){try{n.stop()}catch{}}sources.clear();for(let a of players)a.pause();players.clear();}
+ function vis(){if(paused()){cancel();mute();}last=0;}
+ root.addEventListener('pointerdown',down);root.addEventListener('pointermove',move);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',cancel);root.addEventListener('lostpointercapture',cancel);root.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('keydown',kb);document.addEventListener('keyup',kb);document.addEventListener('visibilitychange',vis);
+ function frame(t){if(closed)return;let dt=last?Math.min(.16,Math.max(0,(t-last)/1000)):0;last=t;if(live&&!paused()){
+   tower.advance(dt);updateEffects();draw.render(tower);
+   Object.assign(root.dataset,{stage:s.stage+1,section:s.section+1,phase:s.phase,clock:s.t.toFixed(3),stageClock:s.stageT.toFixed(2),shots:s.shots,hits:s.hits,misses:s.misses,broken:s.broken,fallBroken:s.fallBroken,remaining:tower.world.items.filter(a=>!a.dead).length,cores:s.cores,combo:s.combo,peak:s.peak,score:s.score,rotation:s.maxAngle.toFixed(3),progress:Math.floor(s.brokenWeight/tower.world.total*100),finishing:s.finishing?'yes':'no',finishBroken:s.finishBroken,ejected:s.ejected,finishStarts:s.finishStarts,chargedShots:s.chargedShots,bombs:s.bombs,bombBroken:s.bombBroken,blastHits:s.blastHits,chargeProgress:(s.charge?.p||0).toFixed(3),comment:draw.commentActive(s.t),cutin:draw.cutinActive(s.t)&&s.phase==='play'?'yes':'no'});
+   if((s.phase==='won'&&s.phaseT>1.40)||(s.phase==='lost'&&s.phaseT>1.25)){onFinish(s.phase==='won'?'win':'lose');return;}
+ }raf=requestAnimationFrame(frame);}
+ prime();w.Tower227Draw.preload().then(()=>{if(closed)return;live=true;last=0;play('stage',1,.9,.42);o.textContent='スタート！';});raf=requestAnimationFrame(frame);
+ return{stopAudio:mute,destroy(){if(closed)return;closed=true;cancelAnimationFrame(raf);mute();ro.disconnect();document.removeEventListener('keydown',kb);document.removeEventListener('keyup',kb);document.removeEventListener('visibilitychange',vis);root.remove();}};
+};
+})(window);
+
