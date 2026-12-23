@@ -81,13 +81,13 @@
  function warmCue(key){
   prepareBuffer(key);
   if(warm.has(key)||typeof Audio!=='function')return;
-  const [src,volume]=soundMap[key],clip=new Audio(src);
+  const [src,volume]=soundMap[key],clip=new Audio((window.__RACE_ASSETS__||{})[src]||src);
   clip.preload='auto';clip.volume=volume;warm.set(key,clip);
  }
  window.prewarmRace182=()=>{
   if(typeof Audio!=='function'||navigator.connection?.saveData||/^(?:slow-)?2g$/.test(navigator.connection?.effectiveType||''))return;
   unlock();for(const key of Object.keys(soundMap))warmCue(key);
-  for(const name of ['rider183','rival','skyline184','asphalt184','cutin184','ramp184','barrier184','boost184']){const a=new Image();a.src='part3/race/assets/race-'+name+'.webp';}
+  for(const name of ['rider183','rival','skyline184','asphalt184','cutin184','ramp184','barrier184','boost184']){const a=new Image();const _pp='part3/race/assets/race-'+name+'.webp';a.src=(window.__RACE_ASSETS__||{})[_pp]||_pp;}
  };
  window.makeRace182Host=({game,isMuted,syncMusic,onAngerMax,onFinish,onError,onInterStory})=>{
   if(!game?.ownerDocument||typeof window.CommentRace?.mount!=='function')return null;
@@ -134,7 +134,7 @@
     }}catch{}
    }
    if(!motor&&typeof Audio==='function'){
-    const clip=bank.get('boost')||new Audio(soundMap.boost[0]);const obj={clip,rate:0,level:0};
+    const clip=bank.get('boost')||new Audio((window.__RACE_ASSETS__||{})[soundMap.boost[0]]||soundMap.boost[0]);const obj={clip,rate:0,level:0};
     try{clip.loop=true;clip.preservesPitch=false;clip.webkitPreservesPitch=false;clip.playbackRate=rpm;clip.volume=level;
      if(clip.readyState>=1)clip.currentTime=.353;motor=obj;clip.play().catch(()=>{if(motor===obj){stopMotor();nextMotorTry=performance.now()+800;}});
     }catch{stopMotor();nextMotorTry=now+800;return;}
@@ -242,7 +242,7 @@
    }
    if(typeof Audio!=='function')return;
    const old=active.get(key);if(old){old.pause();active.delete(key);}
-   const src=soundMap[sample][0], clip=bank.get(sample)||new Audio(src);
+   const src=soundMap[sample][0], clip=bank.get(sample)||new Audio((window.__RACE_ASSETS__||{})[src]||src);
    clip.volume=volume;try{clip.playbackRate=rate;clip.preservesPitch=false;clip.currentTime=cut?.[0]||0;}catch{}active.set(key,clip);
    let tailTimer;const detach=()=>{if(tailTimer)clearTimeout(tailTimer);clip.removeEventListener('ended',clean);clip.removeEventListener('error',clean);};
    const clean=()=>{if(mediaClean.get(clip)!==detach)return;detach();mediaClean.delete(clip);if(active.get(key)===clip)active.delete(key);};
