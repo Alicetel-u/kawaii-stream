@@ -89,7 +89,7 @@
   unlock();for(const key of Object.keys(soundMap))warmCue(key);
   for(const name of ['rider183','rival','skyline184','asphalt184','cutin184','ramp184','barrier184','boost184']){const a=new Image();a.src='part3/race/assets/race-'+name+'.webp';}
  };
- window.makeRace182Host=({game,isMuted,syncMusic,onAngerMax,onFinish,onError})=>{
+ window.makeRace182Host=({game,isMuted,syncMusic,onAngerMax,onFinish,onError,onInterStory})=>{
   if(!game?.ownerDocument||typeof window.CommentRace?.mount!=='function')return null;
   const doc=game.ownerDocument, w=doc.defaultView;
   const host=doc.createElement('div');host.id='comment-race182';
@@ -259,7 +259,17 @@
   try{
    race=window.CommentRace.mount({host,assetBase:'part3/race/assets/',seed:182,
     isPaused:externalPause,onCue:cue,onDrive:drive,
-    onFinish(result){if(!destroyed){teardown();onFinish(result);}},
+    onInterStory(info){
+     stopMotor();
+     const done=mods=>{if(destroyed)return;info.applyModifiers?.(mods);syncMusic?.();info.resume?.();};
+     if(window.Race182Interstory?.show){window.Race182Interstory.show({host,stage:info.stage,lead:info.lead,onDone:done});}
+     else if(onInterStory)onInterStory({...info,onDone:done});
+     else done({});
+    },
+    onFinish(result){if(destroyed)return;
+     if(result?.won&&window.Race182Interstory?.showFinale){
+      window.Race182Interstory.showFinale({host:game,onDone(){if(!destroyed){teardown();onFinish(result);}}});
+     }else{teardown();onFinish(result);}},
     onError(error){window.qaAudioLog82?.('コメントレース読み込み失敗',{message:String(error)});teardown();onError?.(error);}
    });
   }catch(e){teardown();throw e;}

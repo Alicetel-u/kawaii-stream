@@ -69,7 +69,15 @@ function mount(a,b){
  if(countIndex!==at){countIndex=at;const [word,,sound]=countdown[at];if(sound==='go'){mode='race';goUntil=.61}cue('');announce(word);emit(sound,{phase:'start'})}
  return mode==='race'?Math.min(dt,Math.max(1/120,countBeat)):0}
  function requestRadio(name,msg,priority){if(!pendingRadio||pendingRadio.priority<priority)pendingRadio={name,msg,priority}}
- function event(e){const p=e.rider==='player';if(e.type==='stage'){enterSector(Number(e.stage),e);return}
+ const interDone=new Set();let interPending=0;
+ function event(e){const p=e.rider==='player';if(e.type==='stage'){const n=Number(e.stage);
+  if(cfg.onInterStory&&(n===2||n===3)&&!interDone.has(n)&&S.status==='racing'){
+   interDone.add(n);interPending=n;warmSector(n);pause('interstory');
+   try{cfg.onInterStory({stage:n,lead:S.lead,anger:S.anger,maxAnger:S.maxAnger,position:S.player.x>=S.rival.x?1:2,
+    applyModifiers:m=>engine.applyModifiers?.(m),
+    resume:()=>{interPending=0;enterSector(n,e);resume('interstory');}});}catch(_){interPending=0;enterSector(n,e);resume('interstory');}
+   return;}
+  enterSector(n,e);return}
  if(e.type==='heart'){
  pickup={time:S.time,x:mapX(e.sourceX),y:roadY(e.sourceLane)-riderWidth(S.rival,false)*.65};
  damageLeft=0;angerBump=1;emit('heart',e);announce('ハートで怒りがひとつ減った！');return}
@@ -113,7 +121,7 @@ function mount(a,b){
  lastInput={tap:tapEdges>0,lane:laneEdges.shift()||0};
  if(dt>0&&tapEdges>0)tapEdges--;const es=engine.step(dt,lastInput)||[];S=engine.state;
  driveWasActive=true;cfg.onDrive?.({speed:S.player.speed,maxSpeed:S.airTop||g.CommentRaceEngine.maxSpeed||80.4,throttle:true,turbo:!!S.player.airBoost,brake:false,airborne:!S.player.grounded,disabled:!!S.player.crashLeft,racing:true});
- raceAge+=dt;if(!finArtRequested&&S.player.x/S.distance>.61){finArtRequested=true;Promise.allSettled(['win','lose'].map(n=>load(n,0)))}for(const e of es){if(mode!=='race')break;event(e)}if(mode==='race'&&sector()!==activeStage)enterSector(sector());if(mode==='race'&&S.status==='gameover')event({type:'angerMax',anger:S.anger,reason:S.reason});if(mode==='anger')return;if(mode==='race'&&S.status==='finished')event({type:'finish',won:S.won});
+ raceAge+=dt;if(!finArtRequested&&S.player.x/S.distance>.61){finArtRequested=true;Promise.allSettled(['win','lose'].map(n=>load(n,0)))}for(const e of es){if(mode!=='race')break;event(e)}if(mode==='race'&&sector()!==activeStage&&!interPending)enterSector(sector());if(mode==='race'&&S.status==='gameover')event({type:'angerMax',anger:S.anger,reason:S.reason});if(mode==='anger')return;if(mode==='race'&&S.status==='finished')event({type:'finish',won:S.won});
  if(mode==='race'&&pendingRadio){if(S.time>=lastFeedbackAt+2&&S.time>=fanUntil){showFan(pendingRadio.name,pendingRadio.msg,2.15);lastFeedbackAt=S.time}pendingRadio=null}
  if(S.time>fanUntil){const seq=Math.floor(S.time/4.1);if(seq!==fanTick){fanTick=seq;const venue=radio190[activeStage],msg=venue&&seq%2?venue[Math.floor(seq/2)%venue.length]:cheers[seq%cheers.length];showFan(...msg,2.2)}}
  }
@@ -1249,7 +1257,7 @@ function mount(a,b){
  function resume(reason='host'){reasons.delete(reason);last=0}
  function snapshot(){const boundaries=bounds(),age=activeStage>1?S.time-stageAt:-1,pickups=boundaries.slice(1,-1).map((metres,i)=>({stage:i+2,metres,x:mapX(metres),remaining:metres-S.player.x,approach:cap((30-metres+S.player.x)/30,0,1)})),visibleGate=pickups.find(a=>a.remaining<=30&&a.x>=-w*.22&&a.x<=w+w*.12)||null;
  return{mode,transition:{age,gate:visibleGate,wipe:age>=0?cap(age/(reduced?.18:.55),0,1):0,logo:age>=0?cap(age/1.06,0,1):0,reduced},stage:activeStage,stageBounds:bounds().slice(),stageEntranceWidth:entranceWidth,stageEntrance:mode==='race'&&activeStage>1&&S.time-stageAt<1.06,controls:{device:controlMode,accelerating:!!S.player.airBoost,input:{...lastInput},pitch:S.player.pitch,guide:[ui.foot.textContent,ui.laneHelp.textContent,ui.tiltHelp.textContent],grounded:S.player.grounded,grade:landingGrade,crashLeft:S.player.crashLeft||0,danger:!!S.player.danger,slipLeft:S.player.slipLeft||0},anger:S.anger||0,maxAnger:S.maxAnger||5,reason:S.reason||finishResult?.reason||null,paused:blocked(),time:S.time,distance:S.player.x,length:S.distance,lane:S.player.lane,position:S.player.x>=S.rival.x?1:2,countdown:countIndex>=0?countdown[countIndex][0]:null,won:finishResult?.won??null,art:Object.keys(images),finished:delivered,jump:S.player.grounded?null:{super:!!S.player.superAir,height:S.player.height,vy:S.player.vy},presentation:{riderWidth:riderWidth(S.player,true),worldPx:worldScale(),heightPx:heightScale(),playerX:playerX(),horizon:horizon(),roadOffset:S.player.x*worldScale(),panoramaOffset:skyOffset(),landmarkX:mapX(200),lane0:roadY(0),lane1:roadY(1),lane2:roadY(2),fx:activeFx.length}}}
- stats();draw(0);fic=g.requestAnimationFrame(frame);return{pause,resume,destroy,teardown:destroy,snapshot,element:el}
+ stats();draw(0);fic=g.requestAnimationFrame(frame);return{pause,resume,destroy,teardown:destroy,snapshot,element:el,applyModifiers:m=>engine.applyModifiers?.(m),interstoryPending:()=>interPending}
  }
  g.CommentRace=Object.freeze({mount});
 })(window);
