@@ -261,10 +261,10 @@
     isPaused:externalPause,onCue:cue,onDrive:drive,
     onInterStory(info){
      stopMotor();
-     const done=mods=>{if(destroyed)return;info.applyModifiers?.(mods);syncMusic?.();info.resume?.();};
+     const done=()=>{if(destroyed)return;syncMusic?.();info.resume?.();};
      if(window.Race182Interstory?.show){window.Race182Interstory.show({host,stage:info.stage,lead:info.lead,onDone:done});}
      else if(onInterStory)onInterStory({...info,onDone:done});
-     else done({});
+     else done();
     },
     onFinish(result){if(destroyed)return;
      if(result?.won&&window.Race182Interstory?.showFinale){

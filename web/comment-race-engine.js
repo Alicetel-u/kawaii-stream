@@ -64,7 +64,7 @@
    let S={},ai,carry,queue,signals,tapWas,tapQ,source,hills,gates;
    function refresh(){if(source!==S.objects){source=S.objects;hills=source.filter(o=>o.type==='ramp');gates=source.filter(o=>o.type!=='ramp');}}
    function reset(n){if(Number.isFinite(n))seed=n;seed>>>=0;
-     Object.assign(S,{seed,objects:course(seed),time:0,player:rider('player',1,0),rival:rider('rival',0,7.4),distance:DIST,stage:1,stageBounds:STAGES,airTop:AIR_CAP[0],status:'racing',anger:0,heartStage:0,maxAnger:5,reason:null,finishTime:null,won:null,winner:null,lead:-7.4,modifiers:{},angerCarry:0,heartExtraLeft:0});
+     Object.assign(S,{seed,objects:course(seed),time:0,player:rider('player',1,0),rival:rider('rival',0,7.4),distance:DIST,stage:1,stageBounds:STAGES,airTop:AIR_CAP[0],status:'racing',anger:0,heartStage:0,maxAnger:5,reason:null,finishTime:null,won:null,winner:null,lead:-7.4});
      const roll=rng(seed^0xa9d9a);ai={roll,think:0,first:0,aim:0,airFor:.32,velocity:44.1+1.35*roll(),cruise2:44.25+3.8*roll(),ace:roll()<0.42,seen:-1,contactLock:false,leadSign:-1};
      carry=0;queue=[];signals=[];tapWas=false;tapQ=0;refresh();return S;}
    const fire=(type,r,detail)=>signals.push({...detail,type,rider:r.name,time:S.time,x:r.x,lane:r.lane});
@@ -113,8 +113,8 @@
      }
      const flying=!r.grounded;
      r.airBoost=flying&&!crashed;r.boosting=!crashed;
-     let target=crashed?14:r.name==='player'?BASE:(S.stage===1?ai.velocity:ai.cruise2)*(S.modifiers.enemySpeedMul||1)*(S.modifiers.rivalSlow||1);
-     if(r.airBoost){const stageCap=r.superAir?S.airTop:TOP;target=r.name==='player'?stageCap+(S.modifiers.playerAirBonus||0):Math.min(stageCap,(S.stage===1?74:S.stage===2?82:88))*(S.modifiers.enemySpeedMul||1)*(S.modifiers.rivalSlow||1);}
+     let target=crashed?14:r.name==='player'?BASE:S.stage===1?ai.velocity:ai.cruise2;
+     if(r.airBoost){const stageCap=r.superAir?S.airTop:TOP;target=r.name==='player'?stageCap:Math.min(stageCap,(S.stage===1?74:S.stage===2?82:88));}
      // The rival stays in the broadcast. Only longitudinal velocity is matched
      // at the edge; front wheel, lane, jump inputs, contacts and finish stay real.
      if(pace){
@@ -163,7 +163,7 @@
          const error=Math.abs(r.pitch-surf.slope);
          const crash=!r.airBroken&&r.everDanger&&r.warningAge>=.50&&r.pitch>1.59&&error>1.32;
          const safe=!crash;r.height=surf.y;r.vy=0;r.grounded=true;r.ramp=null;r.airBoost=false;
-         if(safe){r.cleanLandings++;if(r.name==='player')r.landInvuln=(r.perfectBreak?1.35:.95)+(S.modifiers.smashInvuln||0);}
+         if(safe){r.cleanLandings++;if(r.name==='player')r.landInvuln=r.perfectBreak?1.35:.95;}
          fire('land',r,{stage:S.stage,final:!!r.section?.final,objectId:r.section?.id,grade:crash?'crash':r.perfectBreak?'perfect':'clean',manual:r.airBroken,clean:safe,kick:0,slope:surf.slope,angleError:error,super:r.superAir,airTime:r.airTime,apex:r.airApex});
          if(crash)trip(r,'overturn',r.pitch-surf.slope,{objectId:r.section?.id,super:r.superAir});
          if(crash)r.pitch=surf.slope;else r.settling=.55;r.tumbling=r.danger=r.everDanger=r.superAir=false;r.spinRate=r.airHold=0;
@@ -172,7 +172,7 @@
      if(!r.crashLeft)for(const o of gates){
        if(o.x>r.x+1.05)break;
        if(ox>o.x+o.w||r._touched.has(o.id)||Math.abs(r.lanePos-o.lane)>.41)continue;
-       if(o.type==='mud'&&r.grounded&&r.height<.75&&r.x>=o.x){if(r.name==='player'&&r.landInvuln>0)continue;r._touched.add(o.id);r.muds++;r.slipLeft=.52*(S.modifiers.mudMul||1);r.inMud=true;r.lane=r.lanePos<.5?0:r.lanePos<1.5?1:2;fire('slip',r,{duration:r.slipLeft,objectId:o.id});}
+       if(o.type==='mud'&&r.grounded&&r.height<.75&&r.x>=o.x){if(r.name==='player'&&r.landInvuln>0)continue;r._touched.add(o.id);r.muds++;r.slipLeft=.52;r.inMud=true;r.lane=r.lanePos<.5?0:r.lanePos<1.5?1:2;fire('slip',r,{duration:r.slipLeft,objectId:o.id});}
        else if(o.type==='block'&&r.height<o.h+.15){
          r._touched.add(o.id);
          if(r.name==='player'&&((r.airBoost&&!r.grounded)||r.landInvuln>0)){
@@ -180,7 +180,7 @@
            fire('smash',r,{objectId:o.id,chain:r.smashChain,stage:S.stage});continue;
          }
          r.hits++;
-         if(r.name==='player'){const every=S.modifiers.angerEvery||1;S.angerCarry++;if(S.angerCarry>=every){S.angerCarry=0;S.anger=Math.min(S.maxAnger,S.anger+1);}}
+         if(r.name==='player')S.anger=Math.min(S.maxAnger,S.anger+1);
          fire('comment',r,{objectId:o.id,label:o.label,anger:S.anger,maxAnger:S.maxAnger});
          if(r.name==='player'&&S.anger===S.maxAnger){
            S.status='gameover';S.reason='anger';S.won=false;S.winner=null;
@@ -225,16 +225,16 @@
        ai.contactLock=true;
        p.contacts++;fire('contact',p,{other:r.name,fromBehind:gap>=0});
        trip(r,'ram',.64,{other:p.name});
-       if(S.anger>0&&!S.modifiers.noHeart&&(S.heartStage!==S.stage||S.heartExtraLeft>0)){
-         if(S.heartStage===S.stage)S.heartExtraLeft--;S.heartStage=S.stage;S.anger=Math.max(0,S.anger-(S.modifiers.heartHeal||1));
+       if(S.anger>0&&S.heartStage!==S.stage){
+         S.heartStage=S.stage;S.anger--;
          fire('heart',p,{stage:S.stage,anger:S.anger,sourceX:r.x,sourceLane:r.lanePos});
        }
      }
      S.lead=p.x-r.x;
-     // Stage gate: host may pause for the inter-story (no countdown on
-     // resume). Position, anger and AI are kept; stage modifiers expire here.
+     // Stage gate: host may pause for the inter-story (scene art + lines
+     // only, no countdown on resume). Position, anger and AI are kept.
      while(S.stage<3&&p.x>=STAGES[S.stage]){
-       const from=S.stage;S.stage++;S.airTop=AIR_CAP[S.stage-1];S.modifiers={};S.angerCarry=0;S.heartExtraLeft=0;
+       const from=S.stage;S.stage++;S.airTop=AIR_CAP[S.stage-1];
        fire('stage',p,{stage:S.stage,from,start:STAGES[from],end:STAGES[S.stage],anger:S.anger});
      }
      if(Math.abs(S.lead)>1.4){const sign=Math.sign(S.lead);if(ai.leadSign!==sign){fire('pass',sign>0?p:r,{});ai.leadSign=sign;}}
@@ -249,11 +249,7 @@
      if(input?.tap&&!tapWas)tapQ=Math.min(2,tapQ+1);tapWas=!!input?.tap;carry+=Math.min(.25,dt);
      while(carry+1e-10>=H&&S.status==='racing'){carry-=H;tick({tap:tapQ>0,lane:queue.shift()||0});if(tapQ)tapQ--;}
      return signals;}
-   function applyModifiers(m){if(!m)return S.modifiers;S.modifiers={...S.modifiers,...m};
-     if(m.angerDelta)S.anger=Math.max(0,Math.min(S.maxAnger,S.anger+m.angerDelta));
-     if(m.heartExtra)S.heartExtraLeft=(S.heartExtraLeft||0)+m.heartExtra;
-     return S.modifiers;}
-   reset(seed);return {state:S,step,reset,applyModifiers};
+   reset(seed);return {state:S,step,reset};
  }
  return {create,distance:DIST,stageBounds:STAGES,tick:H,baseSpeed:BASE,maxSpeed:TOP,stageAirSpeeds:AIR_CAP};
 });
