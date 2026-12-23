@@ -94,7 +94,7 @@
   function renderBeat(){
    const b=beats[i];if(!b)return showChoices();
    root.classList.toggle('ri-dim',!!b.dim);
-   if(b.art){const src='art/'+b.art+'.webp';if(!(img.src||'').endsWith(src)){img.src=src;img.alt=b.alt||'配信中のみるく';img.classList.remove('ri-slide');void img.offsetWidth;img.classList.add('ri-slide');}img.hidden=false;}
+   if(b.art){const src=(window.RACE182_INTERSTORY_ART||{})[b.art]||('art/'+b.art+'.webp');if(img.dataset.art!==b.art){img.dataset.art=b.art;img.src=src;img.alt=b.alt||'配信中のみるく';img.classList.remove('ri-slide');void img.offsetWidth;img.classList.add('ri-slide');}img.hidden=false;}
    else img.hidden=true;
    chat.replaceChildren(...(b.chat||[]).map(([n,t])=>{const c=el('div','ri-c');c.append(el('b','',n),el('span','',t));return c;}));
    if(b.big){big.replaceChildren(el('b','',b.big[0]||'　'),el('span','',b.big[1]));big.hidden=false;}else big.hidden=true;
