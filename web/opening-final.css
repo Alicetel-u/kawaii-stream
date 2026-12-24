@@ -1,5 +1,6 @@
 /* Keep the fitted Miruku art; let the scene through the inked body, not the nameplate. */
-#scene[data-frame=yes] #scene-layout #dialogue::before{
+#scene[data-frame=yes] #scene-layout #dialogue::before,
+.ri182 .ri-box::before{
  --top-band:calc(var(--frame-width) * 49 / 720);
  --bottom-band:calc(var(--frame-width) * 28 / 720);
  mask-image:linear-gradient(to bottom,#000 0 var(--top-band),transparent calc(var(--top-band) + 12px) calc(100% - var(--bottom-band) - 12px),#000 calc(100% - var(--bottom-band))),

@@ -15,6 +15,7 @@
   land:['part3/survival/sound/hit.mp3',.66],
   superLand:['audio/decision48/answer-hit.mp3',.65],
   hit:['part3/musou/assets/audio/glass.mp3',.67],
+  koDebris:['audio/heart97/monument-shatter97.mp3',.54],
   overheat:['part3/survival/sound/charged.mp3',.58],
   pass:['part3/survival/sound/guard.mp3',.41],
   boost:['part3/race/assets/boost.mp3',.60],
@@ -31,17 +32,17 @@
  };
  // Only these event names are consumed; no new sounds, platform synth or music mixing.
  // Aliases share decoded source buffers: each unique recording is fetched once.
- const aliases={wheelie:'pop',bumpClear:'pass',lane:'launch',perfectLand:'superLand',roughLand:'land',recover:'lift',mash:'select',rivalCrash:'hit',pass:'lift',heart:'pop',smash:'hit',comment:'land',angerMax:'land',finalLand:'superLand',finalShine:'lift',stageSweep:'launch'};
+ const aliases={wheelie:'pop',bumpClear:'pass',lane:'launch',perfectLand:'superLand',roughLand:'land',recover:'lift',mash:'select',rivalCrash:'hit',rivalRam:'koDebris',ramCrack:'superLand',ramWake:'launch',pass:'lift',heart:'pop',smash:'hit',comment:'land',angerMax:'land',finalLand:'superLand',finalShine:'lift',stageSweep:'launch'};
  const soundKey=key=>aliases[key]||key;
  // Vary the performance of the same adopted recordings, not the soundtrack or voices.
  // Danger is part of the recorded boss horn, not a generated sine/beep; one short
  // swell per airborne alert. Skid stretches the noise/whoosh rather than playing
  // a success ding. Local operation and opponent cues have different weights.
- const mix={wheelie:[.92,1.08],bumpClear:[.96,1.13],lane:[.82,1.29],launch:[.84,.97],mash:[.29,1.25],recover:[.76,1.15],rivalCrash:[.40,.86],pass:[.68,1.21],roughLand:[.73,.83],perfectLand:[.50,1],heart:[.78,1.08],smash:[.76,1.22],comment:[.86,.66],angerMax:[.94,.53],finalLand:[.61,.97],finalShine:[.23,1.09],stageSweep:[.84,1.03]};
- const excerpt={danger:[.21,.52],mash:[.005,.12],smash:[.01,.35],comment:[0,.19],angerMax:[0,.19],finalShine:[.013,.212],stageSweep:[0,.113]};
- const ranks={stageTwo:70,stageThree:70,finalLand:80,angerMax:105,breakPerfect:92,breakEarly:86,heart:89,smash:79,comment:76,ready:95,'3':95,'2':95,'1':95,go:95,finish:100,loss:100,hit:88,slip:81,danger:83,superLand:77,perfectLand:75,roughLand:73,land:71,recover:78,superLaunch:68,launch:64,rivalCrash:66,bumpClear:61,wheelie:43,lane:30,pass:52,mash:50};
- const holds={stageTwo:315,stageThree:360,finalLand:230,angerMax:490,breakPerfect:200,breakEarly:115,heart:230,smash:155,comment:120,ready:1,'3':1,'2':1,'1':1,go:270,finish:380,loss:380,hit:165,danger:210,slip:170,superLand:225,perfectLand:175,roughLand:130,land:100,recover:195,superLaunch:150,launch:85,rivalCrash:125,bumpClear:95,wheelie:65,lane:60,pass:110,mash:52};
- const coolMs={finalLand:1800,breakEarly:150,breakPerfect:180,heart:300,smash:90,comment:95,wheelie:130,bumpClear:150,lane:105,danger:620,mash:85,slip:390,rivalCrash:320,recover:460,pass:580};
+ const mix={wheelie:[.92,1.08],bumpClear:[.96,1.13],lane:[.82,1.29],launch:[.84,.97],mash:[.29,1.25],recover:[.76,1.15],rivalCrash:[.40,.86],rivalRam:[.54,1.04],ramCrack:[.62,.91],ramWake:[.31,1.20],pass:[.68,1.21],roughLand:[.73,.83],perfectLand:[.50,1],heart:[.78,1.08],smash:[.76,1.22],comment:[.86,.66],angerMax:[.94,.53],finalLand:[.61,.97],finalShine:[.23,1.09],stageSweep:[.84,1.03]};
+ const excerpt={rivalRam:[0,.44],ramCrack:[.010,.30],ramWake:[.018,.19],danger:[.21,.52],mash:[.005,.12],smash:[.01,.35],comment:[0,.19],angerMax:[0,.19],finalShine:[.013,.212],stageSweep:[0,.113]};
+ const ranks={stageTwo:70,stageThree:70,finalLand:80,angerMax:105,breakPerfect:92,breakEarly:86,heart:89,smash:79,comment:76,ready:95,'3':95,'2':95,'1':95,go:95,finish:100,loss:100,hit:88,slip:81,danger:83,superLand:77,perfectLand:75,roughLand:73,land:71,recover:78,superLaunch:68,launch:64,rivalCrash:66,rivalRam:97,bumpClear:61,wheelie:43,lane:30,pass:52,mash:50};
+ const holds={stageTwo:315,stageThree:360,finalLand:230,angerMax:490,breakPerfect:200,breakEarly:115,heart:230,smash:155,comment:120,ready:1,'3':1,'2':1,'1':1,go:270,finish:380,loss:380,hit:165,danger:210,slip:170,superLand:225,perfectLand:175,roughLand:130,land:100,recover:195,superLaunch:150,launch:85,rivalCrash:125,rivalRam:445,bumpClear:95,wheelie:65,lane:60,pass:110,mash:52};
+ const coolMs={finalLand:1800,breakEarly:150,breakPerfect:180,heart:300,smash:90,comment:95,wheelie:130,bumpClear:150,lane:105,danger:620,mash:85,slip:390,rivalCrash:320,rivalRam:440,recover:460,pass:580};
  const warm=new Map(), decoded=new Map(), decoding=new Map();let fxContext;
  let engineLoop=null;
   function loopBody(src){
@@ -81,13 +82,13 @@
  function warmCue(key){
   prepareBuffer(key);
   if(warm.has(key)||typeof Audio!=='function')return;
-  const [src,volume]=soundMap[key],clip=new Audio((window.__RACE_ASSETS__||{})[src]||src);
+  const [src,volume]=soundMap[key],clip=new Audio(src);
   clip.preload='auto';clip.volume=volume;warm.set(key,clip);
  }
  window.prewarmRace182=()=>{
   if(typeof Audio!=='function'||navigator.connection?.saveData||/^(?:slow-)?2g$/.test(navigator.connection?.effectiveType||''))return;
   unlock();for(const key of Object.keys(soundMap))warmCue(key);
-  for(const name of ['rider183','rival','skyline184','asphalt184','cutin184','ramp184','barrier184','boost184']){const a=new Image();const _pp='part3/race/assets/race-'+name+'.webp';a.src=(window.__RACE_ASSETS__||{})[_pp]||_pp;}
+  for(const name of ['rider183','rival','skyline184','asphalt184','cutin184','ramp184','barrier184','boost184']){const a=new Image();a.src='part3/race/assets/race-'+name+'.webp';}
  };
  window.makeRace182Host=({game,isMuted,syncMusic,onAngerMax,onFinish,onError,onInterStory})=>{
   if(!game?.ownerDocument||typeof window.CommentRace?.mount!=='function')return null;
@@ -98,7 +99,7 @@
   game.append(host);
   const active=new Map(), cooling=new Map();
   const bank=new Map();for(const key of Object.keys(soundMap)){warmCue(key);const clip=warm.get(key);if(clip)bank.set(key,clip);}warm.clear();
-  let courseStage=1,accentTimer=null,race=null,destroyed=false,angerFrozen=false,paused=false,parked=false,observer,impactUntil=0,playingKey=null,queued=null,queueTicket=0;const nodes=new Set(),mediaClean=new Map();
+  let interlude=null,courseStage=1,accentTimer=null,race=null,destroyed=false,angerFrozen=false,paused=false,parked=false,observer,impactUntil=0,playingKey=null,queued=null,queueTicket=0;const nodes=new Set(),mediaClean=new Map();
   function stopCues(){if(accentTimer!==null){clearTimeout(accentTimer);accentTimer=null;}queued=null;++queueTicket;playingKey=null;impactUntil=0;for(const fn of mediaClean.values())fn();mediaClean.clear();for(const a of active.values()){a.pause();try{a.currentTime=0;}catch{}}active.clear();for(const n of nodes){try{n.stop();n.disconnect();}catch{}}nodes.clear();}
 
   // The motor is not a synthesized oscillator, a one-shot or a music gain.
@@ -134,7 +135,7 @@
     }}catch{}
    }
    if(!motor&&typeof Audio==='function'){
-    const clip=bank.get('boost')||new Audio((window.__RACE_ASSETS__||{})[soundMap.boost[0]]||soundMap.boost[0]);const obj={clip,rate:0,level:0};
+    const clip=bank.get('boost')||new Audio(soundMap.boost[0]);const obj={clip,rate:0,level:0};
     try{clip.loop=true;clip.preservesPitch=false;clip.webkitPreservesPitch=false;clip.playbackRate=rpm;clip.volume=level;
      if(clip.readyState>=1)clip.currentTime=.353;motor=obj;clip.play().catch(()=>{if(motor===obj){stopMotor();nextMotorTry=performance.now()+800;}});
     }catch{stopMotor();nextMotorTry=now+800;return;}
@@ -151,10 +152,24 @@
     const a=1-Math.exp(-dt/.055);try{c.playbackRate+=(rpm-c.playbackRate)*a;c.volume+=(level-c.volume)*a;}catch{}
    }
   }
-  function stopAudio(){stopMotor();stopCues();}
+  // Non-competing receipt lane. Reuse the already-warm, recorded heart pop;
+  // a course cue cannot eat/shut off this 126 ms acquisition transient.
+  let receiptStage=0,receiptStop=null;
+  function stopReceipt(){const release=receiptStop;receiptStop=null;release?.()}
+  function collectHeart(e){
+   if(destroyed||angerFrozen||externalPause()||isMuted?.()||e?.rider!=='player'||!Number.isInteger(e.stage)||e.stage<1||e.stage>3||e.stage<=receiptStage)return;
+   receiptStage=e.stage;stopReceipt();const sample='pop',gainLevel=.86,rate=1.10,b=decoded.get(sample);
+   if(b&&fxContext?.state==='running'){try{
+    const src=fxContext.createBufferSource(),level=fxContext.createGain();src.buffer=b;src.playbackRate.value=rate;level.gain.value=gainLevel;src.connect(level);level.connect(fxContext.destination);
+    const release=()=>{try{src.stop()}catch{}},ended=()=>{if(receiptStop===release)receiptStop=null;src.disconnect();level.disconnect()};receiptStop=release;src.onended=ended;src.start(0);return;
+   }catch{receiptStop=null}}
+   if(typeof Audio!=='function')return;const a=new Audio(soundMap[sample][0]);a.volume=gainLevel;a.playbackRate=rate;
+   const release=()=>{a.pause();a.onended=a.onerror=null},end=()=>{if(receiptStop===release)receiptStop=null};receiptStop=release;a.onended=a.onerror=end;a.play().catch(end)
+  }
+  function stopAudio(){stopReceipt();stopMotor();stopCues();}
   const externalPause=()=>parked||doc.hidden||!!doc.querySelector('dialog[open]');
   function settle(){
-   const next=externalPause();
+   const next=externalPause();interlude?.setPaused?.(next);
    if(!angerFrozen)syncMusic?.();
    if(next!==paused){paused=next;if(next){stopAudio();race?.pause?.('host');}else {unlock();race?.resume?.('host');}}
   }
@@ -169,6 +184,7 @@
     if(!externalPause()&&!isMuted?.())playOne('angerMax');return;
    }
    if(angerFrozen||key==='boost')return;
+   if(key==='heart'){collectHeart(detail);return}
    if(key==='stage'){
     const incoming=detail?.stage;
     if((incoming!==2&&incoming!==3)||incoming<=courseStage||detail?.rider==='rival')return;
@@ -179,6 +195,7 @@
    if(key==='finish'&&detail?.won===false)key='loss';
    if(key==='pass'&&(detail?.ahead===false||detail?.rider==='rival'))return;
    if(key==='crash'&&detail?.rider==='rival')key='rivalCrash';
+   if(key==='rivalCrash'&&detail?.reason==='ram')key='rivalRam';
    if(key==='recoverTap')key='mash';
    if(key==='bump'){if(!detail?.cleared)return;key='bumpClear';}
    if(key==='land'&&detail?.grade==='slip')key='slip';
@@ -223,6 +240,14 @@
     return;
    }
    playRecording(key);
+   if(key==='rivalRam'&&typeof setTimeout==='function'){
+    // First the adopted break/shards sample, then a body hit and the pass-by tail.
+    // This single tracked chain cancels cleanly on menu, hidden tab, goal or anger.
+    const valid=()=>playingKey==='rivalRam'&&!destroyed&&!angerFrozen&&!externalPause()&&!isMuted?.();
+    accentTimer=setTimeout(()=>{accentTimer=null;if(!valid())return;playRecording('ramCrack');
+     accentTimer=setTimeout(()=>{accentTimer=null;if(valid())playRecording('ramWake')},153);
+    },65);
+   }
    if(key==='finalLand'&&typeof setTimeout==='function'){
     // Only a perfect in the actual last stadium jump earns this second note.
     // Let the tire's transient speak first. The quieter sparkle is canceled
@@ -242,7 +267,7 @@
    }
    if(typeof Audio!=='function')return;
    const old=active.get(key);if(old){old.pause();active.delete(key);}
-   const src=soundMap[sample][0], clip=bank.get(sample)||new Audio((window.__RACE_ASSETS__||{})[src]||src);
+   const src=soundMap[sample][0], clip=bank.get(sample)||new Audio(src);
    clip.volume=volume;try{clip.playbackRate=rate;clip.preservesPitch=false;clip.currentTime=cut?.[0]||0;}catch{}active.set(key,clip);
    let tailTimer;const detach=()=>{if(tailTimer)clearTimeout(tailTimer);clip.removeEventListener('ended',clean);clip.removeEventListener('error',clean);};
    const clean=()=>{if(mediaClean.get(clip)!==detach)return;detach();mediaClean.delete(clip);if(active.get(key)===clip)active.delete(key);};
@@ -254,19 +279,19 @@
    if(destroyed)return;destroyed=true;
    observer?.disconnect();doc.removeEventListener('visibilitychange',settle);
    w?.removeEventListener('pagehide',park);w?.removeEventListener('pageshow',unpark);doc.removeEventListener('freeze',park);doc.removeEventListener('resume',unpark);
-   stopAudio();race?.destroy?.();host.remove();
+   interlude?.destroy?.();interlude=null;stopAudio();race?.destroy?.();host.remove();
   }
   try{
    race=window.CommentRace.mount({host,assetBase:'part3/race/assets/',seed:182,
     isPaused:externalPause,onCue:cue,onDrive:drive,
     onInterStory(info){
-     stopMotor();
-     const done=()=>{if(destroyed)return;syncMusic?.();info.resume?.();};
-     if(window.Race182Interstory?.show){window.Race182Interstory.show({host,stage:info.stage,lead:info.lead,onDone:done});}
+     stopReceipt();stopMotor();
+     const done=()=>{interlude=null;if(destroyed)return;syncMusic?.();info.resume?.();};
+     if(window.Race182Interstory?.show){interlude=window.Race182Interstory.show({host,stage:info.stage,lead:info.lead,initiallyPaused:externalPause(),isMuted,onDone:done});}
      else if(onInterStory)onInterStory({...info,onDone:done});
      else done();
     },
-    onFinish(result){if(destroyed)return;teardown();onFinish(result);},
+    onFinish(result){if(!destroyed){teardown();onFinish(result);}},
     onError(error){window.qaAudioLog82?.('コメントレース読み込み失敗',{message:String(error)});teardown();onError?.(error);}
    });
   }catch(e){teardown();throw e;}
@@ -279,7 +304,8 @@
    debugInterstory(stage){
     if(destroyed||!window.Race182Interstory?.show)return false;
     stopMotor();race?.pause?.('interstory');
-    window.Race182Interstory.show({host,stage,lead:1,onDone(){
+    interlude?.destroy?.();interlude=window.Race182Interstory.show({host,stage,lead:1,initiallyPaused:externalPause(),isMuted,onDone(){
+      interlude=null;
       if(destroyed)return;syncMusic?.();race?.resume?.('interstory');
     }});
     return true;

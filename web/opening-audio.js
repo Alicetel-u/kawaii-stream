@@ -33,10 +33,18 @@ window.makeOpeningAudio=({isMuted})=>{
     'audience-spill':'audience-spill.mp3',
   };
   const source=key=>{
+    if(/^tower227-(live|win|lose)$/.test(key))return 'audio/tower227/'+key.slice(9)+'.mp3';
+    if(/^diamond222-(live|win|lose|tie)$/.test(key))return 'audio/diamond222/'+key.slice('diamond222-'.length)+'.mp3';
     if(Object.hasOwn(commentVoice,key))return 'audio/audience-yamato/'+commentVoice[key];
     if(/^rino79-(teaser|invite|chat|superchat|vote|win|bad)$/.test(key))return 'audio/rino-phrase79/'+key.slice(7)+'.mp3';
     if(key==='game-over-impact')return 'audio/outcome78/game-over.mp3';
     if(/^holiday170-(?:noon|beer|bar|cheers|snack|karaoke|dawn|archive)$/.test(key))return 'audio/holiday170/'+key.slice(11)+'.mp3';
+    if(/^room221-[1-4]$/.test(key))return 'audio/room221/line-'+key.slice(-1)+'.mp3';
+    if(key==='work219-thought')return 'audio/work219/activity-cost.mp3';
+    if(key==='yui216-radio')return 'audio/race213/room-radio216.mp3';
+    if(/^race213-yui-[45]$/.test(key))return 'audio/race213/'+key.slice(8)+'-216.mp3';
+    if(/^race213-yui-[1-5]$/.test(key))return 'audio/race213/'+key.slice(8)+'.mp3';
+    if(/^race212-win-[1-6]$/.test(key))return 'audio/race212/'+key.slice(8)+'.mp3';
     if(key==='holiday188-anger')return 'audio/holiday188/anger.mp3';
     if(/^holiday182-(?:deflect|challenge|bet|win|lose)$/.test(key))return 'audio/holiday182/'+key.slice(11)+'.mp3';
     if(/^holiday178-(?:play|regret|skip|reply)$/.test(key))return 'audio/holiday178/'+key.slice(11)+'.mp3'+(key==='holiday178-skip'?'?v=179':'');

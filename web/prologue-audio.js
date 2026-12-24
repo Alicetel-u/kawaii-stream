@@ -39,8 +39,7 @@ window.makePrologueAudio=({button})=>{
   }
   const badge=()=>{
     button.setAttribute('aria-pressed',String(!muted));
-    button.textContent=muted?'音 OFF':blocked?'音を出す':'音 ON';
-    if(mood==='opening')button.hidden=titleGate||(!blocked&&!muted);
+    button.textContent=muted?'音 OFF':'音 ON';
   };
   const allowed=()=>mood==='opening'&&!titleGate&&!muted;
   function stopOpening(){
@@ -277,11 +276,6 @@ window.makePrologueAudio=({button})=>{
     if(!away&&openingCtx?.state!=='running')openingCtx?.resume().then(syncOpening).catch(()=>{if(allowed()){blocked=true;badge();}});
   }
   button.addEventListener('click',()=>{
-    if(blocked&&mood==='opening'&&!muted){
-      // Use the actual tap to authorize HTML media when iOS has interrupted
-      // Web Audio. Only one title source is ever alive.
-      stopOpening();useMedia=true;blocked=false;sync();watchOpening();return;
-    }
     muted=!muted;try{localStorage.setItem(storage,muted?'yes':'no');}catch{}
     if(!muted&&mood==='opening'&&openingCtx?.state!=='running'){useMedia=true;}
     sync();watchOpening();
@@ -318,10 +312,14 @@ window.makePrologueAudio=({button})=>{
     if(openingCtx?.state==='running')openingCtx.suspend?.().catch(()=>{});
     window.qaAudioLog82?.('BGMを一時停止',{mood,position:Math.round(((mood==='stream'?stream:battle)?.currentTime||0)*100)/100,engine:openingCtx?.state||null});
   }
-  function recover(){
+  function recover(gesture=false){
     const returning=away;away=false;
     if(returning)window.qaAudioLog82?.('BGMの復帰',{mood,muted,engine:openingCtx?.state||null});
     if(muted){if(returning)sync();return;}
+    // A normal game gesture is sufficient on iOS: no floating audio prompt.
+    if(gesture&&allowed()&&blocked&&!useMedia&&!mediaPending){
+      stopOpening();useMedia=true;blocked=false;
+    }
     if(mood==='opening'){syncOpening();watchOpening();}
     if(mood==='stream')syncStream();
     if(mood==='battle'&&battle?.paused)battle.play().catch(()=>{});
@@ -334,18 +332,17 @@ window.makePrologueAudio=({button})=>{
       });
     }else sync();
   }
-  return {beginTitle,finishTitle,background,recover,syncCommentBattle,get muted(){return muted;},apply(s,key){
+  return {beginTitle,finishTitle,background,recover,syncCommentBattle,get foleyContext(){return openingCtx;},get muted(){return muted;},apply(s,key){
     cancelDelayedAlarm();
     if(key!=='intro-alarm')stopMorningTail();
     const leavingMorning=mood==='morning';
     const next=musicMood(s,key);
-    button.hidden=!button.closest?.('#qa-settings-panel')&&!next&&!s?.voice&&!s?.workVoice&&!(/^(?:intro-|morning-|hello$)/.test(key));
     if(key==='cow104-answer')bootCommentBattle();
     if(key==='hello')bootBattle();
     if(key==='intro-cancel')loadMorning();
     if(key==='intro-alarm')loadWork();
     if(!s&&alarm){alarm.pause();alarm.currentTime=0;}
-    if(next!==mood){mood=next;sync(leavingMorning&&key==='intro-alarm');}else if(!button.hidden)badge();
+    if(next!==mood){mood=next;sync(leavingMorning&&key==='intro-alarm');}else badge();
     if(s?.sound==='alarm'&&!muted){
       if(key==='intro-alarm'&&leavingMorning&&morning?.dataset.playback==='fading'){
         alarmTimeout=setTimeout(()=>{alarmTimeout=null;if(!muted)playAlarm();},morningFade*1000+20);

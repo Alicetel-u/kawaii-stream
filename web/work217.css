@@ -1,0 +1,31 @@
+/* Chapter 4 is a wordless cinematic. Only the native settings gear remains. */
+#game #scene[data-work217] > :not(#scene-art):not(#work217-layer){display:none!important}
+#game #scene[data-work217]::before,#game #scene[data-work217]::after{display:none!important}
+#game #scene[data-work217] #scene-art{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:center;filter:none;transition:opacity .14s;z-index:0}
+#work217-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#cut-work217-double{display:none;position:absolute;left:50%;top:63%;width:clamp(112px,38%,205px);height:auto;z-index:5;pointer-events:none}
+#game[data-work217="3"][data-cut="work"] #cut-work217-double{display:block;animation:work217-stamp .89s ease-out both}
+@keyframes work217-stamp{0%,23%{opacity:0;transform:translate(-42%,14%) rotate(7deg) scale(1.18)}36%{opacity:1;transform:translate(-50%,0) rotate(-5deg) scale(1)}69%{opacity:1;transform:translate(-50%,0) rotate(-5deg) scale(1)}100%{opacity:0;transform:translate(-65%,-8%) rotate(-8deg) scale(.97)}}
+@media(prefers-reduced-motion:reduce){#game[data-work217="3"][data-cut="work"] #cut-work217-double{animation:none;transform:translateX(-50%)}}
+
+
+#game #scene[data-home219] > :not(#scene-art),#game #scene[data-home219]::after,#game #scene[data-home219]::before{display:none!important}
+#game #scene[data-home219] #scene-art{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:center;filter:none;z-index:0;transition:opacity .16s}
+@media(prefers-reduced-motion:reduce){#game #scene[data-home219] #scene-art{transition:none}}
+
+/* Same illustrated offline dialogue frame as other non-Yui speakers. */
+#game #scene[data-room221] #scene-layout #dialogue::before{
+ --room-plate:calc(var(--morning-width) * 1.24 / 880);
+ border-image-slice:84 77 63 236 fill;
+ border-image-width:calc(var(--room-plate)*84) calc(var(--morning-width)*77/880) calc(var(--morning-width)*63/880) calc(var(--room-plate)*236);
+}
+#game #scene[data-room221] #scene-layout #speaker:not([hidden]){
+ position:absolute;inset:4.05% auto auto 10.6%;width:16.5%;height:6.6%;min-height:0;padding:0;border:0;border-radius:4px;
+ background:linear-gradient(110deg,#dcd0dc,#e8ddeb 66%,#e1d5e1);color:#171522;box-shadow:none;font-size:clamp(12px,3.3vw,16px);letter-spacing:0;
+}
+#game #scene[data-room221] #scene-art{object-position:50% 50%;filter:none;transform-origin:52% 39%}
+#scene[data-room221] #live-ui,#scene[data-room221] #performance,#scene[data-room221="4"] #advance-milk{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+ #scene[data-room221="3"] #scene-art{animation:room221-monitor .58s cubic-bezier(.21,.74,.21,1) both}
+ @keyframes room221-monitor{from{opacity:.5;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}
+}

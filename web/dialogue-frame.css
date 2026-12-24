@@ -10,7 +10,8 @@
  width:var(--frame-width);height:var(--dialogue-h);min-height:0;max-height:none;
  background:none;animation:none;scale:1;
 }
-#scene[data-frame=yes] #scene-layout #dialogue::before {
+#scene[data-frame=yes] #scene-layout #dialogue::before,
+.ri182 .ri-box::before {
  content:"";position:absolute;inset:0;pointer-events:none;
  border:1px solid transparent;
  border-image-source:url("battle-assets/dialogue-miruku.webp");

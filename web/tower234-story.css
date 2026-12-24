@@ -1,0 +1,53 @@
+/* The accepted night-stream audience chips and Milk dialogue frame are reused,
+   repositioned together instead of replacing them with generic button/bubble UI. */
+#scene[data-tower234]:not([data-tower234=""]) #comments{
+ position:absolute;right:max(3.5%,env(safe-area-inset-right));bottom:calc(var(--dialogue-h,274px) + var(--dialogue-bottom,21px) + 7px);
+ width:max-content;max-width:89%;height:auto;max-height:none;overflow:visible;
+ margin:0;padding:0;gap:3px;justify-items:end;align-content:end;pointer-events:none;
+}
+#scene[data-tower234]:not([data-tower234=""]) #comments .h178-chat-row{background:none;border:0;border-radius:0;max-width:100%;padding:3px 11px 3px 6px;color:#fff6ef;animation:h178-chat-in .22s cubic-bezier(.21,.79,.25,1) both}
+#scene[data-tower234]:not([data-tower234=""]) #comments .h178-chat-row.is-first{color:#261221;min-height:28px}
+#scene[data-tower234]:not([data-tower234=""]) #comments .h178-chat-row .h178-fan-line{color:inherit;margin:0;font-weight:650}
+#scene[data-tower234]:not([data-tower234=""]) #scene-art{object-position:50% 32%}
+#scene[data-tower234="tease"] #scene-art{object-position:50% 28%}
+#scene[data-tower234-fx="glitch"] #scene-art{filter:saturate(.72) contrast(1.16) brightness(.76);animation:tower234-tear .66s steps(4,end) both}
+#scene[data-tower234-fx="glitch"]::after{
+ content:"";position:absolute;inset:0;z-index:55;pointer-events:none;
+ background:repeating-linear-gradient(to bottom,#13071552 0 2px,#da9fc334 2px 3px,#08111c23 4px 7px);
+ box-shadow:inset 0 0 15vw #070509e0;mix-blend-mode:normal;
+}
+#scene[data-tower234-fx="glitch"]::before{
+ content:"";position:absolute;inset:0;z-index:54;pointer-events:none;
+ background:linear-gradient(100deg,#ec3f9384 0 17%,#81e0ff66 17% 39%,#14091d90 39% 77%,#c952a46d 77%);
+ clip-path:polygon(0 14%,100% 14%,100% 16%,0 16%,0 38%,100% 38%,100% 41%,0 41%,0 64%,100% 64%,100% 67%,0 67%,0 79%,100% 79%,100% 80%,0 80%);
+ animation:tower234-split .65s steps(3,end) both;
+}
+@keyframes tower234-tear{0%{transform:translateX(-1%) scale(1.02)}30%{transform:translateX(2%) scale(1.025)}65%{transform:translateX(-1.1%) scale(1.03)}100%{transform:scale(1.02);filter:saturate(.1) brightness(.32)}}
+@keyframes tower234-split{0%{transform:translateX(3%);opacity:.86}34%{transform:translateX(-4%);opacity:.8}100%{transform:none;opacity:.30}}
+#scene[data-tower234-fx="black"]{background:#000!important}
+#scene[data-tower234-fx="black"]::after{content:"";position:absolute;inset:0;background:#000;z-index:60;pointer-events:none}
+#scene[data-tower234-fx="black"] :is(#scene-art,.stream-frame,.live-ui,#dialogue,.performance){visibility:hidden}
+#scene:is([data-tower234-fx="black"],[data-tower234-fx="glitch"]) #comments{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#scene[data-tower234-fx="glitch"] #scene-art,#scene[data-tower234-fx="glitch"]::before{animation:none}}
+/* Keep the intentionally authored Japanese breakpoints; no orphaned particles. */
+#scene[data-tower234]:not([data-tower234=""]) #scene-layout #words{white-space:pre-line}
+/* Rev243: Cut the cheerful stream completely. Existing radio noise is used
+   unchanged, then the ruined world is revealed slowly from solid black. */
+#scene[data-tower234-fx="glitch"] :is(.stream-frame,.live-ui,#dialogue,.performance,#comments){visibility:hidden}
+#scene[data-tower234-fx="collapse"]{background:#050506!important;overflow:hidden}
+#scene[data-tower234-fx="collapse"] #scene-art{object-fit:cover;object-position:center;animation:tower243-reveal 3.6s ease-out both;transform-origin:50% 45%;filter:saturate(.78) contrast(1.07)}
+#scene[data-tower234-fx="collapse"]::before{content:"";position:absolute;inset:0;z-index:53;pointer-events:none;box-shadow:inset 0 0 19vw #0009;background:linear-gradient(180deg,#08080c33,transparent 40%,#08070b33)}
+#scene[data-tower234-fx="collapse"]::after{content:"";position:absolute;inset:0;z-index:60;pointer-events:none;background:#000;animation:tower243-black 3.6s linear both}
+#scene[data-tower234-fx="collapse"] :is(.stream-frame,.live-ui,#dialogue,.performance,#comments){visibility:hidden}
+@keyframes tower243-reveal{from{transform:scale(1.07);filter:saturate(.60) contrast(1.13) brightness(.72)}to{transform:scale(1.01);filter:saturate(.78) contrast(1.07) brightness(.92)}}
+@keyframes tower243-black{0%{opacity:1}21%{opacity:0}76%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#scene[data-tower234-fx="collapse"] #scene-art{animation:none}#scene[data-tower234-fx="collapse"]::after{animation:tower243-black 3.6s linear both}}
+
+/* Rev244 — one full-screen disaster title, timed to the existing heavy impact.
+   Original ruined-city artwork and silence/blackout timing stay intact. */
+#tower244-world-title{display:none;position:absolute;inset:0;z-index:59;pointer-events:none;align-items:center;justify-content:center}
+#scene[data-tower234-fx="collapse"][data-world-collapse-impact="yes"] #tower244-world-title{display:flex}
+#tower244-world-title img{display:block;width:92%;max-width:92%;height:auto;transform-origin:center;animation:tower244-title-slam .34s cubic-bezier(.17,.87,.26,1) both;filter:drop-shadow(0 8px 13px #000c)}
+@keyframes tower244-title-slam{0%{opacity:0;transform:scale(1.23)}12%{opacity:1;transform:scale(1.06)}43%{transform:scale(.985)}65%{transform:scale(1.012)}100%{opacity:1;transform:scale(1)}}
+#scene[data-tower234-fx="collapse"][data-world-collapse-impact="yes"]::before{background:linear-gradient(180deg,#08080c33,transparent 23%,#09060966 50%,transparent 77%,#08070b33)}
+@media(prefers-reduced-motion:reduce){#tower244-world-title img{animation:none}}

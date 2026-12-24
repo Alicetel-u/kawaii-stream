@@ -3,4 +3,3 @@
 #scene .scene-art[src$="day-setup.webp"],#scene .scene-art[src$="day-lift.webp"],#scene .scene-art[src$="day-react.webp"]{object-position:43% 42%}
 #scene .scene-art[src$="bad-start.webp"],#scene .scene-art[src$="bad-escalate.webp"],#scene .scene-art[src$="bad.webp"]{object-position:38% 48%}
 @media(orientation:landscape) and (max-height:520px){#scene .scene-art{object-position:40% 28%}}
-#scene .scene-art[src$="race182-stage2-a1.webp"],#scene .scene-art[src$="race182-stage2-a2.webp"],#scene .scene-art[src$="race182-stage3-b1.webp"],#scene .scene-art[src$="race182-stage3-b2.webp"]{object-position:50% 32%}

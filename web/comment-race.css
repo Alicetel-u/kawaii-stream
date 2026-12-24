@@ -49,3 +49,10 @@
 .cr182 .cr-roadbar[data-staged=yes]::before,.cr182 .cr-roadbar[data-staged=yes]::after{content:"";position:absolute;z-index:1;top:-1px;height:5px;width:1px;background:#f4e2ba;pointer-events:none}
 .cr182 .cr-roadbar[data-staged=yes]::before{left:var(--stage2at)}.cr182 .cr-roadbar[data-staged=yes]::after{left:var(--stage3at)}
 .cr182 .cr-mine,.cr182 .cr-theirs{z-index:2}
+
+/* No position readout. Keep the remaining instrument aligned with the anger gauge. */
+.cr182 .cr-speed{grid-row:1/3;align-self:center}
+
+/* Above the key art, behind the chat rail and message window; never an input surface. */
+#scene>.race211-encore{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;user-select:none}
+@media(prefers-reduced-motion:reduce){#scene>.race211-encore{display:none}}

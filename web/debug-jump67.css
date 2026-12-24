@@ -143,11 +143,15 @@
 }
 #debug-jump-panel .debug-jump-options button:active{background-color:#39342a}
 #debug-jump-panel .debug-jump-group[data-featured]{padding-bottom:9px}
-#debug-jump-panel [data-featured] .debug-jump-options{gap:1px 3px}
+#debug-jump-panel [data-featured] .debug-jump-options{gap:3px 6px}
 #debug-jump-panel [data-featured] .debug-jump-options button{
- text-align:center;min-height:49px;padding:4px 10px;color:#fff2cc;
- background:transparent url('battle-assets/decision-plate.webp') center / 100% 100% no-repeat;
- text-shadow:0 2px 0 #171510;font-size:clamp(13px,3.65vw,16px);
+ text-align:left;min-height:44px;padding:7px 9px;color:#eee6d7;
+ background:#242421;border:1px solid #444238;border-radius:2px 7px 2px 7px;
+ font-size:clamp(14px,3.7vw,16px);line-height:1.35;
+}
+#debug-jump-panel [data-featured] button:is([data-debug-key="holiday182-yui-1"],[data-debug-key="holiday182-win"]){
+ min-height:52px;color:#fff0cc;background:linear-gradient(108deg,#36332a,#242421 82%);
+ border-color:#77674a;border-inline-start:3px solid #d2b476;
 }
 #debug-jump-panel [data-featured] .debug-jump-options button:active{filter:brightness(1.24)}
 #debug-jump-panel :is(.debug-jump-dismiss,.debug-jump-options button):focus-visible{

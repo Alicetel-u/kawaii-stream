@@ -1,13 +1,18 @@
 /* QA entry points only. The caller owns game state and the isolated save. */
 (() => {
   'use strict';
-  // Chapters newest first; within each group follow the actual story.
+  // Newest chapter and latest additions first; keep completed chapters and their branch labels in narrative order.
   // Each shift has one jump, at its first scene.
   // Alternate outcomes have explicit labels, not implied sequential steps.
   const destinations=[
+    ['第5章｜ゾンビサバイバル',[[5,'zombie231-preview','ゾンビ戦｜ゲーム開始']]],
+    ['第4章｜タワーブレイク',[[4,'tower243-collapse','世界崩壊｜5章へ'],[4,'tower227-win','破壊ゲーム後｜配信終了'],[4,'tower227-play','タワーブレイク｜ゲーム開始'],[4,'tower227-live','みるくの配信開始'],[4,'room221-3','帰宅後｜パソコンの前へ']]],
+    ['第4章｜バイト',[[4,'work217-1','ごみ収集から工事現場へ｜2連勤']]],
     ['第3章｜休日',[
-      [3,'race182-interstory-2','ステージ2中間ストーリー'],
+      [3,'holiday182-yui-1','配信後｜ゆいの部屋'],
+      [3,'holiday182-win','レース勝利後｜みるくの配信'],
       [3,'race182-interstory-3','ステージ3中間ストーリー'],
+      [3,'race182-interstory-2','ステージ2中間ストーリー'],
       [3,'holiday182-race','コメントレース本戦'],
       [3,'holiday170-archive','翌朝・配信アーカイブ'],
       [3,'holiday170-noon','休日の始まり・昼の起床']
@@ -38,13 +43,10 @@
       [1,'intro-coffee','返信後・コーヒー']
     ]]
   ];
-  const allowedHost=host=>['127.0.0.1','localhost','kawaii-stream-qa.festivedrift128.chatgpt.site'].includes(host);
-  // The main-check Space is not on the QA host, so its wrapper opts in
-  // explicitly before the game scripts load. Production never sets this.
-  const debugEnabled=host=>allowedHost(host)||window.__KAWAII_DEBUG_JUMP__===true;
+  const allowedHost=host=>['127.0.0.1','localhost','kawaii-stream-qa.festivedrift128.chatgpt.site','miruku-qa.festivedrift128.chatgpt.site'].includes(host);
   const audioKey='kawaii-stream.audio-log82';
   let recent=[];
-  if(debugEnabled(window.location?.hostname)){
+  if(allowedHost(window.location?.hostname)){
     try{recent=JSON.parse(window.sessionStorage.getItem(audioKey)||'[]').slice(-48);}catch{}
     window.qaAudioLog82=(type,details={})=>{
       recent.push({type,...details});
@@ -65,7 +67,7 @@
   window.debugJump67Destinations=destinations;
   window.makeDebugJump67=({title,onJump,canJump=()=>true,game,onExit,onReturn,soundButton,
     hostname=window.location?.hostname, clock=()=>performance.now()}={})=>{
-    if(!debugEnabled(hostname)||!title||typeof onJump!=='function')return null;
+    if(!allowedHost(hostname)||!title||typeof onJump!=='function')return null;
     const doc=title.ownerDocument;
     if(!doc||title.querySelector('#debug-jump-corner'))return null;
     const elem=(tag,attrs={},content='')=>{
@@ -93,7 +95,7 @@
       const shown=items.filter(([number,key])=>canJump(number,key));
       if(!shown.length)continue;
       const group=elem('div',{class:'debug-jump-group'});
-      if(label.startsWith('第3章'))group.setAttribute('data-featured','');
+      if(label.startsWith('第5章'))group.setAttribute('data-featured','');
       group.append(elem('h3',{},label));
       const options=elem('div',{class:'debug-jump-options'});
       for(const [number,key,label] of shown){
@@ -108,7 +110,7 @@
       group.append(options);list.append(group);
     }
     dialog.append(head,list);
-    let settings,settingsBody,homeMarker;
+    let settings;
     if(game&&window.qaAudioLog82){
       const gear=elem('button',{id:'qa-settings',type:'button','aria-label':'設定','aria-haspopup':'dialog',
         'aria-controls':'qa-settings-panel'});
@@ -123,11 +125,7 @@
       const closeSettings=elem('button',{class:'debug-jump-dismiss',type:'button','aria-label':'設定を閉じる'},'✕');
       settingsHead.append(elem('h2',{id:'qa-settings-title'},'設定'),closeSettings);
       const body=elem('div',{class:'debug-jump-list'});
-      settingsBody=body;
-      if(soundButton?.parentNode){
-        homeMarker=doc.createComment('audio control on title');
-        soundButton.before(homeMarker);
-      }
+      if(soundButton){body.append(soundButton);soundButton.hidden=false;}
       const note=elem('p',{class:'qa-settings-note'},'ログは自動送信されません。');
       const copy=elem('button',{type:'button',class:'qa-settings-log'},'音声ログをコピー');
       const dump=elem('textarea',{'aria-label':'音声ログ',readonly:'',hidden:'',rows:'6'});
@@ -179,12 +177,7 @@
     });
     dismiss.addEventListener('click',close);
     dialog.addEventListener('cancel',()=>count(null));
-    function setPlaying(playing){
-      if(!homeMarker||!settingsBody)return;
-      if(playing&&soundButton.parentNode!==settingsBody)settingsBody.prepend(soundButton);
-      if(!playing&&soundButton.parentNode===settingsBody)homeMarker.after(soundButton);
-    }
-    return {close,setActive,setPlaying,dialog,corner};
+    return {close,setActive,dialog,corner};
   };
   window.makeDebugJump67TapGate=triplePress;
 })();

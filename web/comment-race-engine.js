@@ -24,11 +24,11 @@
    // ground lines always keep a clean dodge lane.
    const b2=(l,x,w=11.8,h=5.1)=>board(l,x,w,h,s2Comments);
    hill(1,1280,14.0,9.0,22,true);b2(a===1?b:a,1345,11.6,5.0);mud(c===1?b:c,1390,32);
-   b2(1,1485,11.8,5.1);
+   b2(1,1485,11.8,5.1);b2(1,1518,11.8,5.1);
    // Twin highway launch gates (lanes 0 & 2) feeding dual landing smash chains.
    hill(0,1595,15.6,10.0,25,true);hill(2,1612,15.6,10.0,25,true);
    mud(1,1680,34);b2(1,1745,12.0,5.2);
-   b2(0,1805,12.0,5.2);b2(0,1840,12.0,5.2);
+   b2(0,1805,12.0,5.2);b2(2,1822,12.0,5.2);b2(0,1840,12.0,5.2);b2(2,1858,12.0,5.2);
    // Mid-highway slalom into center super ramp -> 3-comment smash rush.
    b2(b===1?c:b,1925,12.0,5.1);hill(1,1968,16.7,10.7,26,true);
    mud(b===1?c:b,2045,32);b2(c===1?a:c,2098,12.2,5.2);
@@ -231,17 +231,19 @@
        }
      }
      S.lead=p.x-r.x;
-     // Stage gate: host may pause for the inter-story (scene art + lines
-     // only, no countdown on resume). Position, anger and AI are kept.
+     // Continuous stage gate, not a new race. No pause, position snap, fresh
+     // AI, meter reset or audio restart. Frozen game-over has already returned.
      while(S.stage<3&&p.x>=STAGES[S.stage]){
        const from=S.stage;S.stage++;S.airTop=AIR_CAP[S.stage-1];
        fire('stage',p,{stage:S.stage,from,start:STAGES[from],end:STAGES[S.stage],anger:S.anger});
      }
      if(Math.abs(S.lead)>1.4){const sign=Math.sign(S.lead);if(ai.leadSign!==sign){fire('pass',sign>0?p:r,{});ai.leadSign=sign;}}
-     if(p.x>=DIST||r.x>=DIST){
-       const pf=p.x>=DIST?(DIST-oldP)/(p.x-oldP):Infinity,rf=r.x>=DIST?(DIST-oldR)/(r.x-oldR):Infinity,f=clamp(Math.min(pf,rf),0,1);
+     // A rival crossing first no longer ends the broadcast. Keep both bikes moving
+     // until Milk crosses; anger was already resolved by solve() above.
+     if(p.x>=DIST){
+       const f=clamp((DIST-oldP)/Math.max(.000001,p.x-oldP),0,1);
        p.x=oldP+(p.x-oldP)*f;r.x=oldR+(r.x-oldR)*f;S.lead=p.x-r.x;
-       S.time-=H*(1-f);S.finishTime=S.time;S.won=pf<=rf;S.winner=S.won?'player':'rival';S.status='finished';fire('finish',S.won?p:r,{won:S.won});
+       S.time-=H*(1-f);S.finishTime=S.time;S.won=true;S.winner=p.x>=r.x?'player':'rival';S.status='finished';fire('finish',p,{won:true,position:S.winner==='player'?1:2});
      }
    }
    function step(dt,input={}){signals=[];if(S.status!=='racing'||!Number.isFinite(dt)||dt<=0)return signals;

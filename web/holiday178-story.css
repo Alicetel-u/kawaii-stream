@@ -21,3 +21,18 @@
 #scene:is([data-holiday178=play],[data-holiday178=skip]) #words{white-space:pre-line;line-break:strict}
 
 #game #scene[data-holiday182]:not([data-holiday182=race]) #scene-art{object-position:50% 35%}
+
+/* End-of-stream lighting affects the original scene art, never the words or frame. */
+#game #scene[data-holiday182^="yui-"] #scene-art{object-position:50% 34%;transition:filter .88s ease-out}
+#game #scene[data-holiday182="yui-4"] #scene-art{object-position:50% 29%;filter:brightness(.97) saturate(.96)}
+#game #scene[data-holiday182="yui-5"] #scene-art{object-position:50% 29%;filter:brightness(.91) saturate(.89)}
+@media(prefers-reduced-motion:reduce){#game #scene[data-holiday182^="yui-"] #scene-art{transition:none}}
+
+/* Her private afterimage: local signal grain on the portrait alone, behind the
+   existing gold dialogue frame. Move texture, never the camera or luminance. */
+#yui216-signal{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#scene:is([data-holiday182="yui-4"],[data-holiday182="yui-5"]) #yui216-signal{display:block}
+#yui216-signal::before{content:"";position:absolute;inset:-6px;background:url("art/room-signal216.png") repeat;opacity:.105;mix-blend-mode:soft-light;animation:yui216-grain .84s steps(1,end) infinite}
+#yui216-signal::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(28,26,39,.11) 3px 4px);opacity:.48}
+@keyframes yui216-grain{0%,100%{transform:translate(0,0)}30%{transform:translate(-3px,2px)}70%{transform:translate(2px,-3px)}}
+@media(prefers-reduced-motion:reduce){#yui216-signal::before{animation:none}}
