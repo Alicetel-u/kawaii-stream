@@ -16,6 +16,8 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
  const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');let o=document.createElement('output');o.setAttribute('aria-live','polite');o.textContent='読み込み中';root.append(cv,o);game.append(root);root.dataset.voiceSuppressed=VOICE_ENABLED?'no':'yes';root.dataset.voicePlaying='no';
  const draw=w.Zombie231Draw.create(cv,matchMedia('(prefers-reduced-motion: reduce)').matches);
  const engine=w.Zombie231.create(ev),s=engine.state;let alive=true,ready=false,last=0,raf=0,held=null,gesture=null,terminalPress=false,paused0=false,ctx0=null,bank=new Map(),playing=new Set(),media=new Set(),soundAt={},lastSync=-999,endMusic=false,away=false;
+ let terminalExited=false;
+ const leave=()=>{if(!alive||terminalExited)return;terminalExited=true;onExit?.(s.phase);};
  let loadFailed=false,loadTicket=0,voiceNode=null,voiceMedia=null,voiceTicket=0;const voiceBank=new Map();
  const paused=()=>away||document.hidden||!!document.querySelector('#qa-settings-panel')?.open;
  function prime(){const ctx=audioContext?.();if(!ctx||!alive||!ready)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});if(ctx===ctx0)return;ctx0=ctx;for(let [k,[u]] of Object.entries(SE))fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ctx.decodeAudioData(b)).then(b=>{if(alive&&b)bank.set(k,b);}).catch(()=>{});
@@ -76,16 +78,16 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
  // A horizontal flick moves exactly one lane once; a tap selects a lane.
  // Never interpret a pointer-down in a different lane as a move before the gesture is known.
  function select(e){const b=cv.getBoundingClientRect(),p=(e.clientX-b.left)/Math.max(1,b.width);engine.lane(Math.floor(Math.min(.999,Math.max(0,p))*3));}
- function down(e){if(!alive||held!==null||e.button>0||e.isPrimary===false||paused())return;if(!ready){if(loadFailed)startLoad(true);e.preventDefault();return;}held=e.pointerId;gesture={x:e.clientX,y:e.clientY,from:s.lane,flicked:false,vertical:false};terminalPress=(s.phase==='won'||s.phase==='lost')&&s.phaseT>1.12;
+ function down(e){if(!alive||held!==null||e.button>0||e.isPrimary===false||paused())return;if(!ready){if(loadFailed)startLoad(true);e.preventDefault();return;}held=e.pointerId;gesture={x:e.clientX,y:e.clientY,from:s.lane,flicked:false,vertical:false};terminalPress=(s.phase==='won'&&s.phaseT>2.65)||(s.phase==='lost'&&s.phaseT>1.12);
   prime();if(!endMusic)syncMusic?.();try{root.setPointerCapture(held)}catch{}e.preventDefault();}
  function classify(e){if(!gesture||gesture.flicked||gesture.vertical)return;let dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
   if(Math.abs(dx)>=24&&Math.abs(dx)>=Math.abs(dy)*1.25){gesture.flicked=true;engine.lane(gesture.from+Math.sign(dx));}
   else if(Math.abs(dy)>=27&&Math.abs(dy)>Math.abs(dx)*1.25)gesture.vertical=true;}
  function move(e){if(held===e.pointerId&&!terminalPress&&!paused()){classify(e);e.preventDefault();}}
- function up(e){if(held!==e.pointerId)return;let finish=terminalPress;if(!finish&&!paused()&&gesture){classify(e);if(!gesture.flicked&&!gesture.vertical&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<24)select(e);}held=null;gesture=null;terminalPress=false;if(finish)onExit?.();e.preventDefault();}
+ function up(e){if(held!==e.pointerId)return;let finish=terminalPress;if(!finish&&!paused()&&gesture){classify(e);if(!gesture.flicked&&!gesture.vertical&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<24)select(e);}held=null;gesture=null;terminalPress=false;if(finish)leave();e.preventDefault();}
  function cancel(){held=null;gesture=null;terminalPress=false;}
  function keyboard(e){if(!alive||paused())return;if(!ready){if(loadFailed&&['Enter','Space'].includes(e.code)){e.preventDefault();startLoad(true);}return;}if(/^(?:ArrowLeft|ArrowRight|KeyA|KeyD)$/.test(e.code)){e.preventDefault();engine.lane(s.lane+(e.code==='ArrowLeft'||e.code==='KeyA'?-1:1));prime();if(!endMusic)syncMusic?.();}
-  if((s.phase==='won'||s.phase==='lost')&&s.phaseT>1.12&&['Enter','Space'].includes(e.code)){e.preventDefault();onExit?.();}}
+  if(((s.phase==='won'&&s.phaseT>2.65)||(s.phase==='lost'&&s.phaseT>1.12))&&['Enter','Space'].includes(e.code)){e.preventDefault();leave();}}
  root.addEventListener('pointerdown',down);root.addEventListener('pointermove',move);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',cancel);root.addEventListener('lostpointercapture',cancel);
  document.addEventListener('keydown',keyboard);const ro=new ResizeObserver(()=>{draw.resize();if(ready)draw.render(engine)});ro.observe(cv);
  function vis(){last=0;if(paused()){cancel();mute();if(!endMusic)syncMusic?.();}else if(!endMusic){prime();syncMusic?.();}}
@@ -98,6 +100,9 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
    engine.advance(dt);draw.render(engine);
    if(!endMusic&&s.t-lastSync>.7){lastSync=s.t;syncMusic?.();}
    if(!endMusic&&['won','lost'].includes(s.phase)&&s.phaseT>.35){endMusic=true;stopMusic?.();}
+   // Victory is the current story frontier; preserve the result line, then
+   // transition once even with no tap. Failure keeps the original title route.
+   if(s.phase==='won'&&s.phaseT>=3.25&&(root.dataset.voicePlaying!=='yes'||s.phaseT>=4.8)){leave();if(!alive)return;}
    Object.assign(root.dataset,{phase:s.phase,stage:s.stage+1,clock:s.t.toFixed(3),stageClock:s.stageT.toFixed(2),hp:s.hp,guard:s.guard,guardLanes:s.guards.join(','),guardsCollected:s.guardsCollected,guardBlocks:s.guardBlocks,guardDamage:s.guardDamage,lane:s.lane+1,weapon:s.weapon+1,kills:s.kills,shots:s.shots,hits:s.hits,breaches:s.breaches,upgrades:s.upgrades,boxesBroken:s.boxesBroken,boxHits:s.boxHits,drumsBroken:s.drumsBroken,barriersBroken:s.barriersBroken,pierceHits:s.pierceHits,bossesKilled:s.bossesKilled,bossType:s.bossType||'',bossHP:s.bossHP,bossArmor:s.bossArmor,bossWeak:s.bossWeakUntil>s.t?'yes':'no',bossDodges:s.bossDodges,bossAttackHits:s.bossAttackHits,bossKnockbacks:s.bossKnockbacks,dangerLanes:s.dangerLanes.join(','),safeLane:s.safeLane,phaseClock:s.phaseT.toFixed(3),facing:s.facing,faceScale:s.faceScale.toFixed(3),heals:s.heals,boss:s.bossSeen?(s.bossDead?'defeated':'active'):'none',enemies:engine.enemies.length});
   }else if(!ready){let ctx=cv.getContext('2d');ctx.setTransform(cv.width/390,0,0,cv.height/draw.height,0,0);ctx.fillStyle='#151e25';ctx.fillRect(0,0,390,draw.height);ctx.fillStyle='#eab972';ctx.font='900 17px system-ui,sans-serif';ctx.textAlign='center';const count=w.Zombie231Draw.progress();ctx.fillText(loadFailed?'通信を確認して画面をタップで再試行':'戦闘準備  '+count+' / '+w.Zombie231Draw.total(),195,draw.height/2);
    ctx.fillStyle='#384047';ctx.fillRect(102,draw.height/2+20,186,4);ctx.fillStyle='#eab972';ctx.fillRect(102,draw.height/2+20,186*count/w.Zombie231Draw.total(),4);}

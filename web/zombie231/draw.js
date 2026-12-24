@@ -328,7 +328,7 @@ function create(cv,reduced=false){
    let yy=H*.72;path([[0,yy-42],[390,yy-65],[390,yy+57],[0,yy+80]],win?'#172026e6':'#291717ef');line(0,yy-42,390,yy-65,win?'#efba6d':'#f27c4e',4);line(0,yy+80,390,yy+57,win?'#efba6d':'#f27c4e',2.5);
    txt(win?'SURVIVED':'GAME OVER',195,yy+1,47,win?'#ffe4a0':'#ffb088','center','Z231Display',3);jp(win?'生存成功':'防衛失敗',195,yy+42,23,'#fff2d5','center',4);
    jp('撃破 '+s.kills+'  ／  残りライフ '+s.hp,195,H*.885,17,'#ffefc9','center',3);
-   if(s.phaseT>1.05)jp('タップでタイトルへ',195,H*.952,14,'#fee2a5','center',2);g.restore();}
+   if(s.phaseT>1.05)jp(win?'次回配信待機へ':'タップでタイトルへ',195,H*.952,14,'#fee2a5','center',2);g.restore();}
  function render(e){
    let s=e.state;lastT=s.t;if(lastStage!==s.stage){lastStage=s.stage;}
    g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#172129';g.fillRect(0,0,W,H);

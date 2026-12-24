@@ -5,7 +5,7 @@
   // Each shift has one jump, at its first scene.
   // Alternate outcomes have explicit labels, not implied sequential steps.
   const destinations=[
-    ['第5章｜ゾンビサバイバル',[[5,'zombie231-preview','ゾンビ戦｜ゲーム開始']]],
+    ['第5章｜ゾンビサバイバル',[[5,'zombie231-preview','ゾンビ戦｜ゲーム開始'],[5,'next-stream245','最終画面｜次回配信待機']]],
     ['第4章｜タワーブレイク',[[4,'tower243-collapse','世界崩壊｜5章へ'],[4,'tower227-win','破壊ゲーム後｜配信終了'],[4,'tower227-play','タワーブレイク｜ゲーム開始'],[4,'tower227-live','みるくの配信開始'],[4,'room221-3','帰宅後｜パソコンの前へ']]],
     ['第4章｜バイト',[[4,'work217-1','ごみ収集から工事現場へ｜2連勤']]],
     ['第3章｜休日',[
