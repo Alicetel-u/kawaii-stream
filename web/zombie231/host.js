@@ -56,7 +56,7 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
    if(k==='blastResult'&&d.killed>=3){root.dataset.explosionKills=d.killed;o.textContent='爆発で '+d.killed+' 体撃破！';}
    if(k==='upgrade'){play('equip',1.02,1,.36);o.textContent=w.Zombie231.WEAPONS[s.weapon].name+'に強化';}
    if(k==='heal'){play('heal',1.0,1,.25);play('healAccent',1.02,.85,.25);o.textContent=d.amount?'ライフ '+d.amount+' 回復':'ライフ最大';root.dataset.lastHeal=d.amount;}
-   if(k==='damage'){play('damage',.77,1,.21);o.textContent='防衛ライン突破！ 残りライフ'+s.hp;}
+   if(k==='damage'&&d.hp>0){play('damage',.77,1,.21);o.textContent='防衛ライン突破！ 残りライフ'+s.hp;}
    if(k==='stageClear'){play('clear',.89,.92,.45);o.textContent='エリアクリア';}
    if(k==='stage'){play('stage',1.13,.94,.45);o.textContent='ステージ'+(s.stage+1)+' '+w.Zombie231.NAMES[s.stage];}
    if(k==='eliteArrival'){play('warning',1.12,.66,.6);o.textContent='中ボス接近！ 別レーンへ';}
@@ -91,7 +91,7 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
      play('epicBlast',.84);
      o.textContent='巨大変異体が自爆し、おじさんが爆風に巻き込まれる';
    }
-   if(k==='lose'){stopVoice();play('damage',.65);o.textContent='おじさんが倒れる';}
+   if(k==='lose'){stopVoice();play('damage',.65,1,0);o.textContent='おじさんが倒れる';}
  }
  // A horizontal flick moves exactly one lane once; a tap selects a lane.
  // Never interpret a pointer-down in a different lane as a move before the gesture is known.
