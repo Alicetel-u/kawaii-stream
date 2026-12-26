@@ -32,7 +32,7 @@
     ['grief-2','ゆい','お願い……目を開けて……','loop262-grief','grief-3'],
     ['grief-3','ゆい','いやだよ……','loop262-grief','glitch'],
    ];
-   for(const [beat,speaker,line,art,next] of rows){const id='zloop262-'+beat;p[id]={...base,zintro258Beat:beat,speaker,line,displayLines:[line],voice:id,art,artAlt:'崩れた街で、ゆいが倒れたおじさんを抱きしめる',next:'zloop262-'+next};}
+   for(const [beat,speaker,line,art,next] of rows){const id='zloop262-'+beat;p[id]={...base,music:'piano281',zintro258Beat:beat,speaker,line,displayLines:[line],voice:id,art,artAlt:'崩れた街で、ゆいが倒れたおじさんを抱きしめる',next:'zloop262-'+next};}
    p['zloop262-glitch']={...base,speaker:'',line:'',art:'loop262-grief',artAlt:'時が途切れる',tower234Fx:'glitch',tower234Auto:800,next:'zloop262-black'};
    p['zloop262-black']={...base,speaker:'',line:'',art:'loop262-rewind',artAlt:'暗転',tower234Fx:'black',tower234Auto:1050,next:'zloop262-rewind'};
    p['zloop262-rewind']={...base,zintro258:'resolve',zintro258Beat:'rewind',speaker:'おじさん',line:'……え？',displayLines:['……え？'],voice:'zloop262-rewind',art:'loop262-rewind',artAlt:'崩壊直前のパソコンの前へ戻り、隣にいるゆいを見る',next:KEY};
@@ -43,7 +43,7 @@
    const root='dm263-',base={mode:'room',cut:false,music:'',section:'past-dm263',silentDialogue246:true,art:'dm263-phone',artAlt:'ゆいがスマホで届いたDMを読む'};
    const text=(key,line,next,more={})=>p[root+key]={...base,dm263:key,speaker:'',line,displayLines:[line],next:root+next,...more};
    p['zloop262-rewind'].next=root+'prelude';
-   text('prelude','少し前','narration',{tower234Auto:1100});
+   text('prelude','少し前','narration',{tower234Auto:2100});
    text('narration','すべては、一通のDMから始まった。','message',{voice:root+'narration',tower234Auto:2550});
    const dm=['あなたは対象者に選出されました。','途中辞退は認められません。'];
    text('message',dm.join('\n'),'reaction',{displayLines:dm,dm263Message:true});
@@ -448,7 +448,7 @@
    quiet('stage281-282-hears','outside',650,'reveal282-uncle-hears');
    spoken('reveal282-uncle-hears','outside','おじさん','……ゆい？','reveal282-open-call');
    spoken('reveal282-open-call','outside','おじさん','ゆい！　開けるぞ！','stage281-282-door-open',{displayLines:['ゆい！','開けるぞ！']});
-   quiet('stage281-282-door-open','door',1000,'reveal275-hug-yui',{cue281Mood:'piano'});
+   quiet('stage281-282-door-open','door',1900,'reveal275-hug-yui',{cue281Mood:'piano'});
    // A genuine live -> incoming call -> answering sequence before the same
    // accidental recording that the audience heard in the earlier chapter.
    Object.assign(p['stage281-call-live'],picture('incoming'),{next:'uncle282-live-before'});
@@ -530,7 +530,7 @@
    // Once the transfer notice has finished, preserve the uncle's everyday
    // comedy, the pressure of an exposed line in silence, and the actual
    // streaming music. Don't make the reward or each new DM an ominous cue.
-   for(const id of ['uncle280-transfer-uncle','uncle280-mission-notice','uncle280-mission-read','uncle280-mission-panic','stage281-mission-breath','uncle282-comment-panic']){
+   for(const id of ['uncle280-transfer-notice','uncle280-transfer-uncle','uncle280-mission-notice','uncle280-mission-read','uncle280-mission-panic','stage281-mission-breath','uncle282-comment-panic']){
     if(p[id])p[id].music='';
    }
    for(const id of ['uncle289-bonus','uncle289-bonus-read'])if(p[id])p[id].music='morning';
@@ -568,7 +568,7 @@
    say('bonus-read','bonus','tension281','beer','マジかよ。口座に入ってる。なんでわかるんだよ……！',['マジかよ。口座に入ってる。','なんでわかるんだよ……！']);
    say('beer','beer','morning','slot-in','休んでいいんだよな？',['休んでいいんだよな？']);
    say('slot-in','slot','work','slot-spin','……久しぶりだな、ここ。',['……久しぶりだな、ここ。'],{cut:'outing176'});
-   room('slot-spin','slot','work','slot-out',{slot289:true,tower234Auto:2050});
+   room('slot-spin','slot','battle','slot-out',{slot289:true,slot294:true});
    say('slot-out','slot','work','bar','おっ、もうこんな時間か。',['おっ、もうこんな時間か。']);
    say('bar','bar','work','cheers','すみませーん。俺も、それください。',['すみませーん。','俺も、それください。'],{cut:'outing176'});
    say('cheers','bar','work','snack','うまっ。今日は気楽でいいなあ。',['うまっ。','今日は気楽でいいなあ。']);
@@ -599,6 +599,20 @@
    say('offline','live','',end,'……結局、今日もチュキチュキって言っちまった。',['……結局、今日も','チュキチュキって','言っちまった。'],{art:'uncle292-offline',artAlt:'配信を終え、椅子で両手で頭を抱えて叫ぶおじさん。真上からの構図',cut:'off98',voice:'uncle292-offline'});
    p[end]={...p['next-stream280'],section:end};
    return true;
+  },
+  // A new story continuation. The former waiting checkpoint migrates to this
+  // reflective monologue, and the shared waiting card remains the frontier.
+  extend296(packs){
+   const p=packs[5]?.states;if(!p?.['uncle289-offline']||!p['next-stream289'])return false;
+   const R='uncle296-',end='next-stream296',base={mode:'room',cut:false,music:'',section:'uncle296-reflection',speaker:'おじさん',dm263:'reaction',silentDialogue246:true};
+   const rows=[
+    ['resolve','ずっと恥ずかしがっても仕方がない。',['ずっと恥ずかしがっても','仕方がない。'],'配信を終え、少し照れた笑顔で気持ちを切り替えるおじさん'],
+    ['missions','これまでのミッションは、基本的に「再生数と登録者を増やせ」だった。',['これまでのミッションは、','基本的に「再生数と登録者を','増やせ」だった。'],'これまでの配信の成果とミッションを思い返すおじさん'],
+    ['know','みるくのすべてを知っている私は、ミルク信者を喜ばせる術をすでに心得ている。',['みるくのすべてを知っている私は、','ミルク信者を喜ばせる術を','すでに心得ている。'],'みるくのことを知り尽くし、照れくさそうに頭をかくおじさん'],
+    ['irony','ゆいよりも簡単にミッションをクリアできるとは、何とも皮肉なもんだな。',['ゆいよりも簡単にミッションを','クリアできるとは、','何とも皮肉なもんだな。'],'マグカップを包むように持ち、複雑な苦笑を浮かべるおじさん']
+   ];
+   rows.forEach(([slug,line,displayLines,artAlt],i)=>{const id=R+slug;p[id]={...base,line,displayLines,voice:id,art:id,artAlt,next:rows[i+1]?R+rows[i+1][0]:end};});
+   p['uncle289-offline'].next=R+'resolve';p[end]={...p['next-stream289'],section:end};return true;
   },
   exit(state,phase){if((phase==='won'||phase==='lost')&&state?.postBattleLoop262)return state.postBattleLoop262;return phase==='won'?(state?.next||KEY):'title';}
  };

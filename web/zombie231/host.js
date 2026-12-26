@@ -69,16 +69,20 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
    if(k==='bossEvade'){play('healAccent',1.08,.85,.22);o.textContent='回避成功！';}
    if(k==='bossLaunch')play('epicBlast',1.08,.48,.36);
    if(k==='bossImpact')play(d.action==='groundBurst'?'epicDrum':'epicBlast',1.04,.82,.13);
-   if(k==='boss'){play('damage',.72,.62,.20);say('boss'+(d.stage+1));o.textContent=(d.name||'ボス')+' 出現';}
-   if(k==='bossDown'){play('epicDrum',.83,1,.12);o.textContent='ボス大爆発';}
-   if(k==='bossDetonation'){root.dataset.bossBlastKills=d.killed;o.textContent='ボス撃破　残敵全滅 '+d.killed+'体';}
-   if(k==='victory'){play('clear',1.12,.72,.6);say('victory');o.textContent='生存成功　撃破'+s.kills+'体';}
-   if(k==='lose'){stopVoice();play('lose',1,.95,.6);o.textContent='防衛失敗。タップで続きを見る';}
+   if(k==='boss'){if(d.stage<2){play('damage',.72,.62,.20);say('boss'+(d.stage+1));o.textContent=(d.name||'ボス')+' 出現';}}
+   if(k==='finalIntro'){play('warning',.72,1,.10);play('epicDrum',.80,1,.06);o.textContent='FINAL BOSS 巨大変異体';root.dataset.finalCinematic='intro';}
+   if(k==='finalIntroEnd'){say('boss3');root.dataset.finalCinematic='battle';o.textContent='巨大変異体 出現';}
+   if(k==='finalCharge'){stopVoice();endMusic=true;stopMusic?.();play('warning',.58,.78,.06);root.dataset.finalCinematic='charge';o.textContent='巨大変異体が不穏に輝く';}
+   if(k==='finalDetonation'){play('epicDrum',.80,1,.01);play('epicBlast',.72,1,.01);root.dataset.finalCinematic='blast';o.textContent='爆発がおじさんを巻き込む';}
+   if(k==='bossDown'&&!d.final){play('epicDrum',.83,1,.12);o.textContent='ボス大爆発';}
+   if(k==='bossDetonation'){root.dataset.bossBlastKills=d.killed;if(!d.final)o.textContent='ボス撃破　残敵全滅 '+d.killed+'体';}
+   if(k==='victory'){root.dataset.finalCinematic='black';o.textContent='暗転';}
+   if(k==='lose'){stopVoice();endMusic=true;stopMusic?.();play('damage',.68,1,.01);o.textContent='暗転';}
  }
  // A horizontal flick moves exactly one lane once; a tap selects a lane.
  // Never interpret a pointer-down in a different lane as a move before the gesture is known.
  function select(e){const b=cv.getBoundingClientRect(),p=(e.clientX-b.left)/Math.max(1,b.width);engine.lane(Math.floor(Math.min(.999,Math.max(0,p))*3));}
- function down(e){if(!alive||held!==null||e.button>0||e.isPrimary===false||paused())return;if(!ready){if(loadFailed)startLoad(true);e.preventDefault();return;}held=e.pointerId;gesture={x:e.clientX,y:e.clientY,from:s.lane,flicked:false,vertical:false};terminalPress=(s.phase==='won'&&s.phaseT>2.65)||(s.phase==='lost'&&s.phaseT>1.12);
+ function down(e){if(!alive||held!==null||e.button>0||e.isPrimary===false||paused())return;if(!ready){if(loadFailed)startLoad(true);e.preventDefault();return;}held=e.pointerId;gesture={x:e.clientX,y:e.clientY,from:s.lane,flicked:false,vertical:false};terminalPress=false;if(['finalIntro','finalDying','finalBlast','won','lost'].includes(s.phase)){held=null;gesture=null;e.preventDefault();return;}
   prime();if(!endMusic)syncMusic?.();try{root.setPointerCapture(held)}catch{}e.preventDefault();}
  function classify(e){if(!gesture||gesture.flicked||gesture.vertical)return;let dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
   if(Math.abs(dx)>=24&&Math.abs(dx)>=Math.abs(dy)*1.25){gesture.flicked=true;engine.lane(gesture.from+Math.sign(dx));}
@@ -86,8 +90,7 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
  function move(e){if(held===e.pointerId&&!terminalPress&&!paused()){classify(e);e.preventDefault();}}
  function up(e){if(held!==e.pointerId)return;let finish=terminalPress;if(!finish&&!paused()&&gesture){classify(e);if(!gesture.flicked&&!gesture.vertical&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<24)select(e);}held=null;gesture=null;terminalPress=false;if(finish)leave();e.preventDefault();}
  function cancel(){held=null;gesture=null;terminalPress=false;}
- function keyboard(e){if(!alive||paused())return;if(!ready){if(loadFailed&&['Enter','Space'].includes(e.code)){e.preventDefault();startLoad(true);}return;}if(/^(?:ArrowLeft|ArrowRight|KeyA|KeyD)$/.test(e.code)){e.preventDefault();engine.lane(s.lane+(e.code==='ArrowLeft'||e.code==='KeyA'?-1:1));prime();if(!endMusic)syncMusic?.();}
-  if(((s.phase==='won'&&s.phaseT>2.65)||(s.phase==='lost'&&s.phaseT>1.12))&&['Enter','Space'].includes(e.code)){e.preventDefault();leave();}}
+ function keyboard(e){if(!alive||paused())return;if(!ready){if(loadFailed&&['Enter','Space'].includes(e.code)){e.preventDefault();startLoad(true);}return;}if(['finalIntro','finalDying','finalBlast','won','lost'].includes(s.phase))return;if(/^(?:ArrowLeft|ArrowRight|KeyA|KeyD)$/.test(e.code)){e.preventDefault();engine.lane(s.lane+(e.code==='ArrowLeft'||e.code==='KeyA'?-1:1));prime();if(!endMusic)syncMusic?.();}}
  root.addEventListener('pointerdown',down);root.addEventListener('pointermove',move);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',cancel);root.addEventListener('lostpointercapture',cancel);
  document.addEventListener('keydown',keyboard);const ro=new ResizeObserver(()=>{draw.resize();if(ready)draw.render(engine)});ro.observe(cv);
  function vis(){last=0;if(paused()){cancel();mute();if(!endMusic)syncMusic?.();}else if(!endMusic){prime();syncMusic?.();}}
@@ -100,9 +103,9 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
    engine.advance(dt);draw.render(engine);
    if(!endMusic&&s.t-lastSync>.7){lastSync=s.t;syncMusic?.();}
    if(!endMusic&&['won','lost'].includes(s.phase)&&s.phaseT>.35){endMusic=true;stopMusic?.();}
-   // Victory is the current story frontier; preserve the result line, then
-   // transition once even with no tap. Failure keeps the original title route.
-   if(s.phase==='won'&&s.phaseT>=3.25&&(root.dataset.voicePlaying!=='yes'||s.phaseT>=4.8)){leave();if(!alive)return;}
+   // The final detonation already holds its own cinema, so never show
+   // a win/loss results card. Early loss fades briefly; both enter the grief state.
+   if((s.phase==='won'&&s.phaseT>=.12)||(s.phase==='lost'&&s.phaseT>=1.25)){leave();if(!alive)return;}
    Object.assign(root.dataset,{phase:s.phase,stage:s.stage+1,clock:s.t.toFixed(3),stageClock:s.stageT.toFixed(2),hp:s.hp,guard:s.guard,guardLanes:s.guards.join(','),guardsCollected:s.guardsCollected,guardBlocks:s.guardBlocks,guardDamage:s.guardDamage,lane:s.lane+1,weapon:s.weapon+1,kills:s.kills,shots:s.shots,hits:s.hits,breaches:s.breaches,upgrades:s.upgrades,boxesBroken:s.boxesBroken,boxHits:s.boxHits,drumsBroken:s.drumsBroken,barriersBroken:s.barriersBroken,pierceHits:s.pierceHits,bossesKilled:s.bossesKilled,bossType:s.bossType||'',bossHP:s.bossHP,bossArmor:s.bossArmor,bossWeak:s.bossWeakUntil>s.t?'yes':'no',bossDodges:s.bossDodges,bossAttackHits:s.bossAttackHits,bossKnockbacks:s.bossKnockbacks,dangerLanes:s.dangerLanes.join(','),safeLane:s.safeLane,phaseClock:s.phaseT.toFixed(3),facing:s.facing,faceScale:s.faceScale.toFixed(3),heals:s.heals,boss:s.bossSeen?(s.bossDead?'defeated':'active'):'none',enemies:engine.enemies.length});
   }else if(!ready){let ctx=cv.getContext('2d');ctx.setTransform(cv.width/390,0,0,cv.height/draw.height,0,0);ctx.fillStyle='#151e25';ctx.fillRect(0,0,390,draw.height);ctx.fillStyle='#eab972';ctx.font='900 17px system-ui,sans-serif';ctx.textAlign='center';const count=w.Zombie231Draw.progress();ctx.fillText(loadFailed?'通信を確認して画面をタップで再試行':'戦闘準備  '+count+' / '+w.Zombie231Draw.total(),195,draw.height/2);
    ctx.fillStyle='#384047';ctx.fillRect(102,draw.height/2+20,186,4);ctx.fillStyle='#eab972';ctx.fillRect(102,draw.height/2+20,186*count/w.Zombie231Draw.total(),4);}

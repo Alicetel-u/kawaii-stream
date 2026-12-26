@@ -33,10 +33,13 @@ window.makeOpeningAudio=({isMuted})=>{
     'audience-spill':'audience-spill.mp3',
   };
   const rawSource=key=>{
+    if(/^uncle308-[a-z]+$/.test(key))return 'audio/voice308/'+key+'.mp3';
+    if(/^(keyboard|knock|alarm)308$/.test(key))return 'audio/scene308/'+key+'.mp3';
     if(/^dm283-(?:sender|unknown|dismiss|routine|ignore)$/.test(key))return 'audio/voice283/'+key+'.mp3';
     if(/^(?:reveal282-(?:yui-shout|uncle-hears|open-call)|uncle282-(?:live-before|call-notice|comment-panic))$/.test(key))return 'audio/voice282/'+key+'.mp3';
     if(key==='uncle281-hotel-surprise')return 'audio/voice281/uncle281-hotel-surprise.mp3';
     if(key==='uncle286-hotel-greet')return 'audio/voice286/uncle286-hotel-greet.mp3';
+    if(/^uncle296-(?:resolve|missions|know|irony)$/.test(key))return 'audio/voice296/'+key+'.mp3';
     if(key==='uncle292-offline')return 'audio/voice292/uncle292-offline.mp3';
     if(/^uncle289-(?:bonus-read|beer|slot-in|slot-out|bar|cheers|snack|karaoke|dawn|archive|regret|skip|offline)$/.test(key))return 'audio/voice289/'+key+'.mp3';
     if(['uncle287-mission-read','uncle287-mission-panic'].includes(key))return 'audio/voice287/'+key+'.mp3';

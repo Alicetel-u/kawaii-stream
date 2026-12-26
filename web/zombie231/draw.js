@@ -1,15 +1,17 @@
 (function(w){'use strict';
 const Z=w.Zombie231,art={},pending=new Map(),core=['street0','hero0','zombie','ammo0'];
-const secondary=['hud','case','runner','drum','barrier','hero1','ammo1','cutin','med','brute','bossShield','defeat','street1','pickup2','hero2','ammo2','bossRusher','pickup3','hero3','ammo3','street2','boss','victory'];
+const secondary=['hud','case','runner','drum','barrier','hero1','ammo1','cutin','med','brute','bossShield','defeat','street1','pickup2','hero2','ammo2','bossRusher','pickup3','hero3','ammo3','street2','boss','victory','finalArrival','finalBurst'];
 const new235=n=>/^(?:ammo[0-3]|bossShield|bossRusher|drum|barrier)$/.test(n);
-const uncle273=n=>/^(?:hero[0-3]|cutin|victory|defeat)$/.test(n);
+const hero301=n=>/^hero[0-3]$/.test(n);
+const uncle273=n=>/^(?:cutin|victory|defeat)$/.test(n);
+const final306=n=>/^(?:finalArrival|finalBurst)$/.test(n);
 const full=n=>/^(street[012]|victory|defeat)$/.test(n);
 let attempt=0,background=null;
 // The first wave never depends on later artwork, optional fonts, or audio. Explicit timeout
 // and re-entry allow a stalled mobile request to recover without losing save/HP.
 function loadImage(n,retry=false){
  if(art[n])return Promise.resolve(art[n]);if(pending.has(n))return pending.get(n);
- const token=++attempt,uri=(uncle273(n)?'art/uncle273/':new235(n)?'zombie231/art235/':full(n)?'zombie231/art/':'zombie231/mobile232/')+n+(uncle273(n)&&full(n)?'.webp':'.png')+'?v='+(uncle273(n)?'273':new235(n)?'235':full(n)?'231':'232')+(retry?'&retry='+token:'');
+ const token=++attempt,uri=(final306(n)?'art/zombie306/':hero301(n)?'art/uncle301/':uncle273(n)?'art/uncle273/':new235(n)?'zombie231/art235/':full(n)?'zombie231/art/':'zombie231/mobile232/')+n+((final306(n)||uncle273(n)&&full(n)||/^street[012]$/.test(n))?'.webp':'.png')+'?v='+(final306(n)?'306':hero301(n)?'301':uncle273(n)?'273':new235(n)?'235':/^street[012]$/.test(n)?'305':full(n)?'231':'232')+(retry?'&retry='+token:'');
  const task=new Promise((resolve,reject)=>{const im=new Image();let tid,done=false;
   const finish=ok=>{if(done)return;done=true;clearTimeout(tid);im.onload=im.onerror=null;
    if(ok&&im.naturalWidth){art[n]=im;resolve(im);}else{im.removeAttribute?.('src');reject(new Error(n));}};
@@ -89,7 +91,8 @@ function create(cv,reduced=false){
    case 'stage':phaseAt=t;cut=t;cutText='STAGE '+(d.stage+1);cutSub=Z.NAMES[d.stage];break;
    case 'ready':quote='ここを守るぞ！';quoteAt=t;break;
    case 'bossWarning':bossFlash=t;bossName=d.name;addFx('boss',d,1.35);break;
-   case 'boss':quote=['ここは絶対に守り切る！','来い！ 突破させるかよ！','ここで食い止める！'][d.stage];quoteAt=t;break;
+   case 'finalIntroEnd':quote='ここで食い止める！';quoteAt=t;break;
+   case 'boss':if(d.stage===2)break;quote=['ここは絶対に守り切る！','来い！ 突破させるかよ！','ここで食い止める！'][d.stage];quoteAt=t;break;
    case 'bossDanger':bossAction=d.action;bossActionAt=t;bossActionDuration=d.duration;addFx('bossDanger',d,d.duration+.20);break;
    case 'bossInterrupt':bossActionAt=-99;break;
    case 'armorHit':addFx('armorHit',d,.24);burst(X(d.lane,d.p),Y(d.p)-36,t,6,1,'#fff0bc');break;
@@ -100,8 +103,10 @@ function create(cv,reduced=false){
    case 'bossAttackHit':addFx('bossAttackHit',d,.49);break;
    case 'bossImpact':addFx('bossImpact',d,.48);burst(X(d.lane,1),d.guard?guardY():d.player?heroY()-69:Y(1),t,20,1.7,'#ffad63');break;
    case 'bossCharge':addFx('bossCharge',d,.43);burst(X(d.lane,d.p),Y(d.p)-15,t,18,1.5,'#f18a49');break;
-   case 'bossDown':addFx('bossDown',d,1.33);blastDebris(X(d.lane,d.p),Y(d.p)-48,t,true);burst(X(d.lane,d.p),Y(d.p)-48,t,40,3.2,'#ffe2a5');break;
-   case 'bossDetonation':addFx('blastResult',{...d,source:'bossDetonation'},1.28);break;
+   case 'bossDown':if(d.final)break;addFx('bossDown',d,1.33);blastDebris(X(d.lane,d.p),Y(d.p)-48,t,true);burst(X(d.lane,d.p),Y(d.p)-48,t,40,3.2,'#ffe2a5');break;
+   case 'bossDetonation':if(d.final)break;addFx('blastResult',{...d,source:'bossDetonation'},1.28);break;
+   case 'finalCharge':break;
+   case 'finalDetonation':dmg=t;break;
    case 'victory':case 'lose':wonAt=t;break;
   }}
  function floor(s){scene('street'+s.stage);g.fillStyle='rgba(5,10,15,.20)';g.fillRect(0,0,W,H);
@@ -191,7 +196,9 @@ function create(cv,reduced=false){
    // the original art remains unchanged and there is no gore.
    for(let iy=0;iy<5;iy++)for(let ix=0;ix<4;ix++){let k=iy*4+ix,ux=(ix+.5)/4-.5,uy=(iy+.5)/5-.5,a=Math.atan2(uy,ux)+Math.sin(k*7.1)*.31,rad=(75+Math.abs(Math.sin(k*3.7))*245)*ease(p),dx=ux*ww+Math.cos(a)*rad,dy=uy*hh+Math.sin(a)*rad*.72+110*p*p,sw=img.naturalWidth/4,sh=img.naturalHeight/5;g.save();g.globalAlpha=(1-p)**.82;g.translate(x+dx,center+dy);g.rotate(reduced?0:(k%2?1:-1)*p*(1.1+(k%5)*.55));g.drawImage(img,ix*sw,iy*sh,sw,sh,-ww/8,-hh/10,ww/4,hh/5);g.restore();}
  }
- function corpse(c){let p=clamp(c.t/c.flight,0,1),sz=sizeEnemy(c);if(c.boss){bossFragments(c,p,sz);return;}let startX=X(c.lane,c.p),startY=Y(c.p)-30,x=startX+c.kick*W*ease(p),y=startY-Math.sin(p*Math.PI*.81)*(c.explosive?170:75)-55*p+(c.explosive?c.depthKick*110*ease(p):0);let rr=c.kick*(c.explosive?10:6.4)*ease(p);
+ function corpse(c){let p=clamp(c.t/c.flight,0,1),sz=sizeEnemy(c);if(c.boss){
+    if(c.finalHold){let x=X(c.lane,c.p),y=Y(c.p),k=clamp(c.t/1.35,0,1);sprite(c.type,x+(reduced?0:Math.sin(k*48)*4*k),Math.max(y,152+sz),sz*.88,sz,{anchor:'foot',rot:reduced?0:-.14*k,sy:1-.16*k});return;}
+    bossFragments(c,p,sz);return;}let startX=X(c.lane,c.p),startY=Y(c.p)-30,x=startX+c.kick*W*ease(p),y=startY-Math.sin(p*Math.PI*.81)*(c.explosive?170:75)-55*p+(c.explosive?c.depthKick*110*ease(p):0);let rr=c.kick*(c.explosive?10:6.4)*ease(p);
    if(c.explosive&&p<.40&&!reduced){g.save();g.globalAlpha=.44*(1-p/.4);line(startX,startY-sz*.55,x,y-sz*.38,'#ffb451',5*(1-p/.4)+1);g.restore();}
    sprite(c.type,x,y,sz*.88,sz,{anchor:'foot',rot:reduced?0:rr,alpha:1-Math.pow(p,2.6),sx:1+.12*p,sy:1-.1*p});}
  function pickup(a,t){
@@ -337,17 +344,58 @@ function create(cv,reduced=false){
    let w=t-bossActionAt;if(w>=0&&w<bossActionDuration&&s.phase==='active'&&s.dangerLanes?.length){const txts={shieldRush:'突進注意！ 左右へ回避',sidestep:'二列突進！ 安全列へ',groundBurst:'爆撃注意！ 安全列へ'};let yy=107;g.save();g.globalAlpha=Math.min(1,w/.09,(bossActionDuration-w)/.18);jp(txts[bossAction]||'危険',195,yy+14,18,'#ffd1a0','center',4);g.restore();}
    let q=t-bossFlash;if(q>=0&&q<1.48){let k=Math.min(1,q/.12,(1.48-q)/.30);g.save();g.globalAlpha=k;let y=H*.29;path([[0,y-17],[390,y-45],[390,y+43],[0,y+72]],'#151319eb','#f9a64c',2);for(let i=0;i<5;i++)line(i*90-30,y+57,i*90,y+20,'#e68c3e',6);txt('DANGER',195,y+4,52,'#ffb266','center','Z231Display',4);jp((bossName||'ボス')+'　接近',195,y+39,21,'#fff0d3','center',4);g.restore();}
  }
+ // Dedicated full-screen CGs, not a result overlay. The three beats form one
+ // continuous final-boss introduction -> imminent collapse -> self-detonation.
+ function fillScreen(n,zoom=1,dx=0,dy=0){const i=asset(n);if(!i)return false;const k=Math.max(W/i.naturalWidth,H/i.naturalHeight)*zoom,dw=i.naturalWidth*k,dh=i.naturalHeight*k;g.drawImage(i,(W-dw)/2+dx,(H-dh)/2+dy,dw,dh);return true;}
+ function finalEntrance(s){
+  const t=s.phaseT,u=clamp(t/Z.FINAL_INTRO,0,1),k=ease(clamp(t/.65,0,1));g.save();
+  g.fillStyle='#08080c';g.fillRect(0,0,W,H);
+  // Original full-size portrait art, with a slow camera push and one impact.
+  if(!fillScreen('finalArrival',reduced?1:1.04+.075*u,reduced?0:Math.sin(t*16)*2*(1-k),0)){scene('street2');sprite('boss',195,H*.77,340,H*.75,{anchor:'foot'});}
+  let veil=g.createLinearGradient(0,H*.58,0,H);veil.addColorStop(0,'#07080a00');veil.addColorStop(1,'#08070dec');g.fillStyle=veil;g.fillRect(0,H*.58,W,H*.42);
+  const a=Math.min(1,Math.max(0,(t-.28)/.30));g.globalAlpha=a;
+  // Angular title reveal on the lower third; no reused ordinary DANGER panel.
+  let yy=H*.78,x=lerp(-440,0,ease(clamp((t-.25)/.44,0,1)));
+  path([[x-8,yy-51],[x+390,yy-78],[x+390,yy+83],[x-8,yy+112]],'#100c12ed','#ffa147',2.5);
+  for(let i=0;i<5;i++)line(x+17+i*72,yy+99,x+66+i*72,yy+60,'#ff9a456a',3);
+  txt('FINAL BOSS',195,yy-8,47,'#ffcf8c','center','Z231Display',4);jp('巨大変異体',195,yy+48,29,'#fff2be','center',4);
+  g.globalAlpha=1;if(t<.20){g.fillStyle='rgba(255,219,163,'+(.32*(1-t/.2))+')';g.fillRect(0,0,W,H);}
+  if(u>.90){g.fillStyle='rgba(8,7,11,'+(.65*(u-.90)/.10)+')';g.fillRect(0,0,W,H);}
+  g.restore();
+ }
+ function finalCharge(s){
+  let u=clamp(s.phaseT/Z.FINAL_CHARGE,0,1),a=s.finalBoss||{lane:1,p:.4},sz=sizeEnemy({...a,size:Z.FOES.boss.size}),x=X(a.lane,a.p),y=Math.max(Y(a.p),152+sz)-sz*.56;
+  let shade=g.createRadialGradient(x,y,18,x,y,Math.max(W,H)*.66);shade.addColorStop(0,'#ffb34705');shade.addColorStop(.45,'#22141429');shade.addColorStop(1,'#08070dd9');g.fillStyle=shade;g.fillRect(0,0,W,H);
+  const r=12+110*ease(u),light=g.createRadialGradient(x,y,0,x,y,r);light.addColorStop(0,'#fff1bb');light.addColorStop(.32,'#ff9d48dc');light.addColorStop(1,'#f4432000');
+  g.save();g.globalAlpha=.32+.64*u;g.fillStyle=light;g.fillRect(x-r,y-r,r*2,r*2);
+  for(let j=0;j<8;j++){const angle=j*Math.PI/4+u*.6;line(x,y,x+Math.cos(angle)*r*(.65+u*.45),y+Math.sin(angle)*r,'#fff0ad',1.5+u*2);}
+  g.restore();
+ }
+ function finalExplosion(s){
+  const t=s.phaseT,u=clamp(t/Z.FINAL_BLAST,0,1);g.save();g.fillStyle='#120908';g.fillRect(0,0,W,H);
+  if(!fillScreen('finalBurst',reduced?1:1.025+.04*ease(u),reduced?0:Math.sin(t*42)*4*(1-u),0)){
+   scene('street2');const x=heroX(s.visualLane),y=heroY()-80;sprite('hero'+s.weapon,x,y+90,145,200,{anchor:'foot',alpha:1-u});}
+  // A single bright flash, then hold the illustrated uncle being caught in the
+  // blast; finish in true black so the grief shot can open without score text.
+  if(t<.24){let q=1-t/.24;g.fillStyle='rgba(255,244,201,'+((reduced?.35:.86)*q)+')';g.fillRect(0,0,W,H);}
+  if(u>.73){g.fillStyle='rgba(7,6,9,'+clamp((u-.73)/.27,0,1)+')';g.fillRect(0,0,W,H);}
+  g.restore();
+ }
  function terminal(s){
-   let win=s.phase==='won',u=clamp(s.phaseT/.48,0,1);g.save();g.globalAlpha=ease(u);scene(win?'victory':'defeat');let gr=g.createLinearGradient(0,H*.53,0,H);gr.addColorStop(0,'#07101500');gr.addColorStop(.6,'#071015af');gr.addColorStop(1,'#071015f8');g.fillStyle=gr;g.fillRect(0,H*.53,W,H*.47);
-   let yy=H*.72;path([[0,yy-42],[390,yy-65],[390,yy+57],[0,yy+80]],win?'#172026e6':'#291717ef');line(0,yy-42,390,yy-65,win?'#efba6d':'#f27c4e',4);line(0,yy+80,390,yy+57,win?'#efba6d':'#f27c4e',2.5);
-   txt(win?'SURVIVED':'GAME OVER',195,yy+1,47,win?'#ffe4a0':'#ffb088','center','Z231Display',3);jp(win?'生存成功':'防衛失敗',195,yy+42,23,'#fff2d5','center',4);
-   jp('撃破 '+s.kills+'  ／  残りライフ '+s.hp,195,H*.885,17,'#ffefc9','center',3);
-   if(s.phaseT>1.05)jp('タップで続きを見る',195,H*.952,14,'#fee2a5','center',2);g.restore();}
+  if(s.phase==='won'){g.fillStyle='#08070a';g.fillRect(0,0,W,H);return;}
+  let u=clamp(s.phaseT/1.25,0,1);g.save();
+  // Death before the final boss also enters the story directly, without a result card.
+  if(!fillScreen('defeat'))scene('street'+s.stage);
+  g.fillStyle='rgba(7,6,10,'+ease(clamp((u-.18)/.82,0,1))+')';g.fillRect(0,0,W,H);g.restore();
+ }
  function render(e){
    let s=e.state;lastT=s.t;if(lastStage!==s.stage){lastStage=s.stage;}
    g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#172129';g.fillRect(0,0,W,H);
-   floor(s);const labels=[];for(let a of [...e.enemies].sort((a,b)=>a.p-b.p)){let label=enemy(a,s.t);if(label)labels.push(label);}for(let c of e.corpses)corpse(c);guard(s);for(let b of e.shots)bullet(b);enemyLabels(labels,s);for(let a of e.pickups)pickup(a,s.t);hero(s);incomingStrike(labels,s);fx(s);hud(s,e.duration);cinematic(s);if(s.phase==='active')bossLabels(labels,s);
-   if((s.phase==='won'||s.phase==='lost')&&s.phaseT>.25)terminal(s);
+   if(s.phase==='finalIntro'){finalEntrance(s);return;}
+   if(s.phase==='finalBlast'){finalExplosion(s);return;}
+   if(s.phase==='won'||s.phase==='lost'){terminal(s);return;}
+   floor(s);const labels=[];for(let a of [...e.enemies].filter(a=>!a.dead).sort((a,b)=>a.p-b.p)){let label=enemy(a,s.t);if(label)labels.push(label);}for(let c of e.corpses)corpse(c);guard(s);for(let b of e.shots)bullet(b);if(s.phase!=='finalDying')enemyLabels(labels,s);for(let a of e.pickups)if(s.phase!=='finalDying')pickup(a,s.t);hero(s);incomingStrike(labels,s);fx(s);if(s.phase!=='finalDying'){hud(s,e.duration);cinematic(s);}if(s.phase==='active')bossLabels(labels,s);
+   if(s.phase==='finalDying')finalCharge(s);
  }
  resize();return{resize,render,ev,get height(){return H;},get dimensions(){return{w:W,h:H,dpr}},muzzle};
 }

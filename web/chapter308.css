@@ -1,0 +1,29 @@
+/* Diegetic readable screen text over the newly drawn CGs. Not a replacement
+   for art; the rest of the game keeps the existing presentation system. */
+#chapter308-visual{position:absolute;z-index:47;left:7%;right:7%;top:15%;font-family:"Noto Sans JP",sans-serif;pointer-events:none;color:#eefaff}
+#chapter308-visual[hidden],#chapter308-visual .chapter308-call,#chapter308-visual .chapter308-records,#chapter308-visual .chapter308-alert{display:none}
+#chapter308-visual[data-kind=call] .chapter308-call,#chapter308-visual[data-kind=records] .chapter308-records,#chapter308-visual[data-kind=alert] .chapter308-alert{display:block}
+.chapter308-records,.chapter308-alert{padding:1.05rem 1rem 1.15rem;background:#0b111feF;border:1px solid #7590b0;box-shadow:0 0 25px #0008;line-height:1.55}
+.chapter308-records span,.chapter308-alert span{font:600 .7rem monospace;letter-spacing:.14em;display:block;color:#9fbdce}
+.chapter308-records strong,.chapter308-alert strong{display:block;font-size:1.3rem;margin:.35em 0}
+.chapter308-records ul{list-style:none;padding:0;margin:0}
+.chapter308-records li{padding:.55rem 0;border-top:1px solid #7896b240;font-size:clamp(.87rem,4vw,1.05rem);font-weight:600}
+.chapter308-records li:last-child{color:#9be5d7}
+.chapter308-alert{border:2px solid #ff426b;background:#1a060ded;text-align:center;color:#ffe3e7}
+.chapter308-alert span{color:#ff6381}.chapter308-alert p{font-size:1rem;margin:.35em 0 0;color:#ff99a7;font-weight:600}
+#game[data-stage281-ready=playing] #chapter308-visual[data-kind=records] li{animation:records308-in .45s ease-out both}
+#game[data-stage281-ready=playing] #chapter308-visual[data-kind=records] li:nth-child(2){animation-delay:.65s}
+#game[data-stage281-ready=playing] #chapter308-visual[data-kind=records] li:nth-child(3){animation-delay:1.25s}
+@keyframes records308-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#game[data-stage281-ready=playing] #chapter308-visual[data-kind=alert]{animation:alert308-in .3s ease-out both}
+@keyframes alert308-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+#game[data-stage281]:not([data-stage281-ready=playing]) #chapter308-visual *{animation-play-state:paused!important}
+.virus308-title{display:none}
+#scene[data-virus308-frontier=yes] #next-stream245{justify-content:center;background:#090610df;padding:10% 5%}
+#scene[data-virus308-frontier=yes] #next-stream245 .next245-heading{display:none}
+#scene[data-virus308-frontier=yes] .virus308-title{display:flex;flex-direction:column;align-items:center;gap:1rem;color:#fff4f6;text-align:center}
+.virus308-title strong{font:900 italic clamp(3rem,14vw,5rem)/.86 Impact,sans-serif;letter-spacing:.035em;color:#ff6c9f;text-shadow:2px 2px #381022}
+.virus308-title span,.virus308-title small{font-size:1rem;color:#f4dbe6}
+@media(prefers-reduced-motion:reduce){#chapter308-visual,#chapter308-visual *{animation:none!important}}
+
+.chapter308-call{padding:.6rem .9rem;color:#fff;background:#101221e8;border:1px solid #687d96;font-size:.95rem;line-height:1.5}.chapter308-call span{font-size:.78rem;color:#bcd2e5}.chapter308-call p{margin:.3em 0 0}

@@ -7,6 +7,7 @@
     ['ゲーム・バトル',[
       [5,'zombie231-preview','ゾンビバトル','防衛戦','zombie'],
       [4,'tower227-play','タワーブレイク','物理破壊','tower'],
+      [5,'uncle289-slot-spin','パチスロ','ミニゲーム','slot'],
       [3,'holiday182-race','コメントレース','レース','race'],
       [2,'cow104-hold','みるく無双','サバイバル','musou'],
       [1,'c1c-pick-1-start','リノ対決','三択バトル','rino'],
@@ -15,16 +16,27 @@
     // Top-level entry points only. All intermediate story IDs remain intact
     // in the novel graph and save migration; this is just the visible index.
     ['最新のストーリー',[
+      [5,'stage308-opening','第7章・AIの解析'],
+      [5,'uncle296-resolve','おじさんの決意'],
       [5,'uncle289-bonus','おじさんの休日・ボーナス'],
-      [5,'uncle289-dawn','休日翌朝・配信アーカイブ'],
-      [5,'uncle280-black','おじさん視点・配信の真相'],
-      [5,'uncle282-live-before','おじさん視点・声の流出'],
-      [5,'reveal282-yui-shout','ゆいの告白・配信の引き継ぎ'],
-      [5,'reveal264-morning','最初のペナルティ'],
-      [5,'dm263-prelude','ゆいの過去・最初のDM']
+      [5,'uncle289-dawn','休日翌朝・配信アーカイブ']
     ]],
-    ['第5章｜崩壊のあと',[
-      [5,'zloop262-grief-1','ゾンビ戦のあと'],[5,'next-stream289','次回配信待機']
+    // Chapter 6 is a new visible narrative chapter. Keep the established
+    // internal chapter-5 state IDs so old saves and debug dispatch stay valid.
+    ['第7章｜AIの正体',[[5,'stage308-records','並行世界の実験記録'],[5,'stage308-alert','接続検知']]],
+    ['第6章｜おじさんの配信生活',[
+      [5,'stage281-warehouse-in','最初のバイト・倉庫'],
+      [5,'uncle280-mission-notice','リノ・オフコラボ阻止'],
+      [5,'stage281-hotel-in','バイト・ホテル清掃'],
+      [5,'stage281-call-live','配信開始・地声の流出'],
+      [5,'uncle296-irony','おじさんの独白']
+    ]],
+    ['第5章｜世界崩壊と引き継ぎ',[
+      [5,'zloop262-grief-1','ゾンビ戦のあと'],
+      [5,'dm263-prelude','ゆいの過去・最初のDM'],
+      [5,'reveal264-morning','最初のペナルティ'],
+      [5,'reveal282-yui-shout','ゆいの告白'],
+      [5,'uncle280-black','配信の引き継ぎ・権限譲渡']
     ]],
     ['第4章｜二連勤と配信',[
       [4,'work217-1','バイト開始'],[4,'work219-return','帰宅・おじさん'],
@@ -93,7 +105,7 @@
       const group=elem(idx>=2?'details':'div',{class:'dj259-group','data-kind':['games','recent'][idx]||'chapter'});
       const options=elem('div',{class:'debug-jump-options'});
       if(idx<2){
-        const bar=elem('div',{class:'dj259-section-head'});bar.append(elem('h3',{},label),elem('small',{},idx===0?'直接プレイ':'第5章 ／ 世界崩壊後'));group.append(bar);
+        const bar=elem('div',{class:'dj259-section-head'});bar.append(elem('h3',{},label),elem('small',{},idx===0?'直接プレイ':'第7章 ／ 最新の進行'));group.append(bar);
       }else{
         const [ch,name]=label.split('｜');
         const summary=elem('summary',{});summary.append(elem('small',{},ch),elem('strong',{},name),elem('i',{'aria-hidden':'true'}));group.append(summary);
@@ -110,7 +122,7 @@
         if(art){
           const img=elem('img',{alt:'',width:'52',height:'56',decoding:'async',draggable:'false'});
           artPending.push([img,art==='zombie'?'debug-art273/zombie.png?v=273':'debug-art259/'+art+'.png']);const stamp=elem('span',{class:'dj259-thumb','aria-hidden':'true'});stamp.append(img);
-          const copy=elem('span',{class:'dj259-copy'});copy.append(elem('small',{},(art==='opening'?'序章':'第'+n+'章')+' ／ '+genre),elem('strong',{},caption));choice.append(stamp,copy);
+          const copy=elem('span',{class:'dj259-copy'});copy.append(elem('small',{},(art==='opening'?'序章':art==='slot'?'第6章':'第'+n+'章')+' ／ '+genre),elem('strong',{},caption));choice.append(stamp,copy);
         }else{
           if(idx===1)choice.append(elem('b',{'aria-hidden':'true'},String(i+1).padStart(2,'0')));
           choice.append(elem('span',{},caption),elem('i',{'aria-hidden':'true'}));
