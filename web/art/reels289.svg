@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 100">
+ <defs>
+  <linearGradient id="gold" x2="0" y2="1">
+   <stop stop-color="#fffcdc"/><stop offset=".38" stop-color="#ffc431"/><stop offset=".54" stop-color="#fffba2"/><stop offset="1" stop-color="#db6a02"/>
+  </linearGradient>
+  <linearGradient id="red" x2=".2" y2="1">
+   <stop stop-color="#ff9bb1"/><stop offset=".35" stop-color="#ff163a"/><stop offset=".48" stop-color="#98002f"/><stop offset=".8" stop-color="#ff2848"/><stop offset="1" stop-color="#66032d"/>
+  </linearGradient>
+  <linearGradient id="blue" x2=".2" y2="1">
+   <stop stop-color="#b6ffff"/><stop offset=".35" stop-color="#009dff"/><stop offset=".48" stop-color="#1220af"/><stop offset=".8" stop-color="#0095ff"/><stop offset="1" stop-color="#241373"/>
+  </linearGradient>
+  <g id="seven" stroke-linejoin="round">
+   <path d="M13 44L20 13Q40 8 57 15T86 11L88 30Q61 55 55 88H24Q32 61 61 34Q35 27 13 44Z" stroke="#320f33" stroke-width="12" paint-order="stroke"/>
+   <path d="M13 44L20 13Q40 8 57 15T86 11L88 30Q61 55 55 88H24Q32 61 61 34Q35 27 13 44Z" stroke="url(#gold)" stroke-width="7" paint-order="stroke"/>
+   <path d="M20 32L24 17Q39 14 54 19T83 17Q73 27 53 22T20 32M33 81Q45 56 70 36Q50 56 41 81" fill="#fff" opacity=".8"/>
+  </g>
+  <path id="shine" d="M0 -15L3 -3L13 0L3 3L0 15L-3 3L-13 0L-3 -3Z" fill="white"/>
+ </defs>
+ <use href="#seven" fill="url(#red)"/><use href="#seven" x="100" fill="url(#blue)"/>
+ <g stroke="#431343" stroke-width="4" stroke-linejoin="round">
+  <path fill="url(#gold)" d="M218 81L208 28L232 46L250 14L268 46L292 28L282 81Z"/>
+  <path fill="url(#red)" d="M238 51L250 34L262 51L250 67ZM217 68H283L281 78H219Z"/>
+  <path fill="url(#blue)" d="M309 39L328 16H372L391 39L350 86Z"/>
+  <path fill="#7ffaff" stroke="#133288" stroke-width="2" d="M311 39H389L370 18L366 39L350 18L334 39L330 18ZM334 39H366L350 83Z"/>
+  <path fill="url(#gold)" d="M450 8L463 35L494 39L472 60L477 90L450 75L423 90L428 60L406 39L437 35Z"/>
+  <path fill="url(#red)" d="M450 29L457 44L474 46L461 57L465 73L450 65L435 73L439 57L426 46L443 44Z"/>
+ </g>
+ <use href="#shine" x="75" y="23"/><use href="#shine" x="175" y="23"/><use href="#shine" x="231" y="48"/>
+ <use href="#shine" x="329" y="30"/><use href="#shine" x="465" y="42"/>
+</svg>

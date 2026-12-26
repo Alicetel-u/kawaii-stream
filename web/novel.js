@@ -769,7 +769,7 @@
       }else play(key);
     });
   }
-  let diamondRun=null,work217Run=null,commentBridge,race182Run,win211=null,winCarry211=[],raceWipe292Run=null;
+  let slotRun=null,diamondRun=null,work217Run=null,commentBridge,race182Run,win211=null,winCarry211=[],raceWipe292Run=null;
   const win212Beat=key=>/^holiday182-win(?:-[2-6])?$/.test(key);
   // Authored cinematic bridges are explicitly silent, finite, and local to
   // the Chapter 5 reveal. They cannot change the normal dialogue tap contract.
@@ -784,7 +784,9 @@
     delete by('scene').dataset.cut284;
     raceWipe292Run?.destroy();raceWipe292Run=null;
     dm276ArrivalLocked=false;dm288Elapsed=0;delete by('scene').dataset.dm276Arrival;delete by('scene').dataset.dm288Type;delete by('scene').dataset.dm288Motion;delete by('scene').dataset.dm288Lines;
-    by('dm288-header').hidden=true;by('slot289-overlay').hidden=true;delete by('scene').dataset.slot289Ready;
+    by('dm288-header').hidden=true;
+    slotRun?.destroy();
+    slotRun=null;
     delete by('scene').dataset.dm263;delete by('scene').dataset.reveal264;delete by('scene').dataset.openingEcho;
     delete by('scene').dataset.stage281;delete by('scene').dataset.stage282Caller;delete by('scene').dataset.stage283Caption;delete by('game').dataset.stage281;delete by('game').dataset.stage281Ready;
     if(diamondRun){diamondRun.destroy();diamondRun=null;}
@@ -886,7 +888,12 @@
       by('scene').style.setProperty('--stage281-duration',s.tower234Auto+'ms');
     }
     const raceWipe292=!!s.raceWipe292,slot289=!!s.slot289;
-    if(slot289){by('slot289-overlay').hidden=false;by('scene').dataset.slot289Ready='pending';}
+    if(slot289 && browserClock && window.Slot289){
+      slotRun=window.Slot289.mount(by('slot289-overlay'),{
+        audio:()=>proAudio?.muted?null:proAudio?.foleyContext,
+        done:()=>{if(round===battleTicket&&current===key)navigate(s.next);}
+      });
+    }
     const dm288Notice=isDm288Notice(s);
     if(dm288Notice){
       by('scene').dataset.dm288Type=s.line==='ペナルティ'?'danger':'message';
@@ -983,17 +990,18 @@
       delete by('tower244-world-title').dataset.wordmark;
       openingAudio?.preload('world-collapse-impact285');
     }
-    if(browserClock&&sceneAuto){
+    // Keep the authored duration in the save signature and as a missing-script fallback.
+    if(browserClock&&sceneAuto&&!slotRun){
       // Use a foreground clock instead of depending on painting in the desktop wrapper.
       // A background tab or open settings cannot consume the freeze or voice window.
       let elapsed=0,last=performance.now(),impactRequested=false,impactAt=0,titleAt=null,quietAt=null,impactToken=0,impactFallback=null;
-      let stageReadyBefore=false,stageSERequested=false,stageSEFinished=true,stageEpoch=stage281ForegroundEpoch,echoVoiceRequested=false,slotSound=false,slotStop=false,wipeStarted=false,wipeDone=!raceWipe292;
+      let stageReadyBefore=false,stageSERequested=false,stageSEFinished=true,stageEpoch=stage281ForegroundEpoch,echoVoiceRequested=false,wipeStarted=false,wipeDone=!raceWipe292;
       const auto=()=>{
         if(round!==battleTicket||key!==current)return;
         const now=performance.now(),delta=Math.max(0,Math.min(140,now-last));last=now;
         const viewReady=!document.hidden&&!document.querySelector('dialog[open]')&&
           (!by('scene-art').hasAttribute('data-loading')||s.tower234Fx==='black');
-        const scopedForeground=stage281||openingEcho283||collapse285||dm288Notice||slot289||raceWipe292;
+        const scopedForeground=stage281||openingEcho283||collapse285||dm288Notice||raceWipe292;
         const stageInterrupted=scopedForeground&&stageEpoch!==stage281ForegroundEpoch;
         stageEpoch=stage281ForegroundEpoch;
         if(dm288Notice)elapsed=dm288Elapsed;
@@ -1015,13 +1023,6 @@
           }
           raceWipe292Run?.setPaused(!viewReady);
           if(!wipeDone&&elapsed>=1600){raceWipe292Run?.destroy();raceWipe292Run=null;wipeDone=true;}
-          stageReadyBefore=viewReady;
-        }
-        if(slot289){
-          by('scene').dataset.slot289Ready=viewReady?'playing':'paused';
-          if(viewReady&&!slotSound){slotSound=true;if(!proAudio?.muted)openingAudio?.play('hotel101-motor');}
-          if(viewReady&&!slotStop&&elapsed>=1510){slotStop=true;if(!proAudio?.muted)openingAudio?.play('chat-arrival');}
-          if((!viewReady||stageInterrupted)&&slotSound&&!slotStop)openingAudio?.stop();
           stageReadyBefore=viewReady;
         }
         if(stage281){
@@ -1166,6 +1167,7 @@
       return;
     }
     if(browserClock&&s.zombie231){
+      if(s.postBattleLoop262)prefetch(packs[chapter].states[s.postBattleLoop262]?.art);
       by('game-over').hidden=by('dialogue').hidden=by('choices').hidden=by('live-ui').hidden=true;
       by('scene').dataset.pro='';by('scene').dataset.mode='room';by('scene').setAttribute('aria-label','ゾンビサバイバル');
       diamondRun=window.makeZombie231Host({game:by('game'),isMuted:()=>!!proAudio?.muted,audioContext:()=>proAudio?.foleyContext,syncMusic:()=>proAudio?.syncCommentBattle?.(),stopMusic:()=>{if(round===battleTicket&&current===key)proAudio?.apply({music:''},key);},onExit:phase=>{if(round===battleTicket&&current===key)navigate(window.NextStream245?.exit(s,phase)||'title');}});
@@ -1875,7 +1877,7 @@
       }else if(rendered?.raceWipe292){
         stage281ForegroundEpoch++;raceWipe292Run?.setPaused(true);
       }else if(rendered?.slot289){
-        stage281ForegroundEpoch++;by('scene').dataset.slot289Ready='paused';openingAudio?.stop();
+        slotRun?.pause();
       }else if(isDm288Notice(rendered)){
         stage281ForegroundEpoch++;by('scene').dataset.dm288Motion='paused';openingAudio?.stop();
       }else if(current==='inherit267-opening'&&rendered?.uncle280OpeningEcho&&rendered?.voice==='hello'){
@@ -1916,7 +1918,7 @@
     const scene=by('scene');
     window.installStageTap90({game:by('game'),view:scene,hasPointer:typeof PointerEvent==='function',
       resolveAdvance:()=>{
-        if(scene.hidden||diamondRun||rendered?.nextStream245||rendered?.home219||rendered?.work217||rendered?.race182&&race182Run||rendered?.holiday178Auto||rendered?.tower234Auto||rendered?.cow104&&(rendered.cow104Auto||!rendered.next)||!by('boot-gate').hidden||!by('choices').hidden||
+        if(scene.hidden||diamondRun||rendered?.slot289||rendered?.nextStream245||rendered?.home219||rendered?.work217||rendered?.race182&&race182Run||rendered?.holiday178Auto||rendered?.tower234Auto||rendered?.cow104&&(rendered.cow104Auto||!rendered.next)||!by('boot-gate').hidden||!by('choices').hidden||
            !by('battle-brief').hidden||!by('battle-launch').hidden||!by('decision').hidden||
            document.querySelector('dialog[open]'))return null;
         if(!by('heart-overlay-62').hidden)return by('heart-next-62');
@@ -1927,7 +1929,7 @@
     });
   }
   by('dialogue').addEventListener('click',()=>{
-    if(diamondRun||rendered?.nextStream245||rendered?.home219||rendered?.work217||race182Run||rendered?.cow104Auto||rendered?.holiday178Auto||rendered?.tower234Auto)return;
+    if(diamondRun||rendered?.slot289||rendered?.nextStream245||rendered?.home219||rendered?.work217||race182Run||rendered?.cow104Auto||rendered?.holiday178Auto||rendered?.tower234Auto)return;
     if(dm276ArrivalLocked||by('scene').dataset.waking==='yes'||!by('collab-vs').hidden||dialogueInputPending||(dialogueVoiceLocked&&!manualStoryVoiceSkip()))return;
     const advance=()=>{
       if(revealMorningThread){revealMorningThread();return;}

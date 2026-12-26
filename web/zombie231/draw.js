@@ -1,9 +1,9 @@
 (function(w){'use strict';
 const Z=w.Zombie231,art={},pending=new Map(),core=['street0','hero0','zombie','ammo0'];
-const secondary=['hud','case','runner','drum','barrier','hero1','ammo1','cutin','med','brute','bossShield','defeat','street1','pickup2','hero2','ammo2','bossRusher','pickup3','hero3','ammo3','street2','boss','victory'];
+const secondary=['hud','case','runner','drum','barrier','hero1','ammo1','cutin','med','brute','bossShield','defeat','street1','pickup2','hero2','ammo2','bossRusher','pickup3','hero3','ammo3','street2','boss'];
 const new235=n=>/^(?:ammo[0-3]|bossShield|bossRusher|drum|barrier)$/.test(n);
-const uncle273=n=>/^(?:hero[0-3]|cutin|victory|defeat)$/.test(n);
-const full=n=>/^(street[012]|victory|defeat)$/.test(n);
+const uncle273=n=>/^(?:hero[0-3]|cutin|defeat)$/.test(n);
+const full=n=>/^(street[012]|defeat)$/.test(n);
 let attempt=0,background=null;
 // The first wave never depends on later artwork, optional fonts, or audio. Explicit timeout
 // and re-entry allow a stalled mobile request to recover without losing save/HP.
@@ -31,7 +31,8 @@ function stream(){
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,p)=>a+(b-a)*p,ease=p=>1-Math.pow(1-clamp(p,0,1),3);
 function create(cv,reduced=false){
- const g=cv.getContext('2d',{alpha:false}),W=390;let H=844,dpr=1,effects=[],particles=[],recoil=-99,flash=-99,cut=-99,cutText='',cutSub='',bossFlash=-99,lastMove=-99,dmg=-99,lastT=0,lastStage=-1,wonAt=-99,phaseAt=-99,bossName='',bossAction='',bossActionAt=-99,bossActionDuration=.85,quote='',quoteAt=-99;
+ const storyFont=w.getComputedStyle?.(cv).fontFamily || 'sans-serif';
+ const g=cv.getContext('2d',{alpha:false}),W=390;let H=844,dpr=1,effects=[],particles=[],recoil=-99,flash=-99,cut=-99,cutText='',cutSub='',bossFlash=-99,lastMove=-99,dmg=-99,lastT=0,lastStage=-1,phaseAt=-99,bossName='',bossAction='',bossActionAt=-99,bossActionDuration=.85,quote='',quoteAt=-99;
  let rngN=124;const rng=()=>{rngN=(Math.imul(rngN,1664525)+1013904223)>>>0;return rngN/4294967296};
  // The entire bottom 15% is intentionally gesture space. Move the defense line,
  // bullet projection, feet, muzzle and tactical cues together, not just the art.
@@ -42,7 +43,7 @@ function create(cv,reduced=false){
  function line(x1,y1,x2,y2,color,width=1){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
  function roundedRing(x,y,rx,ry,color,w=2){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.strokeStyle=color;g.lineWidth=w;g.stroke();}
  function txt(s,x,y,sz,color='#fff8e8',align='center',family='Z231Display',stroke=0){g.font='900 '+sz+'px '+family+', "Arial Black", "Noto Sans CJK JP", sans-serif';g.textAlign=align;g.textBaseline='middle';g.lineJoin='round';if(stroke){g.strokeStyle='#0a0d12';g.lineWidth=stroke;g.strokeText(s,x,y)}g.fillStyle=color;g.fillText(s,x,y)}
- function jp(s,x,y,sz,color='#fff8e8',align='center',stroke=0){txt(s,x,y,sz,color,align,'Z231JP',stroke);}
+ function jp(s,x,y,sz,color='#fff8e8',align='center',stroke=0){txt(s,x,y,sz,color,align,'Z231JP, '+storyFont,stroke);}
  function asset(n){if(n==='elite')return art.brute||art.zombie;return art[n]||(/^ammo/.test(n)?art.ammo0:n==='bossShield'?art.brute||art.zombie:n==='bossRusher'?art.runner||art.zombie:n==='drum'||n==='barrier'?art.case:(n==='runner'||n==='brute'||n==='boss')?art.zombie:/^hero/.test(n)?art.hero0:null);}
  function bounds(n){let i=asset(n);return [0,0,i?.naturalWidth||1,i?.naturalHeight||1];}
  function sprite(n,x,y,width,height,opt={}){
@@ -64,7 +65,14 @@ function create(cv,reduced=false){
    particles.push({x,y,t,dx:Math.cos(a)*speed,dy:Math.sin(a)*speed*.83-60,sz,color:heavy?'#3d3a37':i%3?'#ff923f':'#fff1c8',life:(wide?.55:.26)+rng()*(wide?.51:.26),r:rng()*Math.PI,debris:true,heavy});}
    if(particles.length>330)particles.splice(0,particles.length-330);
  }
- function ev(k,d){let t=d.t;switch(k){
+ let finalBoss;
+ function ev(k,d){
+   if(k==='bossDown' && d.stage===2){
+     finalBoss=d;
+     return;
+   }
+   if(k==='bossDetonation' && d.stage===2)return;
+   let t=d.t;switch(k){
    case 'fire':recoil=t;flash=t;addFx('muzzle',d,.09);break;
    case 'move':lastMove=t;addFx('move',d,.20);break;
    case 'hit':addFx('hit',d,.20);burst(X(d.lane,d.p),Y(d.p)-20,t,3,1,'#ffe39b');break;
@@ -102,7 +110,6 @@ function create(cv,reduced=false){
    case 'bossCharge':addFx('bossCharge',d,.43);burst(X(d.lane,d.p),Y(d.p)-15,t,18,1.5,'#f18a49');break;
    case 'bossDown':addFx('bossDown',d,1.33);blastDebris(X(d.lane,d.p),Y(d.p)-48,t,true);burst(X(d.lane,d.p),Y(d.p)-48,t,40,3.2,'#ffe2a5');break;
    case 'bossDetonation':addFx('blastResult',{...d,source:'bossDetonation'},1.28);break;
-   case 'victory':case 'lose':wonAt=t;break;
   }}
  function floor(s){scene('street'+s.stage);g.fillStyle='rgba(5,10,15,.20)';g.fillRect(0,0,W,H);
    // fixed playing-plane cues; no scrolling, no tween camera.
@@ -337,17 +344,84 @@ function create(cv,reduced=false){
    let w=t-bossActionAt;if(w>=0&&w<bossActionDuration&&s.phase==='active'&&s.dangerLanes?.length){const txts={shieldRush:'突進注意！ 左右へ回避',sidestep:'二列突進！ 安全列へ',groundBurst:'爆撃注意！ 安全列へ'};let yy=107;g.save();g.globalAlpha=Math.min(1,w/.09,(bossActionDuration-w)/.18);jp(txts[bossAction]||'危険',195,yy+14,18,'#ffd1a0','center',4);g.restore();}
    let q=t-bossFlash;if(q>=0&&q<1.48){let k=Math.min(1,q/.12,(1.48-q)/.30);g.save();g.globalAlpha=k;let y=H*.29;path([[0,y-17],[390,y-45],[390,y+43],[0,y+72]],'#151319eb','#f9a64c',2);for(let i=0;i<5;i++)line(i*90-30,y+57,i*90,y+20,'#e68c3e',6);txt('DANGER',195,y+4,52,'#ffb266','center','Z231Display',4);jp((bossName||'ボス')+'　接近',195,y+39,21,'#fff0d3','center',4);g.restore();}
  }
- function terminal(s){
-   let win=s.phase==='won',u=clamp(s.phaseT/.48,0,1);g.save();g.globalAlpha=ease(u);scene(win?'victory':'defeat');let gr=g.createLinearGradient(0,H*.53,0,H);gr.addColorStop(0,'#07101500');gr.addColorStop(.6,'#071015af');gr.addColorStop(1,'#071015f8');g.fillStyle=gr;g.fillRect(0,H*.53,W,H*.47);
-   let yy=H*.72;path([[0,yy-42],[390,yy-65],[390,yy+57],[0,yy+80]],win?'#172026e6':'#291717ef');line(0,yy-42,390,yy-65,win?'#efba6d':'#f27c4e',4);line(0,yy+80,390,yy+57,win?'#efba6d':'#f27c4e',2.5);
-   txt(win?'SURVIVED':'GAME OVER',195,yy+1,47,win?'#ffe4a0':'#ffb088','center','Z231Display',3);jp(win?'生存成功':'防衛失敗',195,yy+42,23,'#fff2d5','center',4);
-   jp('撃破 '+s.kills+'  ／  残りライフ '+s.hp,195,H*.885,17,'#ffefc9','center',3);
-   if(s.phaseT>1.05)jp('タップで続きを見る',195,H*.952,14,'#fee2a5','center',2);g.restore();}
- function render(e){
+ function veil(color,opacity){
+   g.save();
+   g.globalAlpha=clamp(opacity,0,1);
+   g.fillStyle=color;
+   g.fillRect(0,0,W,H);
+   g.restore();
+ }
+ function rays(x,y,radius,time){
+   if(reduced)return;
+   for(let j=0;j<58;j++){
+     const angle=j*2.4, length=radius*(.6+((time+j*.27)%1));
+     const dx=Math.cos(angle),dy=Math.sin(angle);
+     line(x+dx*length,y+dy*length,x+dx*(length+36),y+dy*(length+36),
+       j%3?'#ff883aa8':'#fff1bf',1+j%4);
+   }
+ }
+ function entrance(secondsLeft){
+   const elapsed=2.2-secondsLeft;
+   const zoom=reduced?1:ease(elapsed/.52);
+   scene('street2');
+   veil('#3e0712',.77);
+   rays(195,H*.42,205,elapsed);
+   g.save();
+   g.shadowColor='#ff4b22';
+   g.shadowBlur=32;
+   sprite('boss',195,H*.43,475*zoom,H*.84*zoom);
+   g.restore();
+   const y=H*.69,slide=reduced?0:W*(1-ease((elapsed-.18)/.4));
+   g.save();
+   g.translate(slide,0);
+   path([[-4,y-36],[394,y-72],[394,y+46],[-4,y+82]],'#160b16ee','#ff4d28',4);
+   txt('FINAL BOSS',195,y-26,28,'#ff7844');
+   txt(Z.BOSS_NAMES[2],195,y+22,43,'#fff1d3','center',storyFont,4);
+   g.restore();
+   veil('#0b080f',1-clamp(secondsLeft/.3,0,1));
+ }
+ function detonation(s){
+   // The engine holds bossDead for 1.37s before entering won. Use this
+   // interval for the core ignition, then time the shockwave from phaseT.
+   const exploded=s.phase==='won';
+   const t=exploded?s.phaseT:0;
+   const charge=exploded?1:clamp((s.t-s.bossDeadAt)/1.37,0,1);
+   const x=X(finalBoss?.lane??1,finalBoss?.p??.4);
+   const y=Y(finalBoss?.p??.4)-55;
+   const player=heroX(s.visualLane);
+   const impact=clamp((t-.55)/.88,0,1);
+   scene('street2');
+   veil('#310611',.25+charge*.42);
+   if(!exploded){
+     sprite('boss',x,y,180,215,{rot:charge*.35});
+     txt('……まさか、自爆する気か！？',195,H*.16,21,'#fff6d8','center',storyFont,4);
+   }
+   const radius=exploded?70+Math.hypot(player-x,heroY()-y)*t*1.65:10+charge*54;
+   const glow=g.createRadialGradient(x,y,0,x,y,radius);
+   glow.addColorStop(0,'#fffde0');
+   glow.addColorStop(.45,'#ffba42');
+   glow.addColorStop(.79,'#ff3618db');
+   glow.addColorStop(1,'#ff050000');
+   veil(glow,1);
+   roundedRing(x,y,radius*.83,radius*.83,'#ffedbb',3+charge*4);
+   rays(x,y,radius*.8,charge+t);
+   const fall=reduced?0:ease(impact);
+   sprite('hero'+s.weapon,player,heroY()-84+fall*H*.23,156,190,
+     {rot:fall*(player<195?-1:1),flip:s.facing<0,alpha:1-impact*.8});
+   if(!reduced)veil('#fff6de',1-Math.abs(t-.84)/.32);
+   veil('#090912',(t-1.05)/1.95);
+ }
+ function render(e,secondsLeft=0){
    let s=e.state;lastT=s.t;if(lastStage!==s.stage){lastStage=s.stage;}
    g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#172129';g.fillRect(0,0,W,H);
+   if(secondsLeft>0)return entrance(secondsLeft);
+   if(s.phase==='lost'){
+     scene('street'+s.stage);
+     scene('defeat');
+     return veil('#090912',s.phaseT/1.25);
+   }
+   if(s.phase==='won'||(s.stage===2&&s.bossDead))return detonation(s);
    floor(s);const labels=[];for(let a of [...e.enemies].sort((a,b)=>a.p-b.p)){let label=enemy(a,s.t);if(label)labels.push(label);}for(let c of e.corpses)corpse(c);guard(s);for(let b of e.shots)bullet(b);enemyLabels(labels,s);for(let a of e.pickups)pickup(a,s.t);hero(s);incomingStrike(labels,s);fx(s);hud(s,e.duration);cinematic(s);if(s.phase==='active')bossLabels(labels,s);
-   if((s.phase==='won'||s.phase==='lost')&&s.phaseT>.25)terminal(s);
  }
  resize();return{resize,render,ev,get height(){return H;},get dimensions(){return{w:W,h:H,dpr}},muzzle};
 }

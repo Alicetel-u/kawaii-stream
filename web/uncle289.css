@@ -1,39 +1,93 @@
-
-/* Short editorial insert for the fictional visit. This is NOT a wagering
-   minigame: it has no controls, no payment, no stakes and no gameplay result. */
-#slot289-overlay[hidden]{display:none!important}
 #slot289-overlay{
- position:absolute;z-index:8;inset:auto 0 12%;pointer-events:none;
- width:min(62%,310px);margin:0 auto;opacity:0;translate:0 8px;
- filter:drop-shadow(0 10px 13px #08030cb8);
+ position:absolute;inset:0;z-index:8;display:grid;place-items:center;
+ background:linear-gradient(#13082855,#120727ec);color:#fff;overflow:auto;
+ padding: max(48px,env(safe-area-inset-top)) 3% max(12px,env(safe-area-inset-bottom));
+ font-family:system-ui,sans-serif;font-weight:800;
 }
 .slot289-machine{
- padding:10px 12px 13px;border:3px solid #aa7f40;border-radius:13px;
- background:linear-gradient(135deg,#191a32,#080c1c 70%);
- box-shadow:0 0 0 2px #352135,inset 0 0 14px #ed793d66,0 0 14px #ff46794d;
+ container-type:inline-size;width:min(100%,66svh);margin:auto;
+ padding:2.4%;border:3px solid #e4a655;border-radius:24px;
+ background:linear-gradient(115deg,#462252,#120f2a 32%,#24122f 80%,#58294c);
+ box-shadow:inset 0 0 0 2px #ffe6ac,0 0 0 4px #301733,0 15px 40px #090318;
 }
-.slot289-caption{display:block;text-align:center;font:900 clamp(12px,3.6vw,19px)/1.02 system-ui,sans-serif;letter-spacing:.24em;color:#f0ca78;text-shadow:0 0 6px #f7bc6199;margin-bottom:9px}
-.slot289-windows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative}
-.slot289-window{
- height:clamp(48px,8vh,78px);overflow:hidden;background:#f8e8bd;
- border-radius:6px;border:1px solid #643a45;box-shadow:inset 0 0 15px #28153d92;
- text-align:center;color:#ad214d;position:relative;
+.slot289-machine :is(header,footer,.slot289-meters){
+ display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:2.5cqw;
+ font-size:4cqw;
 }
-.slot289-window::after{content:"";position:absolute;inset:0;box-shadow:inset 0 12px 15px -9px #25163b, inset 0 -12px 15px -9px #25163b;pointer-events:none}
-.slot289-reel{width:100%;font:950 clamp(22px,5.6vw,34px)/1.5 system-ui,sans-serif;translate:0 -12%;filter:blur(0)}
-.slot289-lamps{height:6px;background:linear-gradient(90deg,#ffad3a 0%,#ff3971 22%,#3fd9ed 48%,#f34d82 72%,#f4d84a);border-radius:4px;margin:0 12% 3px;opacity:.8;box-shadow:0 0 16px #ff8d8d8c}
-#scene[data-slot289-ready=playing] #slot289-overlay,#scene[data-slot289-ready=paused] #slot289-overlay{animation:slot289-show .27s ease-out both}
-#scene[data-slot289-ready=playing] .slot289-reel,#scene[data-slot289-ready=paused] .slot289-reel{animation:slot289-roll 1.38s cubic-bezier(.14,.76,.42,1) both}
-#scene[data-slot289-ready=playing] .slot289-window:nth-child(2) .slot289-reel,#scene[data-slot289-ready=paused] .slot289-window:nth-child(2) .slot289-reel{animation-duration:1.54s}
-#scene[data-slot289-ready=playing] .slot289-window:nth-child(3) .slot289-reel,#scene[data-slot289-ready=paused] .slot289-window:nth-child(3) .slot289-reel{animation-duration:1.7s}
-#scene[data-slot289-ready=playing] .slot289-lamps,#scene[data-slot289-ready=paused] .slot289-lamps{animation:slot289-lamps .68s ease-in-out 2}
-#scene[data-slot289-ready=paused] :is(#slot289-overlay,.slot289-reel,.slot289-lamps){animation-play-state:paused!important}
-@keyframes slot289-show{0%{opacity:0;translate:0 8px;scale:.96}100%{opacity:1;translate:0 0;scale:1}}
-@keyframes slot289-roll{0%{translate:0 -8%;filter:blur(0)}25%{translate:0 -65%;filter:blur(2px)}32%{translate:0 -5%;filter:blur(3px)}67%{translate:0 -58%;filter:blur(1px)}82%{translate:0 -25%;filter:blur(0)}94%{translate:0 -32%;filter:blur(0)}100%{translate:0 -30%;filter:blur(0)}}
-@keyframes slot289-lamps{0%,100%{opacity:.55}50%{opacity:1}}
+.slot289-machine [data-credit]{font-size:6.6cqw;color:#fff0ad;font-variant-numeric:tabular-nums}
+.slot289-machine button{
+ cursor:pointer;background:#302a51;color:white;border:1px solid #a498ce;border-radius:12px;
+ padding:2cqw 4cqw;font-weight:900;font-size:max(13px,4.5cqw);min-height:40px;
+ box-shadow:0 3px #0b0523,inset 0 1px #ffffff59;
+}
+.slot289-machine button:focus-visible{outline:3px solid #66ffe8}
+.slot289-machine button:disabled{opacity:.58;cursor:default}
+.slot289-machine footer button{flex:1;min-height:max(44px,15cqw);padding:1cqw}
+.slot289-machine [data-spin]{
+ flex:1.4;background:linear-gradient(#ff6874,#d81753 55%,#a00946);border:2px solid #ffdf78;
+ font-size:6cqw;text-shadow:0 2px #960736;box-shadow:0 4px #720935,0 0 12px #fa2c6066;
+}
+.slot289-machine [aria-pressed=true]{color:#73ffe1;border-color:currentColor}
+.slot289-machine small{display:block;text-align:center;color:#e4cce6;font-size:3.35cqw;margin:2cqw 0}
+.slot289-meters{background:#0a071e;border-radius:9px;color:#73ffe1;font-variant-numeric:tabular-nums}
+.slot289-board{
+ --lamp:#ff5684;position:relative;margin:2cqw 0 4cqw;border-radius:14px;
+ border:2px solid var(--lamp);box-shadow:0 0 12px var(--lamp),inset 0 0 20px var(--lamp);
+ background:radial-gradient(ellipse,#ff477a,#580e50 60%,#170b33);
+}
+.slot289-board::before,.slot289-board::after{
+ content:"";position:absolute;inset:2px 6px auto;height:7px;
+ background:radial-gradient(circle,#fff9bb 25%,var(--lamp) 36%,transparent 55%) 0 0/4cqw 100%;
+}
+.slot289-board::after{top:auto;bottom:2px}
+.slot289-board [data-banner]{
+ display:block;text-align:center;padding:3cqw 0;font:bold italic 10cqw/1.25 system-ui;
+ font-weight:1000;letter-spacing:-.05em;color:#ffdf69;
+ text-shadow:0 -1px white,0 2px #bd391f,0 4px #650a40,0 0 14px var(--lamp);
+}
+.slot289-reels{
+ margin:0 2cqw;display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;position:relative;
+ background:#160f27;border:1cqw solid #170d27;border-radius:10px;overflow:hidden;height:54cqw;
+}
+.slot289-reels>div{display:grid;align-content:center;overflow:hidden;background:#fffcf1}
+.slot289-reels i{display:block;aspect-ratio:1;background:url(art/reels289.svg) 0 center/500% auto no-repeat}
+.slot289-reels [data-icon="1"]{background-position:25%}
+.slot289-reels [data-icon="2"]{background-position:50%}
+.slot289-reels [data-icon="3"]{background-position:75%}
+.slot289-reels [data-icon="4"]{background-position:100%}
+.slot289-reels::before,.slot289-reels::after{
+ content:"";position:absolute;inset:0;z-index:1;
+ background:linear-gradient(#160931ea,transparent 28%,transparent 72%,#160931ea);
+}
+.slot289-reels::after{inset:20% 0;background:none;border-block:2px solid #ff335c99}
+.slot289-ticket{
+ position:absolute;inset:0 0 13cqw;background:#160931;border-radius:14px;overflow:hidden;z-index:2;
+}
+.slot289-ticket img{width:100%;height:100%;object-fit:cover;animation:slot289-in .4s ease-out}
+.slot289-ticket strong{
+ position:absolute;inset:auto 0 0;text-align:center;font-size:5cqw;padding:2cqw;
+ background:#190b2bec;color:#fff5c2;
+}
+.slot289-board [role=status]{text-align:center;font-size:5cqw;line-height:13cqw;text-shadow:0 2px 3px #270423}
+#slot289-overlay[data-phase=reach] .slot289-board{--lamp:#63faff;animation:slot289-glow .4s infinite alternate}
+#slot289-overlay[data-phase=bonus] .slot289-board{
+ --lamp:#ffe740;background:conic-gradient(from 20deg,#ac0753,#662db2,#136f96,#c12163,#ac0753);
+ animation:slot289-glow .35s infinite alternate;
+}
+.slot289-reels .rolling i{animation:slot289-roll .38s linear infinite;filter:blur(3px)}
+.slot289-reels .landed i{animation:slot289-stop .21s ease-out}
+#slot289-overlay.paused *{animation-play-state:paused!important}
+@keyframes slot289-roll{from{translate:0 -250%}to{translate:0 250%}}
+@keyframes slot289-stop{0%{translate:0 -30%}55%{translate:0 8%}80%{translate:0 -3%}}
+@keyframes slot289-in{from{opacity:0;scale:1.2}}
+@keyframes slot289-glow{to{box-shadow:0 0 24px var(--lamp),inset 0 0 40px var(--lamp);filter:brightness(1.24)}}
 @media(prefers-reduced-motion:reduce){
- #scene[data-slot289-ready] :is(#slot289-overlay,.slot289-reel,.slot289-lamps){animation:none!important}
- #scene:is([data-slot289-ready=playing],[data-slot289-ready=paused]) #slot289-overlay{opacity:1;translate:none}
+ #slot289-overlay *{animation:none!important}
+}
+@media(max-height:460px){
+ .slot289-machine{width:min(100%,320px)}
+ #slot289-overlay{place-items:start center}
+ .slot289-machine header{position:sticky;top:0;z-index:3;background:#24122f}
 }
 
 /* This replay is inside Uncle's room, not a new live stream. Mask the

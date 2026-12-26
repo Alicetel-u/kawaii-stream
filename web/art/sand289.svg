@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+ <defs>
+  <linearGradient id="steel" x2="1" y2=".4">
+   <stop stop-color="#18213e"/><stop offset=".35" stop-color="#7286a6"/><stop offset=".5" stop-color="#c1d5da"/><stop offset="1" stop-color="#404464"/>
+  </linearGradient>
+  <linearGradient id="skin" x2="0" y2="1">
+   <stop stop-color="#ffe3bf"/><stop offset=".65" stop-color="#f99f73"/><stop offset="1" stop-color="#ad5361"/>
+  </linearGradient>
+ </defs>
+ <rect width="480" height="300" fill="#150d34"/>
+ <g transform="rotate(-7 240 150)">
+  <rect x="42" y="-44" width="396" height="410" rx="22" fill="url(#steel)"/>
+  <path stroke="#ef597b" stroke-width="12" stroke-dasharray="14 7" d="M20 -40V330M460 -40V330"/>
+  <rect x="61" y="-34" width="358" height="360" rx="20" fill="#17152d"/>
+  <rect x="92" y="16" width="296" height="43" rx="8" fill="#080a17"/>
+  <text x="240" y="46" font-size="23" font-weight="bold" text-anchor="middle" fill="#80ffe4">IN  •  ¥10,000</text>
+  <path d="M90 116V78H390V116" stroke="#63ffca" fill="none" stroke-width="8"/>
+  <rect x="102" y="90" width="276" height="35" rx="8" fill="#030112"/>
+  <g>
+   <animateTransform attributeName="transform" type="translate" from="0 96" to="0 0" dur=".65s" fill="freeze"/>
+   <path d="M124 102H356L392 253H92Z" fill="#fff2c4" stroke="#58364b" stroke-width="3"/>
+   <path d="M134 110H346L375 243H108Z" fill="none" stroke="#977249" stroke-width="6"/>
+   <ellipse cx="301" cy="177" rx="47" ry="56" fill="#ddbf8e"/>
+   <path fill="#866145" d="M261 213Q263 192 287 191L277 151Q299 105 326 147L317 190L338 211Q300 243 261 213"/>
+   <text x="145" y="148" fill="#604635" font-size="27" font-family="serif" font-weight="bold">10000</text>
+   <text x="159" y="188" fill="#604635" font-size="24">¥10,000</text>
+   <g stroke="#4a2033" stroke-width="4" fill="url(#skin)">
+    <path d="M463 312L395 198Q386 174 368 170L382 221L343 266L372 326Z"/>
+    <path d="M420 313L373 244Q358 219 319 212L274 190Q244 179 242 203Q241 218 266 232L302 253Q309 293 349 306L373 329"/>
+    <path d="M254 193Q265 187 287 201L277 219Q251 213 254 193" fill="#ffdfcd" stroke-width="2"/>
+   </g>
+  </g>
+ </g>
+</svg>
