@@ -97,9 +97,9 @@
 <link rel="stylesheet" href="zombie231/layout.css?v=231">
 <script defer src="zombie231/engine.js?v=241"></script>
 <script defer src="zombie231/art/bounds.js?v=273"></script>
-<script defer src="zombie231/draw.js?v=273"></script>
-<script defer src="zombie231/host.js?v=262"></script>
-<link rel="stylesheet" href="tower234-story.css?v=285">
+<script defer src="zombie231/draw.js?v=293"></script>
+<script defer src="zombie231/host.js?v=293"></script>
+<link rel="stylesheet" href="tower234-story.css?v=293">
 <script defer src="tower234-story.js?v=274"></script>
 <script defer src="tower243-ending.js?v=274"></script>
 <link rel="stylesheet" href="next-stream245.css?v=246">
@@ -107,7 +107,8 @@
 <script defer src="next-stream245.js?v=283.286.2.287.1.289.2.291.1.292.2"></script>
 <link rel="stylesheet" href="story-cut284.css?v=284">
 <script defer src="story-cut284.js?v=284"></script>
-<script defer src="novel.js?v=283.285.286.288.289.3.290.291.1.292.1"></script>
+<script defer src="slot289.js?v=1"></script>
+<script defer src="novel.js?v=283.285.286.288.289.3.290.291.1.292.1.293"></script>
 <link rel="stylesheet" href="comment-finale121.css?v=162">
 <script defer src="title-compose.js?v=137"></script>
 <script defer src="title-motion64.js?v=136"></script>
@@ -126,7 +127,7 @@
 <link rel="stylesheet" href="hotel101.css?v=140">
 <link rel="stylesheet" href="cowshed104.css?v=155">
 <link rel="stylesheet" href="dm263.css?v=276.288.290">
-<link rel="stylesheet" href="uncle289.css?v=289.1">
+<link rel="stylesheet" href="uncle289.css?v=293">
 </head><body>
 <main id="game">
   <section id="boot-gate" aria-label="ゲームを起動">
@@ -178,7 +179,25 @@
       </div>
     </aside>
     <img class="scene-art" id="scene-art" alt="" draggable="false"><i id="yui216-signal" aria-hidden="true"></i>
-    <aside id="slot289-overlay" hidden aria-hidden="true"><div class="slot289-lamps"></div><div class="slot289-machine"><span class="slot289-caption">SLOT</span><div class="slot289-windows"><div class="slot289-window"><div class="slot289-reel">★<br>◆<br>7<br>●<br>★<br>◆<br>7</div></div><div class="slot289-window"><div class="slot289-reel">◆<br>7<br>★<br>●<br>◆<br>7<br>★</div></div><div class="slot289-window"><div class="slot289-reel">●<br>★<br>◆<br>7<br>●<br>★<br>◆</div></div></div></div></aside>
+    <aside id="slot289-overlay" hidden aria-label="スロット">
+      <div class="slot289-machine">
+        <header><div>所持金 <strong data-credit></strong></div><button type="button" data-exit>終了</button></header>
+        <div class="slot289-board">
+          <b data-banner></b>
+          <div class="slot289-reels" aria-label="中央ライン">
+            <div></div><div></div><div></div>
+          </div>
+          <div class="slot289-ticket" hidden>
+            <img src="art/sand289.svg" loading="lazy" alt="おじさんがコインサンドへ一万円札を入れる">
+            <strong></strong>
+          </div>
+          <div role="status"></div>
+        </div>
+        <div class="slot289-meters"><span data-count></span><span data-paid></span></div>
+        <footer><button type="button" data-spin></button><button type="button" data-auto></button></footer>
+        <small>1回転 1,000円　｜　赤7 BIG 1/2,731　青7 REG 1/4,398</small>
+      </div>
+    </aside>
     <div id="next-stream245" hidden><img class="next245-heading" src="art/next-stream245-title.svg" alt="次回配信をお待ちください" draggable="false"><button id="next-stream246-return" type="button" aria-label="タイトルへ戻る"><img src="art/next-stream246-return.svg" alt="" draggable="false"></button></div>
     <div id="tower244-world-title" aria-hidden="true"><img src="art/world-collapse285.svg" width="4270" height="1140" alt="" draggable="false" fetchpriority="low"><span>世界崩壊</span></div>
     <figure id="hotel101-rotor" aria-label="ウィン、ウィンとモーター音がして丸いベッドが回る" hidden>

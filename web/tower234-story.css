@@ -61,6 +61,13 @@
 /* Post-collapse hand-off: motion dies in the alley; the protective close-up settles. */
 #scene[data-zintro258] #scene-art{object-position:50% 45%;transform-origin:50% 37%}
 #scene[data-zintro258] #performance{display:none}
+#scene[data-zintro258="grief"]{background:#090912}
+@media(prefers-reduced-motion:no-preference){
+ #scene[data-zintro258-beat="grief-1"] #scene-art:not([data-loading]){
+   animation:zintro258-grief 1.35s ease-out both;
+ }
+ @keyframes zintro258-grief{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:none}}
+}
 #scene[data-zintro258="escape"] #scene-art{animation:zintro258-flight 1.15s ease-out both}
 #scene[data-zintro258="surrounded"] #scene-art{animation:zintro258-stop .42s ease-out both}
 #scene[data-zintro258="resolve"] #scene-art{animation:zintro258-settle 2.4s ease-out both}

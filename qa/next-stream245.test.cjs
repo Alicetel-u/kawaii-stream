@@ -13,10 +13,23 @@ function makeHost(){
  const ctx={window:win,document:{createElement:el,hidden:false,querySelector:()=>null,addEventListener(){},removeEventListener(){}},ResizeObserver:class{observe(){}disconnect(){}},requestAnimationFrame:f=>{raf.push(f);return id++},cancelAnimationFrame(){},matchMedia:()=>({matches:false}),setTimeout:()=>0,Map,Set,Promise,Math};
  vm.runInNewContext(read('zombie231/host.js'),ctx);let game=el();win.makeZombie231Host({game,isMuted:()=>true,onExit:r=>exits.push(r)});return{g,root:game.children[0],exits,run(n){for(let i=0;i<n;i++){t+=1000/60;raf.shift()(t)}}};
 }
-test('host automatically advances exactly once after the final result hold; failure still requires an input',async()=>{
+test('both endings advance exactly once to the embrace without result input',async()=>{
  const success=makeHost(),failure=makeHost();await new Promise(r=>setImmediate(r));
  success.g.state.phase='won';success.g.state.phaseT=0;success.run(150);a.deepEqual(success.exits,[]);success.run(80);a.deepEqual(success.exits,['won']);success.run(240);a.deepEqual(success.exits,['won']);
- failure.g.state.phase='lost';failure.g.state.phaseT=0;failure.run(260);a.deepEqual(failure.exits,[]);const tap={isPrimary:true,pointerId:1,button:0,clientX:180,clientY:700,preventDefault(){}};failure.root.dispatch('pointerdown',tap);failure.root.dispatch('pointerup',tap);a.deepEqual(failure.exits,['lost']);
+ failure.g.state.phase='lost';failure.g.state.phaseT=0;failure.run(60);a.deepEqual(failure.exits,[]);
+ failure.run(200);a.deepEqual(failure.exits,['lost']);
+ const window={},packs={5:{states:{'zombie231-preview':{zombie231:true}}}};
+ vm.runInNewContext(read('next-stream245.js'),{window});
+ const story=window.NextStream245;
+ story.attach(packs);
+ story.attachLoop262(packs);
+ const states=packs[5].states;
+ for(const phase of [...success.exits,...failure.exits]){
+   const next=story.exit(states['zombie231-preview'],phase);
+   a.equal(next,'zloop262-grief-1');
+   a.equal(states[next].art,'loop262-grief');
+   a.equal(states[next].speaker,'ゆい');
+ }
 });
 test('original native portrait PNG with exact lossless WebP delivery and Japanese title included; one dedicated return button and identical deployed copies',()=>{
  const b=fs.readFileSync(path.join(web,'art/next-stream245.png'));a.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');a.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[941,1672]);a(read('art/next-stream245-title.svg').includes('aria-label="次回配信をお待ちください"'));a(read('index.html').includes('alt="次回配信をお待ちください"'));a(read('next-stream245.css').includes('pointer-events:none'));
