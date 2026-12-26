@@ -27,11 +27,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  a.apply({},'intro-clip');assert.equal(stops,2);
  a.apply(null,'title');assert.equal(starts,3);
  context.state='interrupted';context.statechange();
- assert.equal(node('button').textContent,'音を出す');
- node('button').handlers.click();await new Promise(setImmediate);
+ assert.equal(node('button').textContent,'音 ON','Audio interruption never becomes a prompt');
+ a.recover(true);a.recover(true);await new Promise(setImmediate);
  assert.equal(stops,3,'use one audio source, not a second loop');
  assert.equal(nativeStarts,1);assert.equal(node('opening-bgm').src,'audio/title-fallback76.mp3');
- node('opening-bgm').pause();assert.equal(node('button').textContent,'音を出す');
+ node('opening-bgm').pause();assert.equal(node('button').textContent,'音 ON','Audio interruption never becomes a prompt');
  a.recover();await new Promise(setImmediate);assert.equal(nativeStarts,2);
  a.apply({},'hello');assert.equal(node('opening-bgm').paused,true);
  assert.equal(node('opening-bgm').dataset.playback,'idle');

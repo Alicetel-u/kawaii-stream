@@ -4,9 +4,9 @@ const start=code.indexOf('  // iOS can interrupt Web Audio');
 const end=code.indexOf("  by('dialogue').addEventListener('click'",start);
 const document={handlers:{},visibilityState:'visible',addEventListener(k,fn){this.handlers[k]=fn;}};
 const window={handlers:{},addEventListener(k,fn){this.handlers[k]=fn;}};
-const elements={scene:{dataset:{waking:'yes'}},'prologue-speech':{dataset:{playback:'buffer'}}};
+const elements={'cow107-next':{addEventListener(){}},scene:{dataset:{waking:'yes'}},'prologue-speech':{dataset:{playback:'buffer'}}};
 const ctx=vm.createContext({browserClock:true,window,document,by:k=>elements[k]});
-vm.runInContext(`let dialogueInputPending=true,dialogueVoiceLocked=true,voiceLockedAt=Date.now(),recovered=0,cleared=0,stopped=0;
+vm.runInContext(`let holidayVoicePreroll=false,dialogueInputPending=true,dialogueVoiceLocked=true,voiceLockedAt=Date.now(),recovered=0,cleared=0,stopped=0;
 const openingAudio={stop(){stopped++},resume(){recovered++},interrupted:false},proAudio={muted:false,recover(){}},heartUI={audioStopped(){}},battleVoice={ready(){}};
 function resetDialogueVoice(){dialogueVoiceLocked=false;cleared++}
 function state(){return [dialogueVoiceLocked,dialogueInputPending,cleared,stopped,recovered]}

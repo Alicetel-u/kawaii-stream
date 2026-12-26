@@ -31,23 +31,51 @@
 @media(prefers-reduced-motion:reduce){#scene[data-tower234-fx="glitch"] #scene-art,#scene[data-tower234-fx="glitch"]::before{animation:none}}
 /* Keep the intentionally authored Japanese breakpoints; no orphaned particles. */
 #scene[data-tower234]:not([data-tower234=""]) #scene-layout #words{white-space:pre-line}
-/* Rev243: Cut the cheerful stream completely. Existing radio noise is used
-   unchanged, then the ruined world is revealed slowly from solid black. */
-#scene[data-tower234-fx="glitch"] :is(.stream-frame,.live-ui,#dialogue,.performance,#comments){visibility:hidden}
-#scene[data-tower234-fx="collapse"]{background:#050506!important;overflow:hidden}
-#scene[data-tower234-fx="collapse"] #scene-art{object-fit:cover;object-position:center;animation:tower243-reveal 3.6s ease-out both;transform-origin:50% 45%;filter:saturate(.78) contrast(1.07)}
-#scene[data-tower234-fx="collapse"]::before{content:"";position:absolute;inset:0;z-index:53;pointer-events:none;box-shadow:inset 0 0 19vw #0009;background:linear-gradient(180deg,#08080c33,transparent 40%,#08070b33)}
-#scene[data-tower234-fx="collapse"]::after{content:"";position:absolute;inset:0;z-index:60;pointer-events:none;background:#000;animation:tower243-black 3.6s linear both}
+/* Rev257: quiet, unsettling city, then pure black, then a separate title.
+   The foreground scene clock changes phase; there is never a title on the city. */
+#scene[data-tower234-fx="collapse"]{background:#000!important;overflow:hidden}
+#scene[data-tower234-fx="collapse"] #scene-art{object-fit:cover;object-position:center;animation:tower257-creep 2.7s cubic-bezier(.2,.6,.3,1) both;transform-origin:50% 45%;filter:saturate(.54) contrast(1.10) brightness(.85)}
+#scene[data-tower234-fx="collapse"]::before{content:"";position:absolute;inset:0;z-index:53;pointer-events:none;box-shadow:inset 0 0 23vw #000a;background:linear-gradient(180deg,#08040b3b,transparent 45%,#0b050a54)}
+#scene[data-tower234-fx="collapse"]::after{content:"";position:absolute;inset:0;z-index:60;pointer-events:none;background:#000;opacity:1}
+#scene[data-tower234-fx="collapse"][data-world-collapse-phase="city"]::after{animation:tower257-city-in .45s ease-out both}
+#scene[data-tower234-fx="collapse"][data-world-collapse-phase="blackout"]::after{animation:tower257-city-out .42s ease-in both}
+#scene[data-tower234-fx="collapse"][data-world-collapse-phase="title"]::after{animation:none;opacity:1}
 #scene[data-tower234-fx="collapse"] :is(.stream-frame,.live-ui,#dialogue,.performance,#comments){visibility:hidden}
-@keyframes tower243-reveal{from{transform:scale(1.07);filter:saturate(.60) contrast(1.13) brightness(.72)}to{transform:scale(1.01);filter:saturate(.78) contrast(1.07) brightness(.92)}}
-@keyframes tower243-black{0%{opacity:1}21%{opacity:0}76%{opacity:0}100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#scene[data-tower234-fx="collapse"] #scene-art{animation:none}#scene[data-tower234-fx="collapse"]::after{animation:tower243-black 3.6s linear both}}
-
-/* Rev244 — one full-screen disaster title, timed to the existing heavy impact.
-   Original ruined-city artwork and silence/blackout timing stay intact. */
-#tower244-world-title{display:none;position:absolute;inset:0;z-index:59;pointer-events:none;align-items:center;justify-content:center}
-#scene[data-tower234-fx="collapse"][data-world-collapse-impact="yes"] #tower244-world-title{display:flex}
-#tower244-world-title img{display:block;width:92%;max-width:92%;height:auto;transform-origin:center;animation:tower244-title-slam .34s cubic-bezier(.17,.87,.26,1) both;filter:drop-shadow(0 8px 13px #000c)}
-@keyframes tower244-title-slam{0%{opacity:0;transform:scale(1.23)}12%{opacity:1;transform:scale(1.06)}43%{transform:scale(.985)}65%{transform:scale(1.012)}100%{opacity:1;transform:scale(1)}}
-#scene[data-tower234-fx="collapse"][data-world-collapse-impact="yes"]::before{background:linear-gradient(180deg,#08080c33,transparent 23%,#09060966 50%,transparent 77%,#08070b33)}
-@media(prefers-reduced-motion:reduce){#tower244-world-title img{animation:none}}
+#game:has(#scene[data-tower234-fx="collapse"]) #qa-settings{visibility:hidden}
+@keyframes tower257-creep{from{transform:scale(1);filter:saturate(.70) contrast(1.06) brightness(.94)}to{transform:scale(1.045);filter:saturate(.52) contrast(1.1) brightness(.78)}}
+@keyframes tower257-city-in{from{opacity:1}to{opacity:0}}
+@keyframes tower257-city-out{from{opacity:0}to{opacity:1}}
+#tower244-world-title{display:none;position:absolute;inset:0;z-index:61;pointer-events:none;align-items:center;justify-content:center;background:#000}
+#scene[data-tower234-fx="collapse"][data-world-collapse-phase="title"][data-world-collapse-impact="yes"] #tower244-world-title{display:flex}
+/* The inscription is cut into an ash-grey stone face, lit once from above.
+   The bruise of reflected red light stays behind the stone; no screen flash. */
+#tower244-world-title{isolation:isolate;overflow:hidden}
+#tower244-world-title::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 64% 18% at 50% 53%,#41151c 0%,#200c11 38%,#0d0608 64%,transparent 100%);animation:collapse285-afterglow 3.3s ease-out both}
+#tower244-world-title img,#tower244-world-title span{position:relative;display:block;width:94%;max-width:min(94%,920px);height:auto;transform-origin:50% 54%;animation:collapse285-settle .44s both}
+#tower244-world-title span{display:none;text-align:center;color:#d9cabe;font:900 clamp(46px,17vw,160px)/1.3 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.035em}
+#tower244-world-title[data-wordmark="fallback"] img{display:none}
+#tower244-world-title[data-wordmark="fallback"] span{display:block}
+@keyframes collapse285-settle{0%{transform:translateY(-.14em) scale(1.036)}14%{transform:translateY(.22em) scale(.998)}41%{transform:translateY(-.075em) scale(1.003)}72%{transform:translateY(.025em)}100%{transform:none}}
+@keyframes collapse285-afterglow{0%{opacity:.52;transform:scaleX(.88)}19%{opacity:.9}100%{opacity:.21;transform:scaleX(1.12)}}
+@media(prefers-reduced-motion:reduce){#scene[data-tower234-fx="collapse"] #scene-art,#tower244-world-title img,#tower244-world-title span,#tower244-world-title::before{animation:none}#tower244-world-title::before{opacity:.48}#scene[data-tower234-fx="collapse"][data-world-collapse-phase="city"]::after{animation:none;opacity:0}#scene[data-tower234-fx="collapse"][data-world-collapse-phase="blackout"]::after{animation:none;opacity:1}}
+/* Post-collapse hand-off: motion dies in the alley; the protective close-up settles. */
+#scene[data-zintro258] #scene-art{object-position:50% 45%;transform-origin:50% 37%}
+#scene[data-zintro258] #performance{display:none}
+#scene[data-zintro258="escape"] #scene-art{animation:zintro258-flight 1.15s ease-out both}
+#scene[data-zintro258="surrounded"] #scene-art{animation:zintro258-stop .42s ease-out both}
+#scene[data-zintro258="resolve"] #scene-art{animation:zintro258-settle 2.4s ease-out both}
+#scene[data-zintro258-beat="breath"]::after{content:"";position:absolute;inset:0;z-index:51;pointer-events:none;background:#090911;animation:zintro258-cut .38s ease-in both}
+@keyframes zintro258-flight{0%{opacity:.5;transform:scale(1.06) translateX(-1.6%)}40%{opacity:1}100%{transform:scale(1.02) translateX(.3%)}}
+@keyframes zintro258-stop{from{transform:scale(1.05);filter:brightness(.68)}to{transform:none;filter:none}}
+@keyframes zintro258-settle{from{transform:scale(1.035);filter:brightness(.85)}to{transform:none;filter:none}}
+@keyframes zintro258-cut{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#scene[data-zintro258] #scene-art{animation:none}#scene[data-zintro258-beat="breath"]::after{animation:none}}
+/* The two portraits place Yui at opposite edges. Preserve the complete panel on
+   taller phones instead of cropping a face to fill the extra strip behind the frame. */
+#scene:is([data-zintro258="escape"],[data-zintro258="resolve"]){background:#0b0c18}
+#scene:is([data-zintro258="escape"],[data-zintro258="resolve"]) #scene-art{object-fit:contain;object-position:center top;background:#0b0c18;transform-origin:50% 0}
+#scene[data-zintro258="escape"] #scene-art{animation-name:zintro258-flight-uncropped}
+#scene[data-zintro258="resolve"] #scene-art{animation-name:zintro258-settle-uncropped}
+@keyframes zintro258-flight-uncropped{from{opacity:.6;transform:translateY(4px)}48%{opacity:1}to{transform:none}}
+@keyframes zintro258-settle-uncropped{from{transform:translateY(2px);filter:brightness(.83)}to{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#scene:is([data-zintro258="escape"],[data-zintro258="resolve"]) #scene-art{animation:none}}

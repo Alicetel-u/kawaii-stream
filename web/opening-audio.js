@@ -32,14 +32,40 @@ window.makeOpeningAudio=({isMuted})=>{
     'audience-reply-c':'audience-reply-c.mp3',
     'audience-spill':'audience-spill.mp3',
   };
-  const source=key=>{
+  const rawSource=key=>{
+    if(/^dm283-(?:sender|unknown|dismiss|routine|ignore)$/.test(key))return 'audio/voice283/'+key+'.mp3';
+    if(/^(?:reveal282-(?:yui-shout|uncle-hears|open-call)|uncle282-(?:live-before|call-notice|comment-panic))$/.test(key))return 'audio/voice282/'+key+'.mp3';
+    if(key==='uncle281-hotel-surprise')return 'audio/voice281/uncle281-hotel-surprise.mp3';
+    if(key==='uncle286-hotel-greet')return 'audio/voice286/uncle286-hotel-greet.mp3';
+    if(key==='uncle292-offline')return 'audio/voice292/uncle292-offline.mp3';
+    if(/^uncle289-(?:bonus-read|beer|slot-in|slot-out|bar|cheers|snack|karaoke|dawn|archive|regret|skip|offline)$/.test(key))return 'audio/voice289/'+key+'.mp3';
+    if(['uncle287-mission-read','uncle287-mission-panic'].includes(key))return 'audio/voice287/'+key+'.mp3';
+    if(/^uncle280-(?:transfer-uncle|warehouse-(?:greet|thought|heavy|done)|mission-(?:read|panic)|rino-(?:refuse|inner|clear)|hotel-(?:arrive|surprise|greet|key|spin|calm)|call-(?:yui|realize|denial|fire|recover|end|thought))$/.test(key))return 'audio/voice280/'+key+'.mp3';
+    if(/^(?:tower234-(?:tease|announcement|launch)|tower227-ammo-lose)$/.test(key))return 'audio/voice279/'+key+'.mp3';
+    if(/^reveal275-(?:hug-(?:yui|uncle|fear)|calm-(?:uncle|yui)|monitor-(?:uncle|yui)|shock-(?:uncle|yui)|offer|apologize|smile|aside|explain-(?:uncle|yui)|plea-(?:fear|request)|accept)$/.test(key))return 'audio/reveal275/'+key+'.mp3';
+    // New files, rather than playback-rate/pitch tricks: only the post-reveal name takes.
+    if(/^(?:room221-4|tower227-live|tower234-signoff|dm263-live-[14]|reveal264-(?:recognize|entrust|repeat)|loop271-(?:confirm-real|confess|disbelief))$/.test(key))return 'audio/reading274/'+key+'.mp3';
     if(/^tower227-(live|win|lose)$/.test(key))return 'audio/tower227/'+key.slice(9)+'.mp3';
     if(/^diamond222-(live|win|lose|tie)$/.test(key))return 'audio/diamond222/'+key.slice('diamond222-'.length)+'.mp3';
     if(Object.hasOwn(commentVoice,key))return 'audio/audience-yamato/'+commentVoice[key];
     if(/^rino79-(teaser|invite|chat|superchat|vote|win|bad)$/.test(key))return 'audio/rino-phrase79/'+key.slice(7)+'.mp3';
     if(key==='game-over-impact')return 'audio/outcome78/game-over.mp3';
+    if(key==='zintro258-tread')return 'audio/warehouse71/w71-fx-setdown.mp3';
+    if(key==='zintro258-impact')return 'audio/zombie238/drum-impact.mp3';
+    if(key==='world-collapse-impact257')return 'audio/collapse257/impact.mp3';
+    if(key==='world-collapse-impact285')return 'audio/collapse285/impact.mp3';
     if(/^holiday170-(?:noon|beer|bar|cheers|snack|karaoke|dawn|archive)$/.test(key))return 'audio/holiday170/'+key.slice(11)+'.mp3';
-    if(/^room221-[1-4]$/.test(key))return 'audio/room221/line-'+key.slice(-1)+'.mp3';
+    if(/^room221-[1-4]$/.test(key))return 'audio/uncle261/'+key+'.mp3';
+    if(/^zintro258-(hold-on|steady|promise)$/.test(key))return 'audio/uncle261/'+key+'.mp3';
+    if(/^zintro258-(escape|surrounded|afraid)$/.test(key)||/^zloop262-grief-[1-3]$/.test(key))return 'audio/yui262/'+key+'.mp3?v=269';
+    if(key==='zloop262-rewind')return 'audio/uncle262/zloop262-rewind.mp3';
+    if(/^dm263-(?:narration|reaction)$/.test(key))return 'audio/dm263/'+key+'.mp3?v=269';
+    if(/^dm263-live-[1-4]$/.test(key))return 'audio/dm263/'+key+'.mp3';
+    if(/^loop271-(?:first-threat|first-flee|wake1|wake1-time|second-threat|second-flee|wake2|exhausted|recognition|confirm-real|confess|disbelief)$/.test(key))return 'audio/loop271/'+key+'.mp3?v=271';
+    if(/^inherit267-(?:memory|start)$/.test(key))return 'audio/inherit267/'+key+'.mp3?v=267';
+    // Rev269: owner approved the established Aivis Mao voice for Yui. Invalidate only the 15 replaced Yui assets.
+    if(/^reveal264-(?:penalty|days|scream|seen|confused|afraid|entrust)$/.test(key))return 'audio/reveal264/'+key+'.mp3?v=269';
+    if(/^reveal264-(?:rush|recognize|offer|repeat|decide)$/.test(key))return 'audio/reveal264/'+key+'.mp3';
     if(key==='work219-thought')return 'audio/work219/activity-cost.mp3';
     if(key==='yui216-radio')return 'audio/race213/room-radio216.mp3';
     if(/^race213-yui-[45]$/.test(key))return 'audio/race213/'+key.slice(8)+'-216.mp3';
@@ -61,10 +87,10 @@ window.makeOpeningAudio=({isMuted})=>{
     const newMilk=milkMao66[alias[key]||key];
     if(newMilk)return 'audio/milk-mao66/'+newMilk+'.mp3';
     if(key==='vs-rino-hit')return 'audio/decision48/answer-hit.mp3';
-    if(key==='cow104-man')return 'audio/cowshed104/man-on-air.mp3';
+    if(key==='cow104-man')return 'audio/uncle262/cow104-man.mp3';
     if(/^cow113-(?:milk-(?:love|tease|resume|deny|answer)|chat-(?:tsun-voice|mochi|komugi|tsun-how))$/.test(key))return 'audio/cowshed113/'+key.slice(7)+'.mp3';
     if(/^cow114-storm-(?:man|who|behind)$/.test(key))return 'audio/cowshed114/'+key.slice(7)+'.mp3';
-    if(key==='cow104-radio')return 'audio/cowshed104/radio.mp3';
+    if(key==='cow104-radio'||key==='dm276-notice')return 'audio/cowshed104/radio.mp3';
     if(/^h154-(?:x2-job-entry|hotel101-[a-z0-9-]+)$/.test(key))return 'audio/hotel-dialogue154/'+key.slice(5)+'.mp3';
     if(key==='hotel101-motor')return 'audio/hotel101/motor.mp3';
     if(key==='chat-arrival')return 'audio/message53/arrive.mp3';
@@ -76,12 +102,14 @@ window.makeOpeningAudio=({isMuted})=>{
     if(/^col50-[a-z0-9-]+$/.test(key))return 'audio/collab-51/'+key+'.mp3';
     if(/^w50-[a-z0-9-]+$/.test(key))return 'audio/yui-51/'+key+'.mp3';
     if(key==='inset-mail')return 'audio/prologue-reads/mail.mp3';
-    if(/^inset-clip-(a|b|c|timeout)$/.test(key))return 'audio/comment51/'+key+'.mp3';
+    if(/^inset-clip-(a|b|c|timeout)$/.test(key))return 'audio/comment51/'+key.slice(6)+'.mp3';
     if(key==='intro-picked')return 'audio/decision48/kore-ni-kimeta.mp3';
     const cue=alias[key]||key;
     if(morningTakes.has(cue))return 'audio/yui-51/'+cue+'.mp3';
     return newTakes.has(cue)||carryover.has(cue)?'audio/voice-130/'+cue+'.mp3'+(revisedTakes.has(cue)?'?v=replymix41':''):null;
   };
+  const mix256={"audio/message53/arrive.mp3":"audio/message53/arrive-mix256.mp3","audio/warehouse71/w71-fx-home.mp3":"audio/warehouse71/w71-fx-home-mix256.mp3","audio/warehouse71/w71-fx-setdown.mp3":"audio/warehouse71/w71-fx-setdown-mix256.mp3","audio/warehouse71/w71-line-13.mp3":"audio/warehouse71/w71-line-13-mix256.mp3","audio/warehouse71/w71-line-04.mp3":"audio/warehouse71/w71-line-04-mix256.mp3","audio/warehouse71/w71-line-14.mp3":"audio/warehouse71/w71-line-14-mix256.mp3","audio/warehouse71/w71-line-16.mp3":"audio/warehouse71/w71-line-16-mix256.mp3","audio/warehouse71/w71-line-11.mp3":"audio/warehouse71/w71-line-11-mix256.mp3","audio/morning-voice70/intro-phone.mp3":"audio/morning-voice70/intro-phone-mix256.mp3","audio/morning-voice70/morning53-hesitate.mp3":"audio/morning-voice70/morning53-hesitate-mix256.mp3","audio/yui-77/col56-opening-0-0.mp3":"audio/yui-77/col56-opening-0-0-mix256.mp3","audio/yui-77/col56-opening-0-1.mp3":"audio/yui-77/col56-opening-0-1-mix256.mp3","audio/yui-77/intro-alarm.mp3":"audio/yui-77/intro-alarm-mix256.mp3","audio/rino-after119/rino-after-c.mp3":"audio/rino-after119/rino-after-c-mix256.mp3","audio/rino-after119/rino-after-win.mp3":"audio/rino-after119/rino-after-win-mix256.mp3","audio/rino-after119/rino-after-a.mp3":"audio/rino-after119/rino-after-a-mix256.mp3","audio/rino-after119/rino-after-b.mp3":"audio/rino-after119/rino-after-b-mix256.mp3"};
+  const source=key=>{const src=rawSource(key);if(!src)return src;const [path,query]=src.split("?");return mix256[path]||(query?path+"?"+query:path);};
   let context,active,onMediaEnd,ticket=0,watch=null,watchGrace=null,retryMedia=null;
   const clips=new Map();
   const duelNodes=new Set(),duelMedia=new Set();
@@ -146,7 +174,8 @@ window.makeOpeningAudio=({isMuted})=>{
     duelMedia.clear();
     if(active){const old=active;active=null;old.onended=null;try{old.stop()}catch{}old.disconnect();}
   }
-  speech.addEventListener('ended',()=>{if(!active)onMediaEnd?.(true);});
+  // A queued ended event from a cancelled clip must not complete the new clip.
+  speech.addEventListener('ended',()=>{if(!active&&speech.ended!==false)onMediaEnd?.(true);});
   speech.addEventListener('error',()=>{if(!active&&speech.error){log('メディア読み込みエラー');onMediaEnd?.(false);}});
   return {
     ready, resume,

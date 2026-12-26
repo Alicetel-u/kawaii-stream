@@ -7,9 +7,9 @@ const VOICE={start:'audio/zombie236/start.mp3',boss1:'audio/zombie236/boss1.mp3'
 const VOICE_ENABLED=true;
 const SE={
  shot:['audio/decision48/answer-hit.mp3',.68,.15],rapid:['audio/work218/shift-3.mp3',.72,.12,1.05],spread:['audio/decision48/answer-hit.mp3',.82,.22],heavy:['audio/decision48/answer-hit.mp3',.87,.25],
- hit:['part3/survival/sound/guard.mp3',.48,.18],down:['audio/decision48/answer-hit.mp3',.80,.25],burst:['part3/survival/shatter-mix12.mp3',.72,.34],
- drum:['part3/survival/shatter-mix12.mp3',.95,.52],epicDrum:['audio/zombie238/drum-impact.mp3',.91,.98],epicBlast:['audio/zombie238/heavy-impact.mp3',.86,.61],barrier:['audio/decision48/answer-hit.mp3',.86,.22],pierce:['part3/survival/sound/skill.mp3',.72,.20],crateHit:['part3/survival/sound/guard.mp3',.67,.14],crateBreak:['part3/survival/shatter-mix12.mp3',.92,.46],equip:['part3/race/assets/perfect197.wav',.80,.54],heal:['part3/musou/assets/audio/heart-pop.mp3',1,.38],healAccent:['part3/survival/sound/heart.mp3',.90,.34],damage:['part3/survival/sound/hit.mp3',.87,.32],
- stage:['part3/survival/sound/phase.mp3',.84,.52],warning:['part3/musou/assets/audio/approach-horn156.mp3',.85,1.4],clear:['part3/survival/sound/phase.mp3',.91,.62],lose:['audio/outcome78/game-over.mp3',.70,1.2]
+ hit:['part3/survival/sound/guard-mix256.mp3',.48,.18],down:['audio/decision48/answer-hit.mp3',.80,.25],burst:['part3/survival/shatter-mix12-mix256.mp3',.72,.34],
+ drum:['part3/survival/shatter-mix12-mix256.mp3',.95,.52],epicDrum:['audio/zombie238/drum-impact.mp3',.91,.98],epicBlast:['audio/zombie238/heavy-impact.mp3',.86,.61],barrier:['audio/decision48/answer-hit.mp3',.86,.22],pierce:['part3/survival/sound/skill.mp3',.72,.20],crateHit:['part3/survival/sound/guard-mix256.mp3',.67,.14],crateBreak:['part3/survival/shatter-mix12-mix256.mp3',.92,.46],equip:['part3/race/assets/perfect197.wav',.80,.54],heal:['part3/musou/assets/audio/heart-pop-mix256.mp3',1,.38],healAccent:['part3/survival/sound/heart-mix256.mp3',.90,.34],damage:['part3/survival/sound/hit.mp3',.87,.32],
+ stage:['part3/survival/sound/phase-mix256.mp3',.84,.52],warning:['part3/musou/assets/audio/approach-horn156.mp3',.85,1.4],clear:['part3/survival/sound/phase-mix256.mp3',.91,.62],lose:['audio/outcome78/game-over.mp3',.70,1.2]
 };
 w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
  const root=document.createElement('section');root.id='zombie231';root.tabIndex=0;root.setAttribute('aria-label','第5章 サバイバル。左右フリックで隣のレーン、タップで指定のレーンへ移動、攻撃は自動。数字がゼロになるまで武器箱と敵を撃つ。箱を撃ち壊して強化、バリケードを撃ち壊すと3耐久のガード、回復箱を撃ち壊すとライフ回復。');root.setAttribute('role','application');
@@ -20,8 +20,8 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
  const leave=()=>{if(!alive||terminalExited)return;terminalExited=true;onExit?.(s.phase);};
  let loadFailed=false,loadTicket=0,voiceNode=null,voiceMedia=null,voiceTicket=0;const voiceBank=new Map();
  const paused=()=>away||document.hidden||!!document.querySelector('#qa-settings-panel')?.open;
- function prime(){const ctx=audioContext?.();if(!ctx||!alive||!ready)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});if(ctx===ctx0)return;ctx0=ctx;for(let [k,[u]] of Object.entries(SE))fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ctx.decodeAudioData(b)).then(b=>{if(alive&&b)bank.set(k,b);}).catch(()=>{});
-  if(VOICE_ENABLED)for(let [k,u] of Object.entries(VOICE))fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ctx.decodeAudioData(b)).then(b=>{if(alive&&b)voiceBank.set(k,b);}).catch(()=>{});}
+ function prime(){const ctx=audioContext?.();if(!ctx||!alive||!ready)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});if(ctx===ctx0)return;ctx0=ctx;const loads=new Map();const decode=u=>{if(!loads.has(u))loads.set(u,fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ctx.decodeAudioData(b)).catch(()=>null));return loads.get(u);};for(let [k,[u]] of Object.entries(SE))decode(u).then(b=>{if(alive&&ctx===ctx0&&b)bank.set(k,b);});
+  if(VOICE_ENABLED)for(let [k,u] of Object.entries(VOICE))decode(u).then(b=>{if(alive&&ctx===ctx0&&b)voiceBank.set(k,b);});}
  function stopVoice(){voiceTicket++;if(voiceNode){try{voiceNode.stop()}catch{}voiceNode=null;}if(voiceMedia){voiceMedia.pause();voiceMedia=null;}root.dataset.voicePlaying='no';}
  function say(k){if(!VOICE_ENABLED||!alive||paused()||isMuted?.()||!VOICE[k])return;stopVoice();const ticket=voiceTicket,b=voiceBank.get(k);root.dataset.voiceCue=k;root.dataset.voicePlaying='no';
   const finished=()=>{if(ticket===voiceTicket){voiceNode=voiceMedia=null;root.dataset.voicePlaying='no';}};
@@ -33,7 +33,7 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
   soundAt[k]=s.t;
   if(ctx0?.state==='running'&&b){const n=ctx0.createBufferSource(),g=ctx0.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=Math.min(1,v[1]*vol);n.connect(g);g.connect(ctx0.destination);playing.add(n);
     n.onended=()=>{playing.delete(n);try{g.disconnect()}catch{}};try{n.start(0,v[3]||0);n.stop(ctx0.currentTime+Math.min(v[2],Math.max(.01,(b.duration-(v[3]||0))/rate)+.01))}catch{playing.delete(n);}
-  }else{let a=new Audio(v[0]);a.volume=Math.min(1,v[1]*vol);a.playbackRate=rate;media.add(a);let finish=()=>{if(media.delete(a)){a.pause();}};a.onended=finish;if(v[3]){try{a.currentTime=v[3]}catch{a.addEventListener('loadedmetadata',()=>{try{a.currentTime=v[3]}catch{}},{once:true});}}a.play().catch(finish);setTimeout(finish,v[2]*1000);}
+  }else{let a=new Audio(v[0]);a.volume=Math.min(1,v[1]*vol);a.playbackRate=rate;media.add(a);let finish=()=>{if(media.delete(a)){a.onended=a.onerror=null;a.pause();}};a.onended=a.onerror=finish;if(v[3]){try{a.currentTime=v[3]}catch{a.addEventListener('loadedmetadata',()=>{try{a.currentTime=v[3]}catch{}},{once:true});}}a.play().catch(finish);setTimeout(finish,v[2]*1000);}
   root.dataset.sound=k;
  }
  function mute(){stopVoice();for(let n of playing)try{n.stop()}catch{}playing.clear();for(let a of media)a.pause();media.clear();}
@@ -73,7 +73,7 @@ w.makeZombie231Host=({game,isMuted,audioContext,syncMusic,stopMusic,onExit})=>{
    if(k==='bossDown'){play('epicDrum',.83,1,.12);o.textContent='ボス大爆発';}
    if(k==='bossDetonation'){root.dataset.bossBlastKills=d.killed;o.textContent='ボス撃破　残敵全滅 '+d.killed+'体';}
    if(k==='victory'){play('clear',1.12,.72,.6);say('victory');o.textContent='生存成功　撃破'+s.kills+'体';}
-   if(k==='lose'){stopVoice();play('lose',1,.95,.6);o.textContent='防衛失敗。タップでタイトルへ';}
+   if(k==='lose'){stopVoice();play('lose',1,.95,.6);o.textContent='防衛失敗。タップで続きを見る';}
  }
  // A horizontal flick moves exactly one lane once; a tap selects a lane.
  // Never interpret a pointer-down in a different lane as a move before the gesture is known.

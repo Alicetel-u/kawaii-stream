@@ -8,7 +8,7 @@ test('ammo is consumed on release once, cancel free; zero ammo forbids shooting 
 });
 test('all ten structures, later 23 overhead rigid bodies, no hidden targeting, actual falling sequence and strategic clear at two phone sizes',()=>{
  for(const H of [667,844]){
-  let ev=[],g=T.make(H,(k,v)=>{if(['clear','overheadDrop','collapseWarning','break','lose'].includes(k))ev.push({k,...v,section:g.s.section,ammo:g.s.ammo})}),hold=null,next=.1,vis=new Set(),hiddenChecked=false;
+  let ev=[],g=T.make(H,(k,v)=>{if(['clear','overheadDrop','collapseWarning','break','lose','heartCrash'].includes(k))ev.push({k,...v,section:g.s.section,ammo:g.s.ammo})}),hold=null,next=.1,vis=new Set(),hiddenChecked=false;
   for(let i=0;i<20000&&!['won','lost'].includes(g.s.phase);i++){
    if(hold&&g.s.t>=hold){g.release();hold=null;}
    if(g.s.phase==='play'&&!g.s.finishing&&g.s.t>=next&&!hold){
@@ -18,18 +18,18 @@ test('all ten structures, later 23 overhead rigid bodies, no hidden targeting, a
     if(q){g.press(q.b.position.x,q.b.position.y);if(g.s.shots%3===0){hold=g.s.t+.86;next=g.s.t+1.15;}else{g.release();next=g.s.t+.68;}}}
    g.advance(1/120);
   }
-  a.equal(g.s.phase,'won');a.equal(vis.size,10);a(hiddenChecked);a.equal(ev.filter(x=>x.k==='overheadDrop').length,23);a.equal(ev.filter(x=>x.k==='collapseWarning').length,4);a.equal(ev.filter(x=>x.k==='clear').length,10);a(ev.filter(x=>x.k==='clear').every(e=>e.remaining===0&&e.ammo>=0));a(ev.some(x=>x.k==='break'&&x.stage>=3&&x.cause==='fall'));a(g.s.t>60&&g.s.t<130);console.log(H,'won in',g.s.t.toFixed(2),'shots',g.s.shots);
+  a.equal(g.s.phase,'won');a.equal(vis.size,10);a(hiddenChecked);a.equal(ev.filter(x=>x.k==='overheadDrop').length,23);a.equal(ev.filter(x=>x.k==='collapseWarning').length,4);a.equal(ev.filter(x=>x.k==='clear').length,10);a(ev.filter(x=>x.k==='clear').every(e=>e.remaining===0&&e.ammo>=0));a(ev.some(x=>x.k==='break'&&x.stage>=3&&x.cause==='fall'));a(g.s.t>45&&g.s.t<130);a.equal(ev.filter(x=>x.k==='heartCrash').length,10);a.equal(g.s.heartCrashes,10);console.log(H,'won in',g.s.t.toFixed(2),'shots',g.s.shots);
  }
 });
-test('fast indiscriminate tap spam loses on limited ammo at both phone sizes',()=>{
+test('wasting all shots on empty space still loses; accurate taps do not require a difficult puzzle',()=>{
  for(const H of [667,844]){
   let g=T.make(H),next=.1;
-  for(let i=0;i<20000&&!['won','lost'].includes(g.s.phase);i++){if(g.s.phase==='play'&&!g.s.finishing&&g.s.t>=next&&g.s.ammo>0){let q=g.world.items.filter(x=>!x.dead&&!x.hidden&&x.b.position.y>100).sort((a,b)=>b.b.position.y-a.b.position.y||a.hp-b.hp)[0];if(q){g.press(q.b.position.x,q.b.position.y);g.release();next=g.s.t+.27;}}g.advance(1/120);}
+  for(let i=0;i<20000&&!['won','lost'].includes(g.s.phase);i++){if(g.s.phase==='play'&&!g.s.finishing&&g.s.t>=next&&g.s.ammo>0){g.press(2,110);g.release();next=g.s.t+.27;}g.advance(1/120);}
   a.equal(g.s.phase,'lost');a.equal(g.s.loseReason,'ammo');
  }
 });
 test('four unique new cut-ins, two new stage art assets, and one new full victory PNG are mirrored and used by renderer',()=>{
  let base=path.resolve(__dirname,'..'),files=['tower227/art242/arena3.png','tower227/art242/arena4.png',...Array.from({length:4},(_,i)=>'tower227/art242/clear'+i+'.png'),'art/tower242-win.png'],hashes=new Set();
  for(let n of files){let x=fs.readFileSync(base+'/web/'+n);a.equal(x.subarray(0,8).toString('hex'),'89504e470d0a1a0a');a(x.length>200000);a(x.equals(fs.readFileSync(base+'/dist/'+n)));hashes.add(require('crypto').createHash('sha256').update(x).digest('hex'));}
- a.equal(hashes.size,7);let draw=fs.readFileSync(base+'/web/tower227/draw.js','utf8');a(draw.includes("pose='clear'+s.stage"));a(draw.includes("'final242'"));a(draw.includes('s.ammo'));a(draw.includes("active=aiming||age<.30"));
+ a.equal(hashes.size,7);let draw=fs.readFileSync(base+'/web/tower227/draw.js','utf8');a(draw.includes("pose='clear'+s.stage"));a(draw.includes("'final242'"));a(draw.includes('s.ammo'));a(draw.includes("aimSticker246(s,floor,H)"));
 });

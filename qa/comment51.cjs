@@ -1,5 +1,4 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
-const sourceOnly=process.argv.includes('--source-only');
 const audio=fs.readFileSync('web/opening-audio.js','utf8'),novel=fs.readFileSync('web/novel.js','utf8');
 let plays=[],nodes=[],fetches=[];
 const speech={dataset:{},pause(){},addEventListener(){},play:async()=>{}};
@@ -10,9 +9,9 @@ class Engine {
 }
 const window={AudioContext:Engine};
 vm.runInNewContext(audio,{window,Audio:function(){},document:{getElementById:()=>speech},setTimeout,clearTimeout,fetch:async src=>{
- fetches.push(src);if(!sourceOnly)assert.ok(fs.existsSync('web/'+src.split('?')[0]),src);return{ok:true,arrayBuffer:async()=>src};
+ fetches.push(src);assert.ok(fs.existsSync('web/'+src.split('?')[0]),src);return{ok:true,arrayBuffer:async()=>src};
 }});
-const verifySource=(expected,actual)=>{assert.equal(actual,expected);if(!sourceOnly)assert.ok(fs.existsSync('web/'+expected),expected);};
+const verifySource=(expected,actual)=>{assert.equal(actual,expected);assert.ok(fs.existsSync('web/'+expected),expected);};
 const player=window.makeOpeningAudio({isMuted:()=>false});
 let battleTicket=1, mode='visible', length=2, muted=false, stage={};
 const env={dialogueVoice(run){
@@ -35,9 +34,9 @@ assert.deepEqual(run('intro-choice'),['intro-choice']);assert.ok(!novel.includes
 plays=[];route('intro-spill',battleTicket,{mode:'live',chat:[['x','line']]});battleTicket++;stage.end?.();assert.deepEqual(plays,['intro-spill']);
 (async()=>{player.ready();for(const k of ['inset-clip','inset-mail','inset-clip-a','inset-clip-b','inset-clip-c','inset-clip-timeout','audience-reply-a','audience-reply-b','audience-reply-c','audience-spill']){
  await player.play(k);assert.equal(speech.dataset.cue,k);
- if(k==='inset-clip')verifySource('audio/audience75/opening-headline96.mp3',speech.src);
+ if(k==='inset-clip')verifySource('audio/audience-yamato/opening-headline96.mp3',speech.src);
  if(k==='inset-mail')verifySource('audio/prologue-reads/mail.mp3',speech.src);
- if(k.startsWith('audience-'))verifySource('audio/audience75/'+k+'.mp3',fetches.at(-1));
+ if(k.startsWith('audience-'))verifySource('audio/audience-yamato/'+k+'.mp3',fetches.at(-1));
 }
 player.stop();
 console.log('PASS: visible comments only, no reading under an inset, no stale audio, 10 mapped clips');})().catch(err=>{console.error(err);process.exitCode=1});

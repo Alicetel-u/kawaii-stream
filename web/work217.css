@@ -14,12 +14,12 @@
 @media(prefers-reduced-motion:reduce){#game #scene[data-home219] #scene-art{transition:none}}
 
 /* Same illustrated offline dialogue frame as other non-Yui speakers. */
-#game #scene[data-room221] #scene-layout #dialogue::before{
+#game #scene:is([data-room221],[data-zintro258]:not([data-yui-name-plate=yes])) #scene-layout #dialogue::before{
  --room-plate:calc(var(--morning-width) * 1.24 / 880);
  border-image-slice:84 77 63 236 fill;
  border-image-width:calc(var(--room-plate)*84) calc(var(--morning-width)*77/880) calc(var(--morning-width)*63/880) calc(var(--room-plate)*236);
 }
-#game #scene[data-room221] #scene-layout #speaker:not([hidden]){
+#game #scene:is([data-room221],[data-zintro258]:not([data-yui-name-plate=yes])) #scene-layout #speaker:not([hidden]){
  position:absolute;inset:4.05% auto auto 10.6%;width:16.5%;height:6.6%;min-height:0;padding:0;border:0;border-radius:4px;
  background:linear-gradient(110deg,#dcd0dc,#e8ddeb 66%,#e1d5e1);color:#171522;box-shadow:none;font-size:clamp(12px,3.3vw,16px);letter-spacing:0;
 }

@@ -1,9 +1,15 @@
-/* A full-screen offline key visual. No new action buttons, dialogue or live HUD. */
+/* Full-screen offline key visual and one dedicated title-return control. */
 #scene[data-next-stream245='yes']{background:#140a19!important;overflow:hidden}
 #scene[data-next-stream245='yes'] #scene-art{object-fit:cover;object-position:center;animation:next245-art-in .82s ease-out both}
 #scene[data-next-stream245='yes'] :is(.stream-frame,.live-ui,#scene-layout,.performance,#comments,#scene-art-note){visibility:hidden}
-#scene[data-next-stream245='yes'] #next-stream245{position:absolute;inset:0;z-index:59;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;padding:0 3% max(2.7%,env(safe-area-inset-bottom))}
-#next-stream245 img{width:min(100%,465px);height:auto;max-height:22.5svh;object-fit:contain;display:block;animation:next245-type-in .76s .19s cubic-bezier(.16,.85,.30,1) both;filter:drop-shadow(0 3px 11px #09051288)}
+#scene[data-next-stream245='yes'] #next-stream245{position:absolute;inset:0;z-index:59;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(6px,1.1svh,10px);pointer-events:none;padding:0 3% max(2%,env(safe-area-inset-bottom))}
+#next-stream245 .next245-heading{width:min(100%,465px);height:auto;max-height:20.5svh;object-fit:contain;display:block;animation:next245-type-in .76s .19s cubic-bezier(.16,.85,.30,1) both;filter:drop-shadow(0 3px 11px #09051288)}
 @keyframes next245-art-in{0%{opacity:0;transform:scale(1.025)}100%{opacity:1;transform:scale(1)}}
 @keyframes next245-type-in{0%{opacity:0;transform:translateY(13px)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#scene[data-next-stream245='yes'] #scene-art,#next-stream245 img{animation:none}}
+
+#next-stream246-return{pointer-events:auto;display:block;width:min(64%,248px);min-height:44px;padding:0;border:none;border-radius:0;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation;animation:next245-type-in .6s .34s cubic-bezier(.16,.85,.30,1) both;filter:drop-shadow(0 3px 5px #090512aa)}
+#next-stream246-return img{display:block;width:100%;height:auto;pointer-events:none}
+#next-stream246-return:active{transform:scale(.96);filter:brightness(1.2)}
+#next-stream246-return:focus-visible{outline:2px solid #fff0ce;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#next-stream246-return{animation:none}}

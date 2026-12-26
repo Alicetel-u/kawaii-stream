@@ -128,12 +128,12 @@ test('19 64 seeds x 6 real digital policies: no cheating finish, no disappearing
  const out={};let lo=1e3,hi=-1e3,m=0;
  for(const mode of ['idle','held','beginner','early','perfect','jump']){const t={win:0,anger:0,min:99,max:0,breaks:0,landings:0};
   for(let seed=151;seed<215;seed++){const a=race(seed,mode),s=a.s;A.notEqual(s.status,'racing');
-   if(s.status==='gameover'){A.equal(a.angerSignal,1);A.equal(a.fin,0);A.equal(s.reason,'anger');t.anger++;}else{near(s[s.winner].x,s.distance);A.equal(a.fin,1);A.equal(a.angerSignal,0);}
+   if(s.status==='gameover'){A.equal(a.angerSignal,1);A.equal(a.fin,0);A.equal(s.reason,'anger');t.anger++;}else{near(s.player.x,s.distance);A.equal(s.won,true);A.equal(s.winner,s.player.x>=s.rival.x?"player":"rival");A.equal(a.fin,1);A.equal(a.angerSignal,0);}
    t.win+=s.won;t.breaks+=a.br;t.landings+=a.lands;t.min=Math.min(t.min,s.time);t.max=Math.max(t.max,s.time);lo=Math.min(lo,a.low);hi=Math.max(hi,a.high);m=Math.max(m,a.peak);
   }out[mode]=t;
  }
  console.log('384 real-input races',JSON.stringify(out),'gap',lo,hi,'max m/s',m);
- A.ok(out.beginner.win>=34&&out.jump.win>=48&&out.jump.win>out.idle.win&&out.perfect.win>out.held.win);
+ for(const t of Object.values(out))A.equal(t.win+t.anger,64);A.ok(out.beginner.win>=34&&out.jump.win>=48&&out.jump.win>out.idle.win&&out.perfect.win>out.held.win);
  A.ok(out.beginner.anger<=8&&out.early.anger<=4);A.deepEqual(out.idle,out.held);
  A.ok(lo>=-4.401&&hi<20.21&&m<=Math.max(...E.stageAirSpeeds)+.001);A.ok(out.jump.min>=65&&out.beginner.max<=85);
 });

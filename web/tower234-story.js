@@ -15,7 +15,7 @@
   const st=packs[4]?.states,p5=packs[5];if(!st?.['tower227-play']||!p5?.states)return;
   st['room221-4'].next='tower227-live';
   Object.assign(st,{
-   'tower227-live':scene(art1,'hello','こんばんみるく〜♡','tower234-chat-1',{voice:'col56-opening-1-0',cut:'live'}),
+   'tower227-live':scene(art1,'hello','こんばんみるく〜♡','tower234-chat-1',{voice:'tower227-live',cut:'live'}),
    'tower234-chat-1':comment(art1,'chat-1',[c1],'tower234-chat-2',950),
    'tower234-chat-2':comment(art1,'chat-2',[c1,c2],'tower234-tease',1450),
    'tower234-tease':scene(art2,'tease','え〜？ みるくがいなかったら寂しいでしょ♡','tower234-chat-3',{displayLines:['え〜？ みるくがいなかったら','寂しいでしょ♡'],chat:[c1,c2]}),

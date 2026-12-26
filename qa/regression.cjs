@@ -137,14 +137,32 @@ function runPaths(){
    assert.equal(app.save().applied.length,good?1:0);
    collab.paths++;if(good)collab.safe++;else collab.bad++;
    if(good){
-    app.until(()=>app.save().key==='c1-yui-room-2');
+    app.until(()=>app.save().key==='c1-yui-room-2-'+id[1]);
+    assert.equal(app.get('game').dataset.cut,'off98');
+    assert.equal(app.text(),'……勝った。');
     assert.equal(app.get('scene').dataset.mode,'room');assert.equal(app.get('live-ui').hidden,true);
     assert.equal(app.get('scene').dataset.heartKind,'');
-    app.until(()=>app.save().chapter===2);assert.equal(app.save().base,24200);
+    app.next();assert.equal(app.save().key,'post-rino100-'+id[1]+'-detail');
+    assert.equal(app.get('morning-insert').hidden,true);
+    assert.equal(app.get('scene').dataset.postRino98,'detail');
+    app.next();assert.equal(app.get('morning-insert').hidden,false);
+    assert.equal(app.get('morning-insert-label').textContent,'リノ');
+    assert.equal(app.get('morning-thread').children[0].getAttribute('aria-label'),'リノ：見て。今日いちばん伸びてる切り抜き');
+    const titles=['みるく「スパチャ全部読んでる」','みるく「そのお金、コラボ企画に」','みるく、投げキッスでリスナーを黙らせる'];
+    const clipRow=()=>app.get('morning-thread').children[1];
+    assert.equal(clipRow().dataset.attachment,'clip');
+    assert.ok(clipRow().getAttribute('aria-label').startsWith('リノ：'+titles[path[1]]));
+    app=boot(map);app.resume();assert.ok(clipRow().getAttribute('aria-label').startsWith('リノ：'+titles[path[1]]));
+    app.until(()=>app.save().key==='post-rino98-bed');assert.equal(app.get('game').dataset.cut,'sleep98');
+    assert.equal(app.get('morning-insert').hidden,true);
+    app.next();assert.equal(app.save().key,'post-rino98-morning');assert.equal(app.get('game').dataset.cut,'dawn98');
+    app.next();assert.equal(app.save().chapter,2);assert.equal(app.save().key,'x2-job-entry');
+    assert.equal(app.get('game').dataset.cut,'work');assert.equal(app.get('live-ui').hidden,true);
+    assert.equal(app.save().base,24200);
    }
    else{
     for(let i=0;i<2;i++){app.until(()=>app.save().key==='h62-bad-'+id+'-'+i);assert.equal(app.get('game-over').hidden,true);assert.equal(app.get('scene').dataset.mode,'live');}
-    app.decision();assert.equal(app.save().key,'h79-rino-gameover');assert.equal(app.get('game-over').hidden,false);assert.equal(app.get('choices').children[0].textContent,'リノ戦をやり直す');app.choose(0);assert.equal(app.save().key,'c1-live-entry');}
+    app.decision();assert.equal(app.save().key,'h79-rino-gameover');assert.equal(app.get('game-over').hidden,false);assert.equal(app.get('choices').children[0].textContent,'リノ戦をやり直す');app.choose(0);assert.equal(app.save().key,'h62-setup-1');}
  }
  assert.deepEqual([collab.paths,collab.safe,collab.bad],[27,13,14]);
  chapters.unshift(collab);
@@ -277,10 +295,11 @@ async function pictureRace(){
  assert.equal(app.get('scene-art-note').hidden,false);
 }
 (async()=>{
- execFileSync(process.execPath,[path.join(__dirname,'comment51.cjs'),...(process.argv.includes('--source-only')?['--source-only']:[])],{cwd:path.join(__dirname,'..'),stdio:['ignore','pipe','inherit']});
+ execFileSync(process.execPath,[path.join(__dirname,'comment51.cjs')],{cwd:path.join(__dirname,'..'),stdio:['ignore','pipe','inherit']});
+ execFileSync(process.execPath,[path.join(__dirname,'monument-shatter97.cjs')],{cwd:path.join(__dirname,'..'),stdio:['ignore','pipe','inherit']});
  titleResume();
  const intro=prologue(),coverage=runPaths();
  await pictureRace();
- const stats=metrics();console.log(JSON.stringify({intro,coverage,pictureRace:'PASS',commentVoice:'PASS',...stats},null,2));
+ const stats=metrics();console.log(JSON.stringify({intro,coverage,pictureRace:'PASS',commentVoice:'PASS',monumentShatter:'PASS',...stats},null,2));
  if(process.argv.includes('--strict-assets')&&stats.missingAssets.length)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});

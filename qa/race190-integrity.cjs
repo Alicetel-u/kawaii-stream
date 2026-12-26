@@ -35,7 +35,7 @@ for(const seed of [179,180,181,182,183,184]){
  assert.deepEqual(events.filter(e=>e.type==='stage').map(e=>e.stage),[2,3]);
  results.push({seed,won:s.won,time:+s.time.toFixed(2),anger:s.anger});
 }
-assert(results.some(r=>r.won)&&results.some(r=>!r.won));
+assert(results.every(r=>r.won));
 const idle=E.create(182);while(idle.state.status==='racing'&&idle.state.time<100)idle.step(1/60);
 assert.equal(idle.state.status,'gameover');assert.equal(idle.state.reason,'anger');
 console.log('Race190 real input routes, no reset or premature finish, both outcomes, art mirror and no hidden controls:',JSON.stringify(results));

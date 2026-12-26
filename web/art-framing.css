@@ -3,3 +3,19 @@
 #scene .scene-art[src$="day-setup.webp"],#scene .scene-art[src$="day-lift.webp"],#scene .scene-art[src$="day-react.webp"]{object-position:43% 42%}
 #scene .scene-art[src$="bad-start.webp"],#scene .scene-art[src$="bad-escalate.webp"],#scene .scene-art[src$="bad.webp"]{object-position:38% 48%}
 @media(orientation:landscape) and (max-height:520px){#scene .scene-art{object-position:40% 28%}}
+
+/* Rev278: retain the faces at the right edge of these two replacement CGs. */
+#scene .scene-art[src*="reveal278/aside.webp"]{object-position:100% 38%}
+#scene .scene-art[src*="reveal278/smile.webp"]{object-position:90% 38%}
+@media(orientation:landscape) and (max-height:520px){
+ #scene .scene-art[src*="reveal278/aside.webp"]{object-position:100% 28%}
+ #scene .scene-art[src*="reveal278/smile.webp"]{object-position:90% 28%}
+}
+
+/* Rev280: keep both sides of the new POV cuts legible on tall phones. */
+#scene .scene-art[src*="uncle280/rino-refusal.webp"]{object-position:100% 38%}
+#scene .scene-art[src*="uncle280/hotel-counter.webp"],#scene .scene-art[src*="uncle280/mission-rino.webp"],#scene .scene-art[src*="uncle280/call-live.webp"],#scene .scene-art[src*="uncle280/call-resolve.webp"]{object-position:75% 38%}
+@media(orientation:landscape) and (max-height:520px){
+ #scene .scene-art[src*="uncle280/rino-refusal.webp"]{object-position:100% 28%}
+ #scene .scene-art[src*="uncle280/hotel-counter.webp"],#scene .scene-art[src*="uncle280/mission-rino.webp"],#scene .scene-art[src*="uncle280/call-live.webp"],#scene .scene-art[src*="uncle280/call-resolve.webp"]{object-position:75% 28%}
+}

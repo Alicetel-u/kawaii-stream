@@ -62,7 +62,7 @@ const api=context.window.makeOpeningAudio({isMuted:()=>false});
  api.resume(false,true);api.resume(false,true);await new Promise(setImmediate);
  assert.equal(playTally.length,2,'one genuine gesture retries only once');
  assert.equal(speech.dataset.playback,'media');
- assert(playTally.every(src=>src.endsWith('audience75/opening-headline96.mp3')));
+ assert(playTally.every(src=>src.endsWith('audience-yamato/opening-headline96.mp3')));
  handler.ended();
  assert.deepEqual(result,[false,true,false,true,true]);
  // A failed fallback releases once, without getting stuck when no gesture is possible.

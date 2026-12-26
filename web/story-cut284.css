@@ -1,0 +1,63 @@
+/* No new controls, frames, cut-in art or audio. The same audience and two
+   clauses are paced differently depending on who is on the other side. */
+#scene[data-cut284=selection][data-dm276-arrival=present] .cut284-clause{
+ animation:cut284-ink .28s .47s ease-out both
+}
+@keyframes cut284-ink{from{opacity:0}to{opacity:1}}
+
+/* One first greeting, a second person answering, an unhurried goodbye.
+   Only decorative arrival is staggered; text is already in the DOM, and
+   the reader can advance instantly rather than waiting for this motion. */
+#game #scene:is([data-cut284=welcome],[data-cut284=banter],[data-cut284=signoff],[data-cut284=collab],[data-cut284=heard],[data-cut284=pileup]) #comments li{
+ animation:cut284-chat .22s cubic-bezier(.22,.68,.33,1) both
+}
+#game #scene[data-cut284=welcome] #comments li:nth-child(2){animation-delay:.34s}
+#game #scene[data-cut284=banter] #comments li:nth-child(2){animation-delay:.18s}
+#game #scene[data-cut284=signoff] #comments li:nth-child(2){animation-delay:.42s}
+#game #scene[data-cut284=collab] #comments li:nth-child(2){animation-delay:.32s}
+#game #scene[data-cut284=heard] #comments li:nth-child(2){animation-delay:.48s}
+#game #scene[data-cut284=pileup] #comments li:nth-child(2){animation-delay:.12s}
+#game #scene[data-cut284=pileup] #comments li:nth-child(3){animation-delay:.27s}
+@keyframes cut284-chat{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+
+/* Verified portrait play: the streamed comments belong just above the
+   dialogue, not under the top-right settings icon. Preserve the adopted
+   comment styling; reserve the face and the top controls. */
+#game #scene:is([data-cut284=welcome],[data-cut284=banter],[data-cut284=signoff],[data-cut284=repeat-live],[data-cut284=heard],[data-cut284=pileup]) #live-ui #comments{
+ position:absolute;right:3.5%;top:auto;bottom:calc(var(--dialogue-h,274px) + var(--dialogue-bottom,21px) + 9px);
+ max-width:89%;width:max-content;max-height:none;overflow:visible;pointer-events:none
+}
+
+/* On the Rino bookend the speaker is still in his room; show only the same
+   two comments he can see, not another counter, avatar or live frame.
+   The actual occupied dialogue bounds are set by the native compact layout. */
+#game #scene[data-cut284=collab] #live-ui{pointer-events:none}
+#game #scene[data-cut284=collab] #comments{
+ position:absolute;right:3.5%;top:auto;bottom:calc(var(--dialogue-h,274px) + var(--dialogue-bottom,21px) + 8px);
+ max-width:89%;width:max-content;max-height:none;overflow:visible;pointer-events:none
+}
+#game #scene[data-cut284=collab] #comments .h178-chat-row{
+ background:none;border:0;border-radius:0;color:#fff6ef;padding:3px 11px 3px 6px
+}
+#game #scene[data-cut284=collab] #comments .h178-fan-line{color:inherit;margin:0;font-weight:650}
+
+/* Repetition changes what the awakening feels like. Only these waking
+   images are graded, in-camera, without cropping, flash, or extra shake. */
+#scene[data-cut284=wake-once] #scene-art{animation:cut284-orient .64s ease-out both}
+#scene[data-cut284=wake-twice] #scene-art{filter:saturate(.84)}
+#scene[data-cut284=wake-last] #scene-art{filter:saturate(.65)}
+#scene[data-cut284=spent] #scene-art{filter:saturate(.72)}
+@keyframes cut284-orient{from{filter:saturate(.62) brightness(.86)}to{filter:none}}
+/* Only the final exhale fades away; the original end card, title button,
+   dry sound, one-second hold and following true-black interval remain. */
+#scene[data-cut284=offair]::after{
+ content:"";position:absolute;inset:0;pointer-events:none;background:#000;z-index:57;
+ animation:cut284-exhale var(--stage281-duration,1s) ease-in both
+}
+@keyframes cut284-exhale{0%,35%{opacity:0}100%{opacity:1}}
+#game:not([data-stage281-ready=playing]) #scene[data-cut284=offair]::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ #game #scene[data-cut284] #comments li,#scene[data-cut284=selection] .cut284-clause,
+ #scene[data-cut284=wake-once] #scene-art,#scene[data-cut284=offair]::after{animation:none!important}
+ #scene[data-cut284=offair]::after{opacity:0}
+}

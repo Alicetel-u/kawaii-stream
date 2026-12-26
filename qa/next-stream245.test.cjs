@@ -5,7 +5,7 @@ test('shared terminal attaches to the real current story frontier, stays idle, f
  let w={},ctx={window:w};vm.runInNewContext(read('next-stream245.js'),ctx);
  const p={5:{states:{'zombie231-preview':{zombie231:true}}}};a(w.NextStream245.attach(p));const f=p[5].states['zombie231-preview'],s=p[5].states[f.next];
  a.equal(f.next,'next-stream245');a(s.nextStream245);a.equal(s.music,'');a.equal(s.next,undefined);a.equal(s.choices,undefined);a.equal(w.NextStream245.exit(f,'won'),f.next);a.equal(w.NextStream245.exit(f,'lost'),'title');
- const n=read('novel.js');a(n.includes('item.story===preNextStream245'));a(n.includes("if(scene?.nextStream245)return '次回配信待機'"));a(n.includes('window.NextStream245?.exit(s,phase)'));a(n.includes("by('next-stream245').hidden=false"));a(n.includes('rendered?.nextStream245'));a(n.indexOf('saveScene();')<n.indexOf("by('next-stream245').hidden=false"));
+ const n=read('novel.js');a(n.includes('[preNextStream245,preAmmo246,preZombie258].includes(item.story)'));a(n.includes("if(scene?.nextStream245)return '次回配信待機'"));a(n.includes('window.NextStream245?.exit(s,phase)'));a(n.includes("by('next-stream245').hidden=false"));a(n.includes('rendered?.nextStream245'));a(n.indexOf('saveScene();')<n.indexOf("by('next-stream245').hidden=false"));
 });
 function makeHost(){
  const raf=[],win={addEventListener(){},removeEventListener(){},Zombie231:{create(fn){g=Z.create(fn,245);return g}},Zombie231Draw:{create(){return{resize(){},render(){}}},progress(){return 4},preload(){return Promise.resolve()},stream(){}}};let g,t=0,id=0,exits=[];
@@ -18,7 +18,7 @@ test('host automatically advances exactly once after the final result hold; fail
  success.g.state.phase='won';success.g.state.phaseT=0;success.run(150);a.deepEqual(success.exits,[]);success.run(80);a.deepEqual(success.exits,['won']);success.run(240);a.deepEqual(success.exits,['won']);
  failure.g.state.phase='lost';failure.g.state.phaseT=0;failure.run(260);a.deepEqual(failure.exits,[]);const tap={isPrimary:true,pointerId:1,button:0,clientX:180,clientY:700,preventDefault(){}};failure.root.dispatch('pointerdown',tap);failure.root.dispatch('pointerup',tap);a.deepEqual(failure.exits,['lost']);
 });
-test('new unmodified portrait PNG and exact Japanese title included; no extra buttons, deployed copies identical',()=>{
+test('original native portrait PNG with exact lossless WebP delivery and Japanese title included; one dedicated return button and identical deployed copies',()=>{
  const b=fs.readFileSync(path.join(web,'art/next-stream245.png'));a.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');a.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[941,1672]);a(read('art/next-stream245-title.svg').includes('aria-label="次回配信をお待ちください"'));a(read('index.html').includes('alt="次回配信をお待ちください"'));a(read('next-stream245.css').includes('pointer-events:none'));
- for(const f of ['index.html','novel.js','debug-jump67.js','next-stream245.js','next-stream245.css','art/next-stream245-title.svg','art/next-stream245.png','zombie231/host.js','zombie231/draw.js'])a(fs.readFileSync(path.join(web,f)).equals(fs.readFileSync(path.join(dist,f))));
+ for(const f of ['index.html','novel.js','debug-jump67.js','next-stream245.js','next-stream245.css','art/next-stream245-title.svg','art/next-stream245.webp','art/next-stream246-return.svg','tower227/host.js','zombie231/host.js','zombie231/draw.js'])a(fs.readFileSync(path.join(web,f)).equals(fs.readFileSync(path.join(dist,f))));
 });

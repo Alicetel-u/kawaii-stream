@@ -66,15 +66,15 @@
 #scene[data-frame=yes] #scene-layout #words{left:19%;right:15%;top:56%;line-height:1.22}
 #scene[data-frame=yes] #scene-layout #advance{right:13%;bottom:20%}
 #scene[data-timed=yes] #scene-layout #choices{bottom:calc(max(38px,env(safe-area-inset-bottom) + 27px) + clamp(100px,30vw,155px) + 12px)}
-#scene[data-beat=hello] #scene-layout #dialogue{
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #dialogue{
  inset:55% 0 auto;transform:translateY(-50%);width:min(98%,640px);height:clamp(120px,36vw,172px);max-height:172px
 }
-#scene[data-beat=hello] #scene-layout #words{
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #words{
  left:15%;right:12%;top:50%;line-height:1.03;font-size:clamp(27px,7.7vw,43px);font-weight:950;
  text-align:center;text-wrap:balance;letter-spacing:.01em;text-shadow:2px 3px 0 #741238
 }
-#scene[data-beat=hello] #scene-layout #dialogue{animation:opening-line .46s cubic-bezier(.19,.77,.35,1) both}
-#scene[data-beat=hello] #words{animation:opening-words .54s cubic-bezier(.21,.82,.24,1) both}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #dialogue{animation:opening-line .46s cubic-bezier(.19,.77,.35,1) both}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #words{animation:opening-words .54s cubic-bezier(.21,.82,.24,1) both}
 @keyframes opening-line{0%{opacity:0;translate:0 14px;scale:.85}48%{opacity:1;translate:0 -4px;scale:1.035}78%{translate:0 2px;scale:.99}100%{opacity:1;translate:0 0;scale:1}}
 @keyframes opening-words{0%{opacity:0;scale:.78;rotate:-4deg}48%{opacity:1;scale:1.09;rotate:2deg}100%{opacity:1;scale:1;rotate:0deg}}
 #battle-launch{position:absolute;z-index:8;left:50%;top:45%;translate:-50% -50%;width:min(89%,570px);height:min(50svh,360px);pointer-events:none}
@@ -90,21 +90,21 @@
 @media(max-height:620px){
  #scene[data-frame=yes] #scene-layout #dialogue{height:92px}
  #scene[data-timed=yes] #scene-layout #choices{bottom:116px}
- #scene[data-beat=hello] #scene-layout #dialogue{height:116px}
+ #scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #dialogue{height:116px}
 }
 @media(orientation:landscape) and (max-height:440px){
- #scene[data-beat=hello] #scene-layout #dialogue{inset:57% 2% auto auto;width:min(46%,450px)}
+ #scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #dialogue{inset:57% 2% auto auto;width:min(46%,450px)}
 }
 @media(prefers-reduced-motion:reduce){
- #scene[data-beat=hello] #scene-layout :is(#dialogue,#words),
+ #scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout :is(#dialogue,#words),
  #game[data-launch] #battle-launch img,#game[data-launch=go] #scene,#game[data-launch=go]::after{animation:none}
  #game[data-launch=go]::after{display:none}
 }
-#scene[data-beat=hello] #words span{display:block;white-space:nowrap}
-#scene[data-beat=hello] #words span:first-child{font-size:clamp(32px,9vw,50px);line-height:.98}
-#scene[data-beat=hello] #words span:last-child{font-size:clamp(21px,6.65vw,35px);line-height:1.06}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #words span{display:block;white-space:nowrap}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #words span:first-child{font-size:clamp(32px,9vw,50px);line-height:.98}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #words span:last-child{font-size:clamp(21px,6.65vw,35px);line-height:1.06}
 @media(orientation:landscape) and (max-height:440px){
- #scene[data-beat=hello] #words span:last-child{font-size:clamp(18px,3.1vw,30px)}
+ #scene:is([data-beat=hello],[data-opening-echo=yes]) #words span:last-child{font-size:clamp(18px,3.1vw,30px)}
 }
 
 /* The lettering follows the illustrated face of the panel; page breaks
@@ -115,18 +115,18 @@
 #scene[data-frame=yes] #scene-layout #words[data-measure]{transform:none;animation:none}
 #scene[data-frame=yes] #scene-layout #advance{right:13%;bottom:23%}
 #scene[data-timed=yes] #scene-layout #choices{bottom:calc(var(--dialogue-bottom) + var(--dialogue-h) + 10px)}
-#scene[data-beat=hello] #scene-layout #dialogue{inset:55.5% 0 auto;height:clamp(141px,44vw,188px);animation:opening-line-full .42s ease-out both}
-#scene[data-beat=hello] #scene-layout #words{left:16%;right:13%;top:52%;animation:opening-words-full .43s ease-out both}
-#scene[data-beat=hello] #words span:first-child{font-size:clamp(34px,9.8vw,53px)}
-#scene[data-beat=hello] #words span:last-child{font-size:clamp(20px,6.8vw,37px)}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #dialogue{inset:55.5% 0 auto;height:clamp(141px,44vw,188px);animation:opening-line-full .42s ease-out both}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #words{left:16%;right:13%;top:52%;animation:opening-words-full .43s ease-out both}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #words span:first-child{font-size:clamp(34px,9.8vw,53px)}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #words span:last-child{font-size:clamp(20px,6.8vw,37px)}
 @keyframes opening-line-full{0%{translate:0 5px;scale:1}40%{translate:0 -3px;scale:1.025}100%{translate:0 0;scale:1}}
 @keyframes opening-words-full{0%{scale:1}35%{scale:1.06}100%{scale:1}}
 @media (max-height:620px){
  #scene[data-frame=yes]{--dialogue-h:105px;--dialogue-bottom:max(15px,env(safe-area-inset-bottom))}
- #scene[data-beat=hello] #scene-layout #dialogue{height:135px}
+ #scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #dialogue{height:135px}
 }
 @media(orientation:landscape) and (max-height:440px){
- #scene[data-beat=hello] #scene-layout #dialogue{inset:57% 2% auto auto;width:min(46%,450px);height:128px}
- #scene[data-beat=hello] #words span:last-child{font-size:clamp(18px,3.1vw,30px)}
+ #scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #dialogue{inset:57% 2% auto auto;width:min(46%,450px);height:128px}
+ #scene:is([data-beat=hello],[data-opening-echo=yes]) #words span:last-child{font-size:clamp(18px,3.1vw,30px)}
 }
-@media(prefers-reduced-motion:reduce){#scene[data-beat=hello] #scene-layout :is(#dialogue,#words){animation:none}}
+@media(prefers-reduced-motion:reduce){#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout :is(#dialogue,#words){animation:none}}

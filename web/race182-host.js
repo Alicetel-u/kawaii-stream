@@ -10,14 +10,14 @@
   '2':['part3/musou/assets/audio/count-2.mp3',.82],
   '1':['part3/musou/assets/audio/count-1.mp3',.82],
   go:['part3/musou/assets/audio/count-go.mp3',.90],
-  launch:['part3/survival/sound/slash.mp3',.68],
-  superLaunch:['part3/survival/sound/phase.mp3',.83],
+  launch:['part3/survival/sound/slash-mix256.mp3',.68],
+  superLaunch:['part3/survival/sound/phase-mix256.mp3',.83],
   land:['part3/survival/sound/hit.mp3',.66],
   superLand:['audio/decision48/answer-hit.mp3',.65],
   hit:['part3/musou/assets/audio/glass.mp3',.67],
   koDebris:['audio/heart97/monument-shatter97.mp3',.54],
-  overheat:['part3/survival/sound/charged.mp3',.58],
-  pass:['part3/survival/sound/guard.mp3',.41],
+  overheat:['part3/survival/sound/charged-mix256.mp3',.58],
+  pass:['part3/survival/sound/guard-mix256.mp3',.41],
   boost:['part3/race/assets/boost.mp3',.60],
   finish:['audio/round74/start-up76.mp3',.84],
   // The second/final round stings are previously adopted recordings from Rino.
@@ -25,7 +25,7 @@
   stageTwo:['audio/round74/second.mp3',.49],
   stageThree:['audio/round74/fate.mp3',.56],
   danger:['part3/musou/assets/audio/approach-horn156.mp3',.46],
-  pop:['part3/musou/assets/audio/heart-pop.mp3',.84],
+  pop:['part3/musou/assets/audio/heart-pop-mix256.mp3',.84],
   select:['audio/decision48/selected.mp3',.50],
   lift:['part3/survival/sound/skill.mp3',.79],
   loss:['audio/outcome78/game-over.mp3',.61]
@@ -306,7 +306,7 @@
     stopMotor();race?.pause?.('interstory');
     interlude?.destroy?.();interlude=window.Race182Interstory.show({host,stage,lead:1,initiallyPaused:externalPause(),isMuted,onDone(){
       interlude=null;
-      if(destroyed)return;syncMusic?.();race?.resume?.('interstory');
+      if(destroyed)return;syncMusic?.();race?.resumeDebugInterstory?.(stage);
     }});
     return true;
    }};

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.join(__dirname,'../web'),window={},sourceOnly=process.argv.includes('--source-only');
+const root=path.join(__dirname,'../web'),window={};
 for(const n of ['collab50-data.js','collab56-speech.js','collab50.js','collab62-pages.js','round-one-voice67.js','heart-story62.js']){
  vm.runInNewContext(fs.readFileSync(path.join(root,n),'utf8'),{window});
 }
@@ -59,11 +59,11 @@ for(const a of ids)for(const b of ids)for(const c of ids){
     assert(states[key].line);assert.equal(states[key].mode,'live');
     assert.notEqual(states[key].speaker,'ゆい');key=states[key].next;
    }
-   assert.equal(key,v.win?'c1-yui-room-2':'h79-rino-gameover');
+   assert.equal(key,v.win?'c1-yui-room-2-'+b:'h79-rino-gameover');
    if(v.win){
     const room=states[key];
     assert.equal(room.mode,'room');assert.equal(room.section,'room-2');
-    assert.equal(room.cut,'off');assert.equal(room.next,'advance');
+    assert.equal(room.cut,'off98');assert.equal(room.next,'post-rino100-'+b+'-detail');
     assert(!room.music&&!room.chat&&!room.battle62&&!room.collabPhase);
    }
    if(v.online===50)assert.doesNotMatch(states[voter.next].line,/票が多い/);
@@ -72,8 +72,8 @@ for(const a of ids)for(const b of ids)for(const c of ids){
  }
 }
 for(const actor of ['milk','rino'])for(let i=0;i<=4;i++)assert(fs.statSync(path.join(root,'battle-assets','heart62-'+actor+'-'+i+'.webp')).size>1000);
-if(!sourceOnly)for(const cue of sounds)assert(fs.statSync(path.join(root,'audio/collab-62',cue.slice(6)+'.mp3')).size>1000,cue);
+for(const cue of sounds)assert(fs.statSync(path.join(root,'audio/collab-62',cue.slice(6)+'.mp3')).size>1000,cue);
 assert.equal(rules.stage(0),4);assert(outcomes.some(Boolean));assert(outcomes.some(x=>!x));
-if(!sourceOnly)for(const pages of Object.values(window.collab62Pages))for(const page of pages)assert(fs.statSync(path.join(root,'audio/collab-62',page.cue.slice(6)+'.mp3')).size>1000,page.cue);
-if(!sourceOnly)for(const id of window.roundOneVoice67)assert(fs.statSync(path.join(root,'audio/collab-67',id+'.mp3')).size>1000,id);
+for(const pages of Object.values(window.collab62Pages))for(const page of pages)assert(fs.statSync(path.join(root,'audio/collab-62',page.cue.slice(6)+'.mp3')).size>1000,page.cue);
+for(const id of window.roundOneVoice67)assert(fs.statSync(path.join(root,'audio/collab-67',id+'.mp3')).size>1000,id);
 console.log('27 routes; WIN:',outcomes.filter(Boolean).length,'BAD:',outcomes.filter(x=>!x).length,'; 10 heart assets; private round-one thoughts and public reply verified');

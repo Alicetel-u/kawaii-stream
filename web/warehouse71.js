@@ -30,7 +30,7 @@
         voicePages:[{text:line,cue}],next:rows[i+1]?.[0]||'set-paper',shift71:phase,
         ...(home?{cut:'home71',voiceStartDelay:780,shift71Fx:'w71-fx-home'}:{}),
         ...(key==='w71-temp-next'?{voiceStartDelay:285,shift71Fx:'w71-fx-setdown'}:{}),
-        ...(key==='day-setup'?{shift71Phone:true}:{})};
+        ...(key==='day-setup'?{shift71Phone:false}:{})};
     }
   };
 })();

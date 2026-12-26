@@ -7,7 +7,7 @@
  linear-gradient(to right,#000 0 7%,#000b 12% 88%,#000 93%);
 }
 #scene[data-frame=yes] #scene-layout #words{text-shadow:0 1px 3px #08040c,0 1px 2px #08040c}
-#scene[data-beat=hello] #scene-layout #words{animation:opening-impact .32s ease-out both}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #words{animation:opening-impact .32s ease-out both}
 @keyframes opening-impact{0%{translate:0 5px;scale:.96}35%{translate:0 -3px;scale:1.045}100%{translate:0 0;scale:1}}
 #scene[data-beat=intro-choice] #comments{visibility:hidden}
 #scene[data-beat=intro-choice] #choices{top:24%;bottom:13%}
@@ -19,9 +19,9 @@
 #game-over span{font-weight:750;font-size:15px;animation:failure-hint .35s .4s both}
 @keyframes failure-slam{from{scale:1.45;opacity:0}38%{scale:.95;opacity:1}65%{scale:1.04}to{scale:1}}
 @keyframes failure-hint{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#scene[data-beat=hello] #scene-layout #words,#game-over img,#game-over span{animation:none}}
+@media(prefers-reduced-motion:reduce){#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #words,#game-over img,#game-over span{animation:none}}
 #scene[data-frame=yes] #scene-layout #words:not([data-measure]){transform:rotate(-3deg);transform-origin:50% 50%}
-#scene[data-beat=hello] #scene-layout #words{transform:rotate(-3deg)}
+#scene:is([data-beat=hello],[data-opening-echo=yes]) #scene-layout #words{transform:rotate(-3deg)}
 #scene[data-mode=room][data-beat^=intro-] #dialogue{bottom:max(65px,calc(env(safe-area-inset-bottom) + 24px))}
 #scene[data-beat=intro-choice] #choices .image-choice:nth-child(1){--face-width:91%}
 #scene[data-beat=intro-choice] #choices .image-choice:nth-child(2){--face-width:86%}
@@ -66,7 +66,8 @@
 /* The sticker shows only when this dialogue action can actually be used. */
 #advance-milk{display:none;position:absolute;z-index:4;right:5.5%;bottom:6%;width:clamp(48px,15.2vw,64px);height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 3px #1b071baa)}
 #dialogue[aria-label="台詞を送る"] #advance{visibility:hidden}
-#game:not(:has(#prologue-speech:is([data-playback=loading],[data-playback=buffer],[data-playback=media]))) #scene:not([data-voice-lock=yes],[data-waking=yes],[data-morning-message=yes]):not(:has(#collab-vs:not([hidden]))) #dialogue[aria-label="台詞を送る"]:not([disabled],[hidden]):has(#advance:not([hidden])) #advance-milk{
+#game:not(:has(#prologue-speech:is([data-playback=loading],[data-playback=buffer],[data-playback=media]))) #scene:not([data-voice-lock=yes],[data-waking=yes],[data-morning-message=yes]):not(:has(#collab-vs:not([hidden]))) #dialogue[aria-label="台詞を送る"]:not([disabled],[hidden]):has(#advance:not([hidden])) #advance-milk,
+#scene[data-story-voice-skip=yes]:not([data-waking=yes],[data-morning-message=yes]):not(:has(#collab-vs:not([hidden]))) #dialogue[aria-label="台詞を送る"]:not([disabled],[hidden]):has(#advance:not([hidden])) #advance-milk{
  display:block;animation:dialogue-ready76 1.43s ease-in-out infinite;transform-origin:55% 78%;
 }
 @keyframes dialogue-ready76{
@@ -122,4 +123,11 @@
 #scene[data-beat=intro-choice] #choices .choice-caption[data-two-lines=yes] span{display:block;white-space:nowrap}
 @media(orientation:landscape) and (max-height:520px){
  #scene[data-beat=intro-choice] #choices .choice-caption[data-two-lines=yes]{font-size:clamp(16px,5.25svh,26px)}
+}
+
+/* Only the remembered prologue: dim the complete composition, including the
+   dialogue. The foreground clock freezes this opacity while settings are open. */
+#scene[data-beat="inherit267-opening"][data-opening-echo="yes"]::after{
+  content:"";position:absolute;inset:0;background:#000;z-index:9999;
+  opacity:var(--echo286-black,0);pointer-events:none;
 }

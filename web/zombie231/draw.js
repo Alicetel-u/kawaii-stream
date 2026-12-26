@@ -2,14 +2,14 @@
 const Z=w.Zombie231,art={},pending=new Map(),core=['street0','hero0','zombie','ammo0'];
 const secondary=['hud','case','runner','drum','barrier','hero1','ammo1','cutin','med','brute','bossShield','defeat','street1','pickup2','hero2','ammo2','bossRusher','pickup3','hero3','ammo3','street2','boss','victory'];
 const new235=n=>/^(?:ammo[0-3]|bossShield|bossRusher|drum|barrier)$/.test(n);
-const new239=n=>/^hero[0-3]$/.test(n);
+const uncle273=n=>/^(?:hero[0-3]|cutin|victory|defeat)$/.test(n);
 const full=n=>/^(street[012]|victory|defeat)$/.test(n);
 let attempt=0,background=null;
 // The first wave never depends on later artwork, optional fonts, or audio. Explicit timeout
 // and re-entry allow a stalled mobile request to recover without losing save/HP.
 function loadImage(n,retry=false){
  if(art[n])return Promise.resolve(art[n]);if(pending.has(n))return pending.get(n);
- const token=++attempt,uri=(new239(n)?'zombie231/art239/':new235(n)?'zombie231/art235/':full(n)?'zombie231/art/':'zombie231/mobile232/')+n+'.png?v='+(new239(n)?'239':new235(n)?'235':full(n)?'231':'232')+(retry?'&retry='+token:'');
+ const token=++attempt,uri=(uncle273(n)?'art/uncle273/':new235(n)?'zombie231/art235/':full(n)?'zombie231/art/':'zombie231/mobile232/')+n+(uncle273(n)&&full(n)?'.webp':'.png')+'?v='+(uncle273(n)?'273':new235(n)?'235':full(n)?'231':'232')+(retry?'&retry='+token:'');
  const task=new Promise((resolve,reject)=>{const im=new Image();let tid,done=false;
   const finish=ok=>{if(done)return;done=true;clearTimeout(tid);im.onload=im.onerror=null;
    if(ok&&im.naturalWidth){art[n]=im;resolve(im);}else{im.removeAttribute?.('src');reject(new Error(n));}};
@@ -82,7 +82,7 @@ function create(cv,reduced=false){
    case 'blastResult':if(d.killed>=3)addFx('blastResult',d,d.source==='drum'?.95:.56);break;
    case 'upgrade':cut=t;cutText='WEAPON UPGRADE';cutSub=Z.WEAPONS[d.weapon].name;addFx('upgrade',d,.75);burst(X(d.lane),Y(1),t,25,1.6,'#fadc87');break;
    case 'heal':addFx('heal',d,.79);burst(X(d.lane,d.p),Y(d.p)-25,t,16,1.3,'#a4f5cb');break;
-   case 'damage':dmg=t;addFx('damage',d,.45);burst(X(d.lane),Y(1)-8,t,12,1.2,'#ec623b');break;
+   case 'damage':if(d.amount>0){dmg=t;addFx('damage',d,.45);burst(X(d.lane),Y(1)-8,t,12,1.2,'#ec623b');}break;
    case 'horde':addFx('horde',d,.85);break;
    case 'eliteArrival':addFx('eliteArrival',d,.95);break;
    case 'stageClear':phaseAt=t;break;
@@ -214,7 +214,12 @@ function create(cv,reduced=false){
  function face(value,facing=1){return reduced?(facing<0?-1:1):(Math.abs(value)<.18?(value<0?-.18:.18):value);}
 
  function heroSize(k){let h=H<710?157:190,b=bounds('hero'+k);return{dw:Math.min(154,h*b[2]/b[3]),dh:Math.min(h,154*b[3]/b[2])};}
- function muzzle(l,k,f=1,extra=0,recoilAmount=0){let {dw,dh}=heroSize(k),m=w.Z231Muzzle?.[k]||[[.79,.02],[.65,.09],[.94,.055],[.74,.04]][k],dx=(m[0]-.5)*dw,dy=(-1+m[1])*dh*(1-recoilAmount*.035),a=heroAngle[k]+extra;return{x:heroX(l)+f*(dx*Math.cos(a)-dy*Math.sin(a)),y:heroY()+recoilAmount*5+dx*Math.sin(a)+dy*Math.cos(a)};}
+ // Purely visual hurt pose: an actual health-loss event alone drives it.
+ function hurtPose(t){const age=t-dmg;if(age<0||age>=.36)return {power:0,x:0,y:0,sx:1,sy:1,glow:0};
+   const power=1-age/.36,pop=Math.sin(Math.PI*clamp(age/.16,0,1))*.35+.65*power;
+   return {power,x:reduced?0:Math.sin(age*72)*5*power,y:reduced?0:23*pop,sx:reduced?1:1+.09*pop,sy:reduced?1:1-.19*pop,glow:Math.max(0,1-age/.14)};
+ }
+ function muzzle(l,k,f=1,extra=0,recoilAmount=0,hurt={x:0,y:0,sx:1,sy:1}){let {dw,dh}=heroSize(k),m=w.Z231Muzzle?.[k]||[[.79,.02],[.65,.09],[.94,.055],[.74,.04]][k],dx=(m[0]-.5)*dw*hurt.sx,dy=(-1+m[1])*dh*(1-recoilAmount*.035)*hurt.sy,a=heroAngle[k]+extra;return{x:heroX(l)+hurt.x+f*(dx*Math.cos(a)-dy*Math.sin(a)),y:heroY()+hurt.y+recoilAmount*5+dx*Math.sin(a)+dy*Math.cos(a)};}
  function bulletAt(b,p,m){let k=clamp((1.075-p)/.19,0,1);return{x:lerp(m.x,X(b.lane,p),ease(k)),y:lerp(m.y,Y(p)-17,ease(k))};}
  function bullet(b){
    // Each bullet's solid body is a dedicated, genuine generated transparent PNG.
@@ -230,10 +235,19 @@ function create(cv,reduced=false){
  }
  function hero(s){
    let moving=s.phase==='transition',x=heroX(s.visualLane),y=heroY(),rt=moving?0:clamp(1-(s.t-recoil)/.115,0,1),f=face(s.faceScale,s.facing);
+   const hurt=hurtPose(s.t);
    shadow(x,y,100,.60);const {dw,dh}=heroSize(s.weapon),c=asset('hero'+s.weapon),extra=0;
-   if(c){g.save();g.translate(x,y+rt*5);g.scale(f,1);g.rotate(heroAngle[s.weapon]+extra);g.scale(1,1-rt*.035);g.drawImage(c,-dw/2,-dh,dw,dh);g.restore();}
+   if(c){g.save();g.translate(x+hurt.x,y+hurt.y+rt*5);g.scale(f,1);g.rotate(heroAngle[s.weapon]+extra);g.scale(hurt.sx,(1-rt*.035)*hurt.sy);
+     if(hurt.glow){g.shadowColor='rgba(255,102,63,'+hurt.glow+')';g.shadowBlur=18*hurt.glow;if('filter' in g)g.filter='brightness('+(1+hurt.glow*.95)+')';}
+     g.drawImage(c,-dw/2,-dh,dw,dh);g.restore();
+   }
+   if(hurt.power){const v=hurt.power,yy=y+hurt.y-dh*.47;
+     g.save();g.globalAlpha=v;for(const sign of [-1,1]){const xx=x+sign*(dw*.49+7+(1-v)*24);
+       path([[xx,yy+6],[xx+sign*23,yy-15],[xx+sign*12,yy+8],[xx+sign*25,yy+12],[xx,yy+18]],'#fff2c7','#df522b',2);}
+     g.restore();
+   }
    if(rt>0){
-     let m=muzzle(s.visualLane,s.weapon,f,extra,rt),muzzleX=m.x,muzzleY=m.y;
+     let m=muzzle(s.visualLane,s.weapon,f,extra,rt,hurt),muzzleX=m.x,muzzleY=m.y;
      g.save();g.translate(muzzleX,muzzleY);g.globalAlpha=rt;let p=[4,3.4,5.6,7][s.weapon]+rt*[10,7.5,12,15][s.weapon];path([[0,-p*1.9],[p*.34,-p*.35],[p*1.2,-p*.7],[p*.64,p*.14],[p*.35,p*.34],[0,p*.62],[-p*.38,p*.16],[-p*1.06,-p*.39],[-p*.35,-p*.31]],s.weapon===3?'#ff9e35':'#ffc95a');path([[0,-p*1.35],[p*.25,-p*.26],[p*.7,-p*.52],[p*.28,p*.15],[0,p*.4],[-p*.23,p*.12],[-p*.60,-p*.40],[-p*.22,-p*.19]],'#ffffd7');if(s.weapon===3||s.weapon===2){roundedRing(0,-4,p*.83,p*.37,'#ffcc7f',1.7);for(let i of [-1,1])line(i*p*.5,-p*.15,i*p*1.6,-p*.74,'#ffdc90',2);}g.restore();}
  }
  function guard(s){
@@ -328,7 +342,7 @@ function create(cv,reduced=false){
    let yy=H*.72;path([[0,yy-42],[390,yy-65],[390,yy+57],[0,yy+80]],win?'#172026e6':'#291717ef');line(0,yy-42,390,yy-65,win?'#efba6d':'#f27c4e',4);line(0,yy+80,390,yy+57,win?'#efba6d':'#f27c4e',2.5);
    txt(win?'SURVIVED':'GAME OVER',195,yy+1,47,win?'#ffe4a0':'#ffb088','center','Z231Display',3);jp(win?'生存成功':'防衛失敗',195,yy+42,23,'#fff2d5','center',4);
    jp('撃破 '+s.kills+'  ／  残りライフ '+s.hp,195,H*.885,17,'#ffefc9','center',3);
-   if(s.phaseT>1.05)jp(win?'次回配信待機へ':'タップでタイトルへ',195,H*.952,14,'#fee2a5','center',2);g.restore();}
+   if(s.phaseT>1.05)jp('タップで続きを見る',195,H*.952,14,'#fee2a5','center',2);g.restore();}
  function render(e){
    let s=e.state;lastT=s.t;if(lastStage!==s.stage){lastStage=s.stage;}
    g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#172129';g.fillRect(0,0,W,H);

@@ -5,7 +5,12 @@ window.makePrologueAudio=({button})=>{
   let openingCtx,openingBuffer,openingLoad,openingSource,useMedia=false,playRequest=0,mediaPending=false;
   const morningKeys=new Set(['intro-wake','intro-phone','morning-invite','morning-hesitate',
     'morning-reply-thread','morning-okay','intro-coffee','morning-sticky']);
-  const morningURL='audio/morning-lofi/morning-loop.mp3';
+  const morningURL='audio/morning-lofi/morning-loop-mix256.mp3';
+  // Reserved for the two user-supplied masters. Empty entries are deliberate:
+  // no speculative URL, preload, or fallback track until the files are
+  // actually installed and this map is explicitly populated.
+  const narrative281Sources=Object.freeze({tension281:'audio/story281/tension.mp3?v=283',piano281:'audio/story281/piano.mp3?v=283',echo286:'audio/echo286/battle-fade.mp3?v=286'});
+  const configured281=key=>Object.hasOwn(narrative281Sources,key)&&!!narrative281Sources[key];
   const morningFade=.20;
   let morning, morningBuffer, morningLoad, morningSource, morningGain, morningMedia=false;
   let morningPending=false,morningTicket=0,alarmTimeout,morningTail;
@@ -174,7 +179,7 @@ window.makePrologueAudio=({button})=>{
   }
   // The part-time job score reuses the title gesture's audio context,
   // but keeps its own source and is never active alongside another score.
-  const workURL='audio/work-funk/work-loop.mp3';
+  const workURL='audio/work-funk/work-loop-mix256.mp3';
   let work,workDecode,workBuffer,workSource,workTicket=0,workPending=false,workUseMedia=false;
   function workTrack(){
     if(work)return work;
@@ -250,7 +255,70 @@ window.makePrologueAudio=({button})=>{
       if(ticket===streamTicket){streamPending=false;stream.dataset.playback='blocked';}
     });
   }
+  // The new story underscores use one media track, with level baked into
+  // the provided master. They never share or automate the speech player.
+  let narrative281Track=null,narrative281Mood='',narrative281Ticket=0,narrative281Pending=false,narrative281Failed=false;
+  // Pre-decode the small, authorized battle excerpt while the sad cue is
+  // still running. This warms media only: it never plays or changes mood.
+  let echo291Warm=null;
+  function preloadEcho291(){
+    if(echo291Warm||narrative281Mood==='echo286'||!configured281('echo286'))return;
+    const track=new Audio();track.preload='auto';track.src=narrative281Sources.echo286;echo291Warm=track;
+    track.load?.();
+  }
+  const narrative281Allowed=()=>configured281(mood)&&!muted&&!away&&!document.hidden&&!document.querySelector?.('dialog[open]');
+  function pauseNarrative281(reset=false){
+    if(!narrative281Track)return;
+    ++narrative281Ticket;narrative281Pending=false;
+    narrative281Track.pause();
+    if(reset){
+      if(narrative281Track.readyState>=1)narrative281Track.currentTime=0;
+      narrative281Track=null;narrative281Mood='';narrative281Failed=false;
+    }
+  }
+  function syncNarrative281(){
+    // Stop the old cue before creating or playing another one, including
+    // tension->piano and exits back to the established BGM modes.
+    if(narrative281Track&&narrative281Mood!==mood)pauseNarrative281(true);
+    if(!narrative281Allowed()){pauseNarrative281(!configured281(mood));return;}
+    if(!narrative281Track){
+      const warm=mood==='echo286'&&echo291Warm&&!echo291Warm.error?echo291Warm:null;
+      if(mood==='echo286')echo291Warm=null;
+      const track=warm||new Audio();track.id='narrative281-bgm';track.hidden=true;track.loop=mood!=='echo286';track.preload='auto';track.volume=1;
+      narrative281Track=track;narrative281Mood=mood;narrative281Failed=false;
+      track.addEventListener?.('error',()=>{if(track===narrative281Track){narrative281Failed=true;pauseNarrative281(false);}});
+      if(!warm)track.src=narrative281Sources[mood];
+    }
+    if(narrative281Failed||narrative281Pending||!narrative281Track.paused||(mood==='echo286'&&narrative281Track.ended))return;
+    const track=narrative281Track,ticket=++narrative281Ticket;
+    narrative281Pending=true;
+    Promise.resolve(track.play()).then(()=>{
+      if(track!==narrative281Track||!narrative281Allowed()||narrative281Mood!==mood)track.pause();
+      if(ticket===narrative281Ticket)narrative281Pending=false;
+    }).catch(()=>{if(ticket===narrative281Ticket)narrative281Pending=false;});
+  }
+  // A late decode/unmute must join the current bar of the cut, not replay
+  // the attack during its fade. Gain is baked into the file (iOS-safe).
+  function alignEcho286(ms){
+    const track=narrative281Track;
+    if(mood!=='echo286'||!narrative281Allowed()||!track||track.readyState<2||track.ended||track.seeking)return;
+    const sec=Math.max(0,Math.min(5.6,ms/1000));
+    if(Math.abs(track.currentTime-sec)>.22)try{track.currentTime=sec;}catch{}
+  }
+  // Opening/closing the existing settings modal pauses only these new
+  // underscores, without restarting the clip or affecting the old BGM routes.
+  if(Object.values(narrative281Sources).some(Boolean)){
+    if(typeof MutationObserver==='function'&&document.body){
+      const settingsObserver=new MutationObserver(records=>{
+        if(records.some(record=>record.target?.tagName==='DIALOG'))syncNarrative281();
+      });
+      settingsObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+    }
+    document.addEventListener?.('close',()=>syncNarrative281(),true);
+    document.addEventListener?.('visibilitychange',()=>syncNarrative281());
+  }
   function musicMood(s,key){
+    if(Object.hasOwn(narrative281Sources,s?.music))return configured281(s.music)?s.music:'';
     if(s?.mode==='work')return 'work';
     if(key==='title')return 'opening';
     // Dialogue and the visual freeze do not reset the stream track.
@@ -261,6 +329,8 @@ window.makePrologueAudio=({button})=>{
   function sync(fadeMorning=false){
     if(away)return;
     badge();
+    // On the way out, silence the new channel before an old track can start.
+    if(narrative281Track&&narrative281Mood!==mood)pauseNarrative281(true);
     if(mood!=='work')syncWork();
     if(mood!=='stream')syncStream();
     if(mood==='battle'&&!muted){const track=bootBattle();if(track.paused)track.play().catch(()=>{});}
@@ -270,6 +340,8 @@ window.makePrologueAudio=({button})=>{
     syncMorning(fadeMorning);
     if(mood==='work')syncWork();
     if(mood==='stream')syncStream();
+    // On the way in, all outgoing old routes have stopped first.
+    syncNarrative281();
     if(muted){cancelDelayedAlarm();if(alarm)alarm.pause();}
   }
   function unlock(){
@@ -308,6 +380,7 @@ window.makePrologueAudio=({button})=>{
     ++playRequest;++morningTicket;++workTicket;++streamTicket;
     mediaPending=morningPending=workPending=streamPending=false;
     for(const track of [opening,battle,commentBattle,morning,work,stream])track?.pause();
+    pauseNarrative281(false);
     // This context only owns the music; the speech context is independent.
     if(openingCtx?.state==='running')openingCtx.suspend?.().catch(()=>{});
     window.qaAudioLog82?.('BGMを一時停止',{mood,position:Math.round(((mood==='stream'?stream:battle)?.currentTime||0)*100)/100,engine:openingCtx?.state||null});
@@ -323,6 +396,7 @@ window.makePrologueAudio=({button})=>{
     if(mood==='opening'){syncOpening();watchOpening();}
     if(mood==='stream')syncStream();
     if(mood==='battle'&&battle?.paused)battle.play().catch(()=>{});
+    if(configured281(mood))syncNarrative281();
     if(openingCtx&&openingCtx.state!=='running'&&openingCtx.state!=='closed'){
       openingCtx.resume().then(()=>{
         if(away){if(openingCtx.state==='running')openingCtx.suspend?.().catch(()=>{});return;}
@@ -332,7 +406,7 @@ window.makePrologueAudio=({button})=>{
       });
     }else sync();
   }
-  return {beginTitle,finishTitle,background,recover,syncCommentBattle,get foleyContext(){return openingCtx;},get muted(){return muted;},apply(s,key){
+  return {beginTitle,finishTitle,background,recover,syncCommentBattle,syncNarrative281,alignEcho286,preloadEcho291,get foleyContext(){return openingCtx;},get muted(){return muted;},apply(s,key){
     cancelDelayedAlarm();
     if(key!=='intro-alarm')stopMorningTail();
     const leavingMorning=mood==='morning';

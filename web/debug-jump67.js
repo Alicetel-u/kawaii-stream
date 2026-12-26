@@ -1,46 +1,46 @@
 /* QA entry points only. The caller owns game state and the isolated save. */
 (() => {
   'use strict';
-  // Newest chapter and latest additions first; keep completed chapters and their branch labels in narrative order.
-  // Each shift has one jump, at its first scene.
-  // Alternate outcomes have explicit labels, not implied sequential steps.
+  // Every target has exactly one home; shortcuts never skip an earlier chapter's
+  // handshake by using its iframe URL. Story links are chapter-local state IDs.
   const destinations=[
-    ['第5章｜ゾンビサバイバル',[[5,'zombie231-preview','ゾンビ戦｜ゲーム開始'],[5,'next-stream245','最終画面｜次回配信待機']]],
-    ['第4章｜タワーブレイク',[[4,'tower243-collapse','世界崩壊｜5章へ'],[4,'tower227-win','破壊ゲーム後｜配信終了'],[4,'tower227-play','タワーブレイク｜ゲーム開始'],[4,'tower227-live','みるくの配信開始'],[4,'room221-3','帰宅後｜パソコンの前へ']]],
-    ['第4章｜バイト',[[4,'work217-1','ごみ収集から工事現場へ｜2連勤']]],
-    ['第3章｜休日',[
-      [3,'holiday182-yui-1','配信後｜ゆいの部屋'],
-      [3,'holiday182-win','レース勝利後｜みるくの配信'],
-      [3,'race182-interstory-3','ステージ3中間ストーリー'],
-      [3,'race182-interstory-2','ステージ2中間ストーリー'],
-      [3,'holiday182-race','コメントレース本戦'],
-      [3,'holiday170-archive','翌朝・配信アーカイブ'],
-      [3,'holiday170-noon','休日の始まり・昼の起床']
+    ['ゲーム・バトル',[
+      [5,'zombie231-preview','ゾンビバトル','防衛戦','zombie'],
+      [4,'tower227-play','タワーブレイク','物理破壊','tower'],
+      [3,'holiday182-race','コメントレース','レース','race'],
+      [2,'cow104-hold','みるく無双','サバイバル','musou'],
+      [1,'c1c-pick-1-start','リノ対決','三択バトル','rino'],
+      [1,'intro-choice','切り抜き炎上','三択バトル','opening']
     ]],
-    ['第2章｜バイトから就寝まで',[
-      [2,'x2-job-entry','バイト2｜ホテル清掃の最初'],
-      [2,'c2-start','配信開始・事件の前'],
-      [2,'cow104-hold','言い訳バトル本戦'],
-      [2,'cow121-signoff','鎮火後・配信終了の挨拶']
+    // Top-level entry points only. All intermediate story IDs remain intact
+    // in the novel graph and save migration; this is just the visible index.
+    ['最新のストーリー',[
+      [5,'uncle289-bonus','おじさんの休日・ボーナス'],
+      [5,'uncle289-dawn','休日翌朝・配信アーカイブ'],
+      [5,'uncle280-black','おじさん視点・配信の真相'],
+      [5,'uncle282-live-before','おじさん視点・声の流出'],
+      [5,'reveal282-yui-shout','ゆいの告白・配信の引き継ぎ'],
+      [5,'reveal264-morning','最初のペナルティ'],
+      [5,'dm263-prelude','ゆいの過去・最初のDM']
     ]],
-    ['第1章｜バイトとリノ戦',[
-      [1,'day-setup','バイト1｜倉庫の最初'],
-      [1,'c1-live-entry','コラボ配信の準備'],
-      [1,'c1c-opening-1','リノ戦・配信開始'],
-      [1,'c1c-pick-1-start','第1ラウンド・三択'],
-      [1,'h62-pressure-b','第2ラウンド・スパチャ'],
-      [1,'h62-vote-intro-bb','第3ラウンド・投票の導入'],
-      [1,'c1-yui-room-2-a','勝利後｜スパチャを全部読む'],
-      [1,'c1-yui-room-2-b','勝利後｜コラボの企画費'],
-      [1,'c1-yui-room-2-c','勝利後｜舌打ちが投げキッスに'],
-      [1,'h79-rino-gameover','敗北時｜リノ戦 GAME OVER']
+    ['第5章｜崩壊のあと',[
+      [5,'zloop262-grief-1','ゾンビ戦のあと'],[5,'next-stream289','次回配信待機']
     ]],
-    ['プロローグ',[
-      [1,'hello','冒頭・配信炎上'],
-      [1,'intro-choice','炎上中の三択'],
-      [1,'intro-wake','朝、ゆいが目を覚ます'],
-      [1,'morning-invite','スマホにコラボの誘い'],
-      [1,'intro-coffee','返信後・コーヒー']
+    ['第4章｜二連勤と配信',[
+      [4,'work217-1','バイト開始'],[4,'work219-return','帰宅・おじさん'],
+      [4,'tower227-live','配信開始'],[4,'tower243-collapse','世界崩壊']
+    ]],
+    ['第3章｜ゆいの休日とレース',[
+      [3,'holiday170-noon','日常開始・休日'],[3,'holiday178-night','配信開始']
+    ]],
+    ['第2章｜ホテル清掃と声の流出',[
+      [2,'x2-job-entry','バイト開始'],[2,'c2-start','配信開始']
+    ]],
+    ['第1章｜倉庫バイトとリノ',[
+      [1,'day-setup','バイト開始'],[1,'c1-live-entry','配信開始・コラボ']
+    ]],
+    ['序章｜切り抜き炎上の朝',[
+      [1,'hello','冒頭の配信'],[1,'intro-wake','日常開始・起床']
     ]]
   ];
   const allowedHost=host=>['127.0.0.1','localhost','kawaii-stream-qa.festivedrift128.chatgpt.site','miruku-qa.festivedrift128.chatgpt.site'].includes(host);
@@ -81,33 +81,52 @@
       'aria-haspopup':'dialog','aria-controls':'debug-jump-panel'});
     const dialog=elem('dialog',{id:'debug-jump-panel','aria-labelledby':'debug-jump-heading'});
     const head=elem('header',{class:'debug-jump-header'});
-    const heading=elem('h2',{id:'debug-jump-heading'});
-    const titleText=elem('span',{},'デバッグジャンプ');
-    const titleArt=elem('img',{src:'battle-assets/debug-jump-title165.webp',alt:'','aria-hidden':'true',width:'840',height:'224',draggable:'false'});
-    const artReady=()=>{if(titleArt.naturalWidth)heading.setAttribute('data-art-ready','');};
-    titleArt.addEventListener('load',artReady,{once:true});
-    if(titleArt.complete)artReady();
-    heading.append(titleText,titleArt);
-    const dismiss=elem('button',{class:'debug-jump-dismiss',type:'button',autofocus:'','aria-label':'閉じる'},'✕');
-    head.append(heading,dismiss);
+    const heading=elem('h2',{id:'debug-jump-heading'},'デバッグジャンプ');
+    const headingStack=elem('div',{class:'dj259-headtype'});headingStack.append(elem('small',{'aria-hidden':'true'},'配信スタジオ ／ 確認用'),heading);
+    const dismiss=elem('button',{class:'debug-jump-dismiss',type:'button',autofocus:'','aria-label':'閉じる'},'×');
+    head.append(headingStack,dismiss);
     const list=elem('div',{class:'debug-jump-list'});
-    for(const [label,items] of destinations){
-      const shown=items.filter(([number,key])=>canJump(number,key));
-      if(!shown.length)continue;
-      const group=elem('div',{class:'debug-jump-group'});
-      if(label.startsWith('第5章'))group.setAttribute('data-featured','');
-      group.append(elem('h3',{},label));
+    let library,artPending=[];const chapterGroups=[];
+    for(const [idx,[label,items]] of destinations.entries()){
+      const shown=items.filter(([n,k])=>canJump(n,k));if(!shown.length)continue;
+      if(idx>=2&&!library){library=elem('div',{class:'dj259-library'});library.append(elem('h3',{},'章から探す'));list.append(library);}
+      const group=elem(idx>=2?'details':'div',{class:'dj259-group','data-kind':['games','recent'][idx]||'chapter'});
       const options=elem('div',{class:'debug-jump-options'});
-      for(const [number,key,label] of shown){
-        const choice=elem('button',{type:'button','data-debug-key':key},label);
+      if(idx<2){
+        const bar=elem('div',{class:'dj259-section-head'});bar.append(elem('h3',{},label),elem('small',{},idx===0?'直接プレイ':'第5章 ／ 世界崩壊後'));group.append(bar);
+      }else{
+        const [ch,name]=label.split('｜');
+        const summary=elem('summary',{});summary.append(elem('small',{},ch),elem('strong',{},name),elem('i',{'aria-hidden':'true'}));group.append(summary);
+        chapterGroups.push(group);
+        // Keep the list compact even after exploring more than one chapter.
+        group.addEventListener('toggle',()=>{
+          if(!group.open)return;
+          for(const sibling of chapterGroups)if(sibling!==group)sibling.open=false;
+          if(dialog.open)group.scrollIntoView?.({block:'nearest',inline:'nearest'});
+        });
+      }
+      for(const [i,[n,k,caption,genre,art]] of shown.entries()){
+        const choice=elem('button',{type:'button','data-debug-key':k,'aria-label':caption});
+        if(art){
+          const img=elem('img',{alt:'',width:'52',height:'56',decoding:'async',draggable:'false'});
+          artPending.push([img,art==='zombie'?'debug-art273/zombie.png?v=273':'debug-art259/'+art+'.png']);const stamp=elem('span',{class:'dj259-thumb','aria-hidden':'true'});stamp.append(img);
+          const copy=elem('span',{class:'dj259-copy'});copy.append(elem('small',{},(art==='opening'?'序章':'第'+n+'章')+' ／ '+genre),elem('strong',{},caption));choice.append(stamp,copy);
+        }else{
+          if(idx===1)choice.append(elem('b',{'aria-hidden':'true'},String(i+1).padStart(2,'0')));
+          choice.append(elem('span',{},caption),elem('i',{'aria-hidden':'true'}));
+        }
         choice.addEventListener('click',()=>{
-          if(title.hidden||title.inert||!dialog.open||!canJump(number,key))return;
-          close();
-          if(onJump(number,key)!==false)setActive(true);
+          if(title.hidden||title.inert||!dialog.open||!canJump(n,k))return;
+          close();if(onJump(n,k)!==false)setActive(true);
         });
         options.append(choice);
       }
-      group.append(options);list.append(group);
+      group.append(options);(idx>=2?library:list).append(group);
+    }
+    function openMenu(){
+      for(const [img,url] of artPending)img.setAttribute('src',url);artPending=[];
+      for(const group of chapterGroups)group.open=false;
+      dialog.showModal();list.scrollTop=0;
     }
     dialog.append(head,list);
     let settings;
@@ -173,7 +192,7 @@
     });
     corner.addEventListener('click',()=>{
       if(title.hidden||title.inert||dialog.open){count(null);return;}
-      if(count(clock())){list.scrollTop=0;dialog.showModal();}
+      if(count(clock()))openMenu();
     });
     dismiss.addEventListener('click',close);
     dialog.addEventListener('cancel',()=>count(null));

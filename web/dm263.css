@@ -1,0 +1,165 @@
+/* The quiet past uses the project's existing original DM panel, not an
+   unrelated web toast/card. Text is rendered live for readable Japanese. */
+#game #scene[data-dm263="message"] #scene-layout #dialogue{
+ position:absolute;inset:max(40px,calc(env(safe-area-inset-top) + 26px)) 2.25% auto;
+ width:95.5%;max-width:550px;height:clamp(124px,24vh,186px);min-height:0;max-height:none;
+ margin:0 auto;padding:0;border:0;border-radius:0;box-shadow:none;clip-path:none;transform:none;scale:1;
+ background:none;isolation:isolate;filter:none;animation:dm263-message-in .35s ease-out both;
+}
+#game #scene[data-dm263="message"] #scene-layout #dialogue::before{
+ content:"";position:absolute;inset:0;border:0;border-image:none;
+ background:url("battle-assets/arashi-dm.webp") center / 100% 100% no-repeat;z-index:-1;pointer-events:none;
+}
+#game #scene[data-dm263="message"] #scene-layout #dialogue::after{content:none}
+#game #scene[data-dm263="message"] #scene-layout #words{
+ position:absolute;left:17%;right:5%;top:50%;bottom:auto;transform:translateY(-50%);
+ font-size:clamp(14px,4.28vw,22px);line-height:1.59;font-weight:700;letter-spacing:0;
+ text-align:left;white-space:pre-line;color:#fff5e8;text-shadow:0 1px 1px #000;
+}
+#game #scene[data-dm263="message"] #dialogue :is(#speaker,#advance,#advance-milk){display:none!important}
+@keyframes dm263-message-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+/* Rev276: an ominous but restrained received-notice motion. The panel
+   remains the adopted original artwork. No extra toast or decorative UI. */
+#game #scene[data-dm276-arrival="pending"] #scene-layout #dialogue{
+ opacity:0;pointer-events:none;animation:none;
+}
+#game #scene[data-dm276-arrival="present"] #scene-layout #dialogue{
+ animation:dm276-notice 1.2s cubic-bezier(.21,.8,.3,1) both;
+}
+@keyframes dm276-notice{
+ 0%{opacity:0;translate:0 -9px;filter:drop-shadow(0 0 0 transparent)}
+ 15%{opacity:1;translate:0 0;filter:drop-shadow(0 1px 8px #7a304b99)}
+ 18%{translate:-2px 0}
+ 22%{translate:2px 0}
+ 26%,100%{translate:0 0}
+ 100%{opacity:1;filter:drop-shadow(0 0 0 transparent)}
+}
+@media(prefers-reduced-motion:reduce){
+ #game #scene[data-dm276-arrival="present"] #scene-layout #dialogue{animation:none}
+}
+/* Brief black retrospective card; use the already-installed Japanese dialogue
+   font and typographic restraint instead of adding another ornate frame. */
+#scene:is([data-dm263="prelude"],[data-dm263="narration"]){background:#050409}
+#scene:is([data-dm263="prelude"],[data-dm263="narration"]) :is(#scene-art,.stream-frame,#live-ui,.performance,#performance){visibility:hidden}
+#game #scene:is([data-dm263="prelude"],[data-dm263="narration"]) #scene-layout #dialogue{
+ position:absolute;left:7%;right:7%;top:50%;bottom:auto;transform:translateY(-50%);
+ width:86%;height:auto;min-height:0;padding:0;margin:0 auto;box-shadow:none;border:0;border-radius:0;
+ background:none;filter:none;clip-path:none;scale:1;animation:dm263-past-in .5s ease-out both;
+}
+#game #scene:is([data-dm263="prelude"],[data-dm263="narration"]) #scene-layout #dialogue::before,
+#game #scene:is([data-dm263="prelude"],[data-dm263="narration"]) #scene-layout #dialogue::after{content:none}
+#game #scene:is([data-dm263="prelude"],[data-dm263="narration"]) #scene-layout #words{
+ position:static;display:block;white-space:pre-line;text-align:center;transform:none;
+ color:#f5eee7;text-shadow:0 1px 3px #000;font-size:clamp(20px,5.5vw,29px);line-height:1.9;letter-spacing:.05em;
+}
+#game #scene:is([data-dm263="prelude"],[data-dm263="narration"]) #dialogue :is(#speaker,#advance,#advance-milk){display:none!important}
+@keyframes dm263-past-in{from{opacity:0}to{opacity:1}}
+/* The final sleep picture is a quiet beat in the same full-screen aspect ratio. */
+#scene[data-dm263="sleep"] #scene-art{animation:dm263-past-in 1s ease-out both}
+#scene[data-dm263="sleep"] :is(#dialogue,#live-ui,.stream-frame,#performance){display:none}
+@media(prefers-reduced-motion:reduce){
+ #game #scene:is([data-dm263="prelude"],[data-dm263="narration"],[data-dm263="message"]) #scene-layout #dialogue,
+ #scene[data-dm263="sleep"] #scene-art{animation:none}
+}
+
+/* Keep the established streamer-frame and comments legible together. */
+#game #scene[data-dm263="live"] #live-ui #comments{
+ top:auto;bottom:calc(var(--dialogue-h,274px) + var(--dialogue-bottom,21px) + 9px);
+ max-width:88%;height:auto;overflow:visible;
+}
+#game #scene[data-reveal264="condition"] #scene-layout #dialogue::after{
+ content:"未読";position:absolute;top:7%;right:9%;font-size:12px;line-height:1.3;font-weight:800;
+ color:#ffe0bc;background:#54202c;padding:2px 7px;border:1px solid #ecab77;letter-spacing:.06em;
+}
+#game #scene[data-reveal264="penalty-notice"] #scene-layout #words{
+ color:#ffe1cc;text-align:center;font-size:clamp(23px,7.1vw,31px);font-weight:800;letter-spacing:.12em;
+ text-shadow:0 1px 2px #541018;
+}
+#scene[data-dm263="montage"] #scene-art{animation:dm263-past-in .3s ease-out both}
+@media(prefers-reduced-motion:reduce){#scene[data-dm263="montage"] #scene-art{animation:none}}
+/* Four provisional CGs contain an empty painted dialogue box. Mask only the
+   baked-in lower 21% while keeping the PNG master intact. The player's actual
+   shared gold/navy dialogue frame remains the sole readable frame. */
+#game #scene:is([data-reveal264="scream"],[data-reveal264="rush"],[data-reveal264="recognize"],[data-reveal264="seen"],[data-reveal264="offer"],[data-reveal264="confused"],[data-reveal264="silence"],[data-reveal264="afraid"],[data-reveal264="entrust"],[data-reveal264="question"],[data-reveal264="decide"]){
+ background:#100d1c;--morning-width:min(97.5%,550px);
+}
+#game #scene:is([data-reveal264="scream"],[data-reveal264="rush"],[data-reveal264="recognize"],[data-reveal264="seen"],[data-reveal264="offer"],[data-reveal264="confused"],[data-reveal264="silence"],[data-reveal264="afraid"],[data-reveal264="entrust"],[data-reveal264="question"],[data-reveal264="decide"]) #scene-art{
+ object-position:center;clip-path:inset(0 0 21.2% 0);
+}
+#game #scene:is([data-reveal264="scream"],[data-reveal264="rush"],[data-reveal264="recognize"],[data-reveal264="seen"],[data-reveal264="offer"],[data-reveal264="confused"],[data-reveal264="afraid"],[data-reveal264="entrust"],[data-reveal264="question"],[data-reveal264="decide"]) #scene-layout #dialogue{
+ inset:auto 0 max(4px,env(safe-area-inset-bottom));height:clamp(142px,22vh,194px);width:var(--morning-width);
+}
+#game #scene:is([data-reveal264="scream"],[data-reveal264="rush"],[data-reveal264="recognize"],[data-reveal264="seen"],[data-reveal264="offer"],[data-reveal264="confused"],[data-reveal264="afraid"],[data-reveal264="entrust"],[data-reveal264="question"],[data-reveal264="decide"]) #scene-layout #words{
+ top:26%;left:8.5%;right:8.5%;font-size:clamp(16px,4.8vw,21px);line-height:1.45;
+}
+
+/* Rev290: small, in-world received-message card. Natural body height,
+   restrained high-contrast ink, a single label, and room for the character. */
+#dm288-header[hidden]{display:none!important}
+#game #scene[data-dm288-type] #scene-layout #dialogue{
+ --dm288-accent:#e9a1ba;--dm288-edge:#97637b;
+ position:absolute;inset:max(53px,calc(env(safe-area-inset-top) + 40px)) 0 auto;
+ width:84%;max-width:460px;height:auto;min-height:88px;max-height:none;aspect-ratio:auto;
+ box-sizing:border-box;margin:0 auto;padding:10px 13px 11px;
+ display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;
+ border:1px solid var(--dm288-edge);border-radius:5px 8px 5px 5px;
+ background:linear-gradient(124deg,#241b2c 0%,#15131f 65%,#1b1420 100%);
+ box-shadow:0 5px 16px #09051185,inset 0 1px #ffdef31c;
+ clip-path:none;overflow:hidden;transform:none;scale:1;filter:none;
+}
+#game #scene[data-dm288-type][data-dm288-lines=multi] #scene-layout #dialogue{
+ min-height:110px;
+}
+#game #scene[data-dm288-type=danger] #scene-layout #dialogue{
+ --dm288-accent:#ff9083;--dm288-edge:#b65a62;background:linear-gradient(115deg,#31161f,#1b111a 72%);
+}
+#game #scene[data-dm288-type] #scene-layout #dialogue::before{
+ background:none;z-index:-1;inset:0;border:none;box-shadow:none;
+}
+#game #scene[data-dm288-type] #scene-layout #dialogue::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border:0;opacity:0;
+ background:linear-gradient(100deg,transparent 20%,#ffb9d41f 50%,transparent 80%);z-index:2;
+ transform:translateX(-110%);clip-path:inset(0);
+}
+#dm288-header{
+ position:static;display:grid;grid-template-columns:23px minmax(0,1fr) 6px;align-items:center;gap:7px;
+ width:100%;height:auto;min-height:22px;box-sizing:border-box;
+ pointer-events:none;padding:0 0 5px;border-bottom:1px solid #e9a1ba2d;
+ text-align:left;color:#f7eaf0;
+}
+#dm288-header .dm288-envelope{width:21px;height:18px;fill:none;stroke:var(--dm288-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:none}
+#dm288-header b{display:block;font:700 11.5px/1.2 system-ui,"Hiragino Sans",sans-serif;letter-spacing:.09em;color:var(--dm288-accent)}
+#dm288-header .dm288-unread{width:6px;height:6px;border-radius:50%;background:var(--dm288-accent);box-shadow:0 0 5px #ff9bb04d}
+#game #scene[data-dm288-type] #scene-layout #words{
+ position:static;inset:auto;width:100%;max-width:none;margin:0;transform:none;display:block;
+ font:650 clamp(14px,3.95vw,17px)/1.43 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;
+ letter-spacing:.015em;white-space:pre-line;overflow-wrap:anywhere;line-break:strict;text-align:left;
+ color:#fff6ef;text-shadow:0 1px 2px #06040b8c;
+}
+#game #scene[data-dm288-type=danger] #scene-layout #words{
+ color:#ffe4de;text-align:center;font-size:clamp(19px,5.45vw,24px);font-weight:800;letter-spacing:.09em;
+}
+#game #scene[data-dm288-type][data-dm276-arrival=pending] #scene-layout #dialogue{opacity:0;pointer-events:none;animation:none}
+#game #scene[data-dm288-type][data-dm276-arrival=present] #scene-layout #dialogue{animation:dm288-receive .58s cubic-bezier(.22,.81,.32,1) both}
+#game #scene[data-dm288-type][data-dm276-arrival=present] #scene-layout #dialogue::after{animation:dm288-scan .65s .10s ease-out both}
+#scene[data-dm288-type][data-dm276-arrival=present] .dm288-envelope{animation:dm288-envelope .62s .12s both}
+#scene[data-dm288-type][data-dm276-arrival=present] .dm288-unread{animation:dm288-unread .76s .17s ease-out both}
+#scene[data-dm288-motion=paused] :is(#dialogue,.dm288-envelope,.dm288-unread,.cut284-clause),#scene[data-dm288-motion=paused] #dialogue::after{animation-play-state:paused!important}
+@keyframes dm288-receive{
+ 0%{opacity:0;translate:0 -32px;scale:.91;filter:brightness(1.65)}
+ 48%{opacity:1;translate:0 3px;scale:1.022;filter:brightness(1.23)}
+ 73%{translate:0 -1px;scale:.998;filter:brightness(1.04)}
+ 100%{opacity:1;translate:0 0;scale:1;filter:brightness(1)}
+}
+@keyframes dm288-scan{0%{opacity:0;transform:translateX(-110%)}22%{opacity:.72}100%{opacity:0;transform:translateX(110%)}}
+@keyframes dm288-envelope{0%{opacity:0;transform:translateY(-4px) scale(.68)}32%{opacity:1;transform:scale(1.15)}60%{transform:rotate(-7deg) scale(1)}80%{transform:rotate(4deg)}100%{transform:none;opacity:1}}
+@keyframes dm288-unread{0%,100%{scale:1}38%{scale:1.8}72%{scale:.86}}
+@media(prefers-reduced-motion:reduce){
+ #game #scene[data-dm288-type] :is(#dialogue,.dm288-envelope,.dm288-unread),#game #scene[data-dm288-type] #dialogue::after{animation:none!important}
+}
+/* Even compact landscape wrappers keep the card above the face and
+   retain fluid content height; no viewport-height artwork scaling. */
+@media(max-height:480px) and (orientation:landscape){
+ #game #scene[data-dm288-type] #scene-layout #dialogue{inset:44px 0 auto;max-width:420px;padding:8px 12px 10px;min-height:82px}
+ #game #scene[data-dm288-type][data-dm288-lines=multi] #scene-layout #dialogue{min-height:103px}
+}

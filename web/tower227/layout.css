@@ -2,3 +2,6 @@
 #game:has(#tower227) #qa-settings{z-index:68}#tower227{--tower-safe:env(safe-area-inset-top,0px);-webkit-tap-highlight-color:transparent}
 
 @font-face{font-family:TowerMilk228;src:url(art228/tower-font.woff) format("woff");font-weight:900;font-style:normal;font-display:swap}
+
+#tower227 .tower254-loading{position:absolute;inset:0;display:grid;place-content:center;color:#fff2db;background:#160916cc;font:900 24px TowerMilk228,"Arial Black",sans-serif;letter-spacing:.04em;pointer-events:none}
+#tower227 .tower254-loading[hidden]{display:none}

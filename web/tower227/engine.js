@@ -4,6 +4,80 @@
 const W=390, STEP=1000/120, NAMES=['JEWEL PALACE','IRON FOUNDRY','CROWN FORTRESS','FALLING VAULT','HEART CITADEL'], JP=['宝石の宮殿','鋼鉄の炉','空中王冠要塞','天空大崩落','終極ハート城'], BUDGET=[[10,11],[11,12],[11,12],[10,11],[11,12]], LIMIT=43;
 const MAT={glass:{hp:2,density:.0017,hard:.36},steel:{hp:4,density:.0048,hard:.56},stone:{hp:3,density:.0035,hard:.48},crown:{hp:12,density:.0055,hard:.48},orb:{hp:10,density:.0065,hard:.54}};
 let id=0;const clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
+// The same art coordinates drive both the controller and its fingertip.
+const BODY247={width:210,bodyX:.51,bodyY:.84,tipX:.976,tipY:.254,aspect:1122/1402};
+// Drag toward either side to turn immediately after a small directional dead zone;
+ // hold the current orientation for vertical motion or touch jitter.
+function facing248(x){
+ let flip=x>W/2,peak=x;
+ return{get flip(){return flip;},update(x){
+  if(flip){peak=Math.min(peak,x);if(x-peak>=8){flip=false;peak=x;}}
+  else{peak=Math.max(peak,x);if(peak-x>=8){flip=true;peak=x;}}
+  return flip;
+ }};
+}
+function bodyAim247(x,y,H,flip=x>W/2){
+ const b=BODY247,w=b.width,h=w*b.aspect,sign=flip?-1:1;
+ const dx=sign*w*(b.tipX-b.bodyX),dy=h*(b.tipY-b.bodyY);
+ const tx=clamp(x+dx,3,W-3),ty=clamp(y+dy,100,H*.805-2);
+ return{x:tx,y:ty,pose:{flip,width:w,bodyX:tx-dx,bodyY:ty-dy}};
+}
+
+
+// Stable thumb aiming: the target is directly above the grip, independent of
+// sprite facing. Rotate the existing art around its exact fingertip so the
+// lower-body grip stays beneath the touch instead of shifting it sideways.
+const BODY249={...BODY247,bodyX:.74};
+function bodyAim249(x,y,H,flip=x>W/2){
+ const b=BODY249,w=b.width,h=w*b.aspect,sign=flip?-1:1;
+ const dx=w*(b.tipX-b.bodyX),dy=h*(b.bodyY-b.tipY),rise=Math.hypot(dx,dy);
+ const tx=clamp(x,3,W-3),ty=clamp(y-rise,100,H*.805-2);
+ return{x:tx,y:ty,pose:{flip,width:w,angle:-sign*Math.atan2(dx,dy),bodyX:tx,bodyY:ty+rise}};
+}
+
+
+// Hold the far end of the outermost drill curl of the approved action art.
+// Hair and fingertip are fixed points of the original, upright sprite.
+const HAIR250={...BODY247,hairX:.104,hairY:.932};
+function hairAim250(x,y,H,flip=x>W/2){
+ const b=HAIR250,w=b.width,h=w*b.aspect,sign=flip?-1:1;
+ const dx=sign*w*(b.tipX-b.hairX),dy=h*(b.tipY-b.hairY);
+ const tx=clamp(x+dx,3,W-3),ty=clamp(y+dy,100,H*.805-2);
+ return{x:tx,y:ty,pose:{flip,width:w,angle:0,bodyX:tx-dx,bodyY:ty-dy}};
+}
+
+// A smaller upright sticker leaves the actual touch below the outer curl.
+// Mouse keeps the hair grip; touch puts it outside the art with a clear gap.
+const HAIR252={...HAIR250,width:HAIR250.width*.85};
+function hairAim252(x,y,H,flip=x>W/2,pointerType='mouse'){
+ const b=HAIR252,w=b.width,h=w*b.aspect,sign=flip?-1:1;
+ const dx=sign*w*(b.tipX-b.hairX),dy=h*(b.tipY-b.hairY);
+ const rise=-dy;
+ // Keep even the bottom-most breakable support reachable on short screens.
+ const gap=pointerType==='touch'?Math.min(38,Math.max(0,H-H*.805-rise+1)):0;
+ const tx=clamp(x+dx,3,W-3),ty=clamp(y+dy-gap,100,H*.805-2);
+ return{x:tx,y:ty,pose:{flip,width:w,angle:0,bodyX:tx-dx,bodyY:ty-dy,touchGap:gap}};
+}
+
+// Direct independent aiming. No horizontal sprite or hair-grip transform.
+function facing253(x){
+ let flip=x<W/2;
+ return{get flip(){return flip;},update(x){
+  if(x<180)flip=true;else if(x>210)flip=false;
+  return flip;
+ }};
+}
+function directAim253(x,y,H,flip=x<W/2,pointerType='mouse'){
+ const touch=pointerType==='touch',b=HAIR252;
+ // The offset is vertical only. Leave sufficient space below the artwork
+ // for a physical thumb, and keep the bottom of the tower reachable.
+ const gap=touch?Math.min(136,H-H*.805-4):0;
+ const width=touch?Math.min(b.width,(gap-30)/(b.aspect*(1-b.tipY))):b.width;
+ const tx=clamp(x,3,W-3),ty=clamp(y-gap,100,H*.805-2);
+ const dx=(flip?-1:1)*width*(b.tipX-b.hairX),dy=width*b.aspect*(b.tipY-b.hairY);
+ return{x:tx,y:ty,pose:{flip,width,angle:0,bodyX:tx-dx,bodyY:ty-dy,touchGap:gap,pointerType,touchX:x,touchY:y}};
+}
+
 function build(stage,H,section=0){
  const e=M.Engine.create({enableSleeping:true,positionIterations:12,velocityIterations:10,constraintIterations:4});e.gravity.y=1.26;
  const floor=H*.805,base=floor-7,items=[],defs=[],maxH=(section?[387,418,422,430,446]:[367,386,423,435,445])[stage],sy=clamp((floor-103)/maxH,.82,1.52);
@@ -38,7 +112,7 @@ function build(stage,H,section=0){
   pair('steelColumn',247,0,34,101,94);beam('armor',247,101,236,30);
   pair('stone',247,131,68,54,72);beam('steelBeam',247,185,226,30);
   pair('steelColumn',247,215,30,78,67);beam('armor',247,293,187,26);
-  obj('orb',247,319,105,68,true,4);
+  obj('crown',247,319,105,68,true,4);
   obj('gem',115,0,27,45);obj('stone',374,0,26,42);
  }else if(section===0&&stage===2){
   // The final crown bridge: two independent pillars, glass fuse supports, a massive crown above.
@@ -69,7 +143,7 @@ function build(stage,H,section=0){
   pair('steelColumn',195,237,31,94,99);pair('column',195,237,27,94,38);
   beam('steelBeam',195,331,282,28);
   obj('orb',90,359,80,64,true,9);obj('orb',300,359,80,64,true,9);
-  obj('gem',195,359,72,56);
+  obj('crown',195,359,87,56,true,4);
  }else if(stage===2){
   // Last vault: four massive load-bearing pillars, golden double beams and the ultimate crown.
   pair('steelColumn',195,0,37,104,143);pair('column',195,0,28,104,59);
@@ -120,16 +194,18 @@ function build(stage,H,section=0){
  // Use true world coordinates and pre-settle so static/no-input levels never start falling accidentally.
  for(let i=0;i<210;i++)M.Engine.update(e,STEP);
  for(let a of items){a.start={...a.b.position};M.Sleeping.set(a.b,true);}
- return{e,floor,H,items,overhead,total:items.reduce((n,a)=>n+a.weight,0),cores:items.filter(a=>a.core),defs,staticFloor};
+ const heart=items.find(a=>a.kind==='crown');if(heart)heart.heart255=true;
+ return{e,floor,H,items,overhead,heart,total:items.reduce((n,a)=>n+a.weight,0),cores:items.filter(a=>a.core),defs,staticFloor};
 }
 function make(H=744,emit=()=>{}){
  H=clamp(H,640,980);
  let world=build(0,H),acc=0,nextShot=0,hold=null,queued=[],pending=[],blasts=[],nextId=0,prevVel=new Map(),lastHit=-99,lastBreakPos=null;
- const s={stage:0,section:0,ammo:BUDGET[0][0],ammoMax:BUDGET[0][0],emptyAt:null,dropAt:null,dropped:0,phase:'play',t:0,stageT:0,phaseT:0,shots:0,hits:0,misses:0,broken:0,fallBroken:0,directBroken:0,cores:0,brokenWeight:0,combo:0,peak:0,comboT:0,score:0,bullets:[],hitStop:0,aim:null,feedback:'',feedbackT:0,maxAngle:0,showIntro:true,lastShot:-99,elapsed:0,stageShots:0,stageHits:0,finishing:false,finishWave:null,finishBroken:0,ejected:0,finishStarts:0,charge:null,chargedShots:0,bombs:0,bombBroken:0,blastHits:0};
+ const s={stage:0,section:0,ammo:BUDGET[0][0],ammoMax:BUDGET[0][0],emptyAt:null,dropAt:null,dropped:0,phase:'play',t:0,stageT:0,phaseT:0,shots:0,hits:0,misses:0,broken:0,fallBroken:0,directBroken:0,cores:0,brokenWeight:0,combo:0,peak:0,comboT:0,score:0,bullets:[],hitStop:0,aim:null,feedback:'',feedbackT:0,maxAngle:0,showIntro:true,lastShot:-99,elapsed:0,stageShots:0,stageHits:0,finishing:false,finishWave:null,finishBroken:0,ejected:0,finishStarts:0,heartCrashes:0,heartCrashAt:null,charge:null,chargedShots:0,bombs:0,bombBroken:0,blastHits:0};
  const origin=()=>{const h=clamp(H*.26,174,216);return{x:h*.86-7,y:H-h*.75-7};};
  function event(k,d={}){emit(k,{...d,t:s.t,stage:s.stage,combo:s.combo});}
  function dmg(a,v,cause,x,y,fx=0,fy=0){
   if(!a||a.dead||v<=0)return false;
+  if(a.heart255&&cause!=='heart-crash'&&cause!=='finish-wave'){a.touched=true;a.impact=s.t;return false;}
   a.touched=true;a.hp-=v;a.impact=s.t;a.damageAt=s.t;
   if(a.hp<=.001){pending.push({a,cause,x,y,fx,fy});return true;}
   event('hit',{kind:a.kind,mat:a.mat,x,y,hp:a.hp,maxHp:a.maxHp,force:Math.hypot(fx,fy),cause,id:a.id});return false;
@@ -192,7 +268,7 @@ function make(H=744,emit=()=>{}){
  }
  function attach(){M.Events.on(world.e,'collisionStart',onCollide);}
  attach();
- function shot(x,y,charge=0){
+ function shot(x,y,charge=0,pose=null){
   if(s.phase!=='play'||s.finishing||s.ammo<=0||s.t+1e-5<nextShot)return false;
   s.ammo--;if(s.ammo===0){s.emptyAt=s.t;event('ammoEmpty');}
   nextShot=s.t+(charge>0?.34:.245);s.showIntro=false;s.shots++;if(charge>0)s.chargedShots++;s.stageShots++;s.lastShot=s.t;
@@ -206,7 +282,7 @@ function make(H=744,emit=()=>{}){
    target={a:target,lx,ly};
   }
   const v=2460+charge*920,bullet={id:++nextId,charge,x:p.x,y:p.y,px:p.x,py:p.y,ox:p.x,oy:p.y,tx,ty,v,age:0,target,trail:[],seen:new Set(),ttl:.46};
-  s.bullets.push(bullet);s.aim={x,y,t:s.t};event('fire',{x:p.x,y:p.y,tx,ty,charge});return true;
+  s.bullets.push(bullet);s.aim={x,y,t:s.t,pose};event('fire',{x:p.x,y:p.y,tx,ty,charge});return true;
  }
  function pick(x,y){
   const avail=world.items.filter(a=>!a.dead&&!a.hidden);
@@ -247,7 +323,7 @@ function make(H=744,emit=()=>{}){
    // Ball of magic penetrates intervening material weakly and strikes chosen target hard.
    for(let {a,t} of crossings){
     let strong=!q.target||q.target.a===a;let x=q.x+(nx-q.x)*t,y=q.y+(ny-q.y)*t;
-    q.seen.add(a.id);impact(a,x,y,ux,uy,strong,strong?q.charge:0);
+    q.seen.add(a.id);if(strong&&q.target?.a===a){x=q.tx;y=q.ty;}impact(a,x,y,ux,uy,strong,strong?q.charge:0);
     if(strong){q.dead=true;nx=x;ny=y;break;}
    }
    q.trail.push({x:q.x,y:q.y});if(q.trail.length>7)q.trail.shift();q.x=nx;q.y=ny;
@@ -261,9 +337,18 @@ function make(H=744,emit=()=>{}){
   s.bullets=s.bullets.filter(q=>!q.dead);
  }
 
+ function heartCrash255(a){
+  if(s.heartCrashAt!==null||a.dead||!s.stageShots)return;
+  const b=a.b,x=clamp(b.position.x,24,W-24),y=world.floor-8;
+  s.heartCrashAt=s.t;s.heartCrashX=x;s.heartCrashes++;
+  event('heartCrash',{x,y,physicalX:b.position.x,physicalY:b.position.y,id:a.id,r:240});
+  s.hitStop=Math.max(s.hitStop,.13);
+  dmg(a,a.hp+1,'heart-crash',x,y,0,-10);drain();
+  if(world.overhead.length>s.dropped)s.dropAt=s.t;
+ }
  function startFinish(){
   if(s.finishing)return;
-  let p=lastBreakPos||{x:195,y:world.floor*.58};
+  let p=s.heartCrashAt!==null?{x:s.heartCrashX||195,y:world.floor-8}:lastBreakPos||{x:195,y:world.floor*.58};
   s.finishing=true;s.finishStarts++;s.finishWave={x:p.x,y:p.y,t:s.t,radius:18,speed:1800,allAt:null};
   event('finishStart',{x:p.x,y:p.y,remaining:world.items.filter(a=>!a.dead).length,speed:s.finishWave.speed});
  }
@@ -295,19 +380,29 @@ function make(H=744,emit=()=>{}){
   if(s.stage===NAMES.length-1&&s.section===1){s.phase='won';s.phaseT=0;s.bullets=[];event('victory',{score:s.score});return;}
   s.phase='transition';s.phaseT=0;s.bullets=[];event('stage',{next:s.section===0?s.stage:s.stage+1,inner:s.section===0});
  }
+ // Polygon clip to the playable viewport: rotated corners can have a large AABB
+ // even when virtually none of the actual rigid body is visible.
+ function visibleArea246(b){
+  let poly=b.vertices.map(v=>({x:v.x,y:v.y}));
+  const boundaries=[['x',0,1],['x',W,-1],['y',100,1],['y',world.floor,-1]];
+  for(const [k,v,sign] of boundaries){let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],z=poly[(i+1)%poly.length],inside=(a[k]-v)*sign>=0,end=(z[k]-v)*sign>=0;
+   if(inside)out.push(a);if(inside!==end){let t=(v-a[k])/(z[k]-a[k]);out.push({x:a.x+(z.x-a.x)*t,y:a.y+(z.y-a.y)*t});}
+  }poly=out;}
+  let area=0;for(let i=0;i<poly.length;i++){let a=poly[i],z=poly[(i+1)%poly.length];area+=a.x*z.y-a.y*z.x;}return Math.abs(area)*.5;
+ }
  function step(dt){
   s.t+=dt;s.phaseT+=dt;s.elapsed+=dt;
   if(s.phase==='transition'){
-   if(s.phaseT>=(s.section===0?1.35:1.80)){M.Events.off(world.e,'collisionStart',onCollide);if(s.section===0)s.section=1;else {s.section=0;s.stage++;}world=build(s.stage,H,s.section);attach();s.phase='play';s.phaseT=s.stageT=0;s.brokenWeight=0;s.stageShots=0;s.stageHits=0;s.ammo=s.ammoMax=BUDGET[s.stage][s.section];s.emptyAt=null;s.dropAt=null;s.dropped=0;s.combo=0;s.comboT=0;s.finishing=false;s.finishWave=null;lastBreakPos=null;nextShot=s.t+.12;pending=[];queued=[];blasts=[];s.aim=null;event('ready',{name:NAMES[s.stage]});}
+   if(s.phaseT>=(s.section===0?1.35:1.80)){M.Events.off(world.e,'collisionStart',onCollide);if(s.section===0)s.section=1;else {s.section=0;s.stage++;}world=build(s.stage,H,s.section);attach();s.phase='play';s.phaseT=s.stageT=0;s.brokenWeight=0;s.stageShots=0;s.stageHits=0;s.ammo=s.ammoMax=BUDGET[s.stage][s.section];s.emptyAt=null;s.dropAt=null;s.dropped=0;s.combo=0;s.comboT=0;s.finishing=false;s.finishWave=null;s.heartCrashAt=null;lastBreakPos=null;nextShot=s.t+.12;pending=[];queued=[];blasts=[];s.aim=null;event('ready',{name:NAMES[s.stage]});}
    return;
   }
   if(s.phase!=='play')return;if(!s.finishing)s.stageT+=dt;
   if(s.dropAt!==null&&s.dropped<world.overhead.length&&s.t>=s.dropAt){
-   let a=world.overhead[s.dropped++];a.hidden=false;M.Body.setPosition(a.b,{x:a.x,y:-a.h*.55-12});M.Body.setStatic(a.b,false);M.Sleeping.set(a.b,false);M.Body.setVelocity(a.b,{x:(s.dropped%2?1:-1)*.6,y:6.5});M.Body.setAngularVelocity(a.b,(s.dropped%2?1:-1)*.045);a.touched=true;s.dropAt=s.t+(s.stage===4?.49:.41);event('overheadDrop',{x:a.x,y:0,count:s.dropped,total:world.overhead.length});
+   let a=world.overhead[s.dropped++];a.hidden=false;M.Body.setPosition(a.b,{x:a.x,y:-a.h*.55-12});M.Body.setStatic(a.b,false);M.Sleeping.set(a.b,false);M.Body.setVelocity(a.b,{x:(s.dropped%2?1:-1)*.6,y:6.5});M.Body.setAngularVelocity(a.b,(s.dropped%2?1:-1)*.045);a.touched=true;s.dropAt=s.t+(s.heartCrashAt!==null?.16:s.stage===4?.49:.41);event('overheadDrop',{x:a.x,y:0,count:s.dropped,total:world.overhead.length});
   }
   if(s.comboT>0){s.comboT-=dt;if(s.comboT<=0)s.combo=0;}
-  if(queued.length&&s.t>=nextShot){let p=queued.shift();shot(p.x,p.y,p.charge);}
-  if(hold){let age=s.t-hold.start,progress=clamp(age/.85,0,1);s.charge={x:hold.x,y:hold.y,p:progress,active:true};
+  if(queued.length&&s.t>=nextShot){let p=queued.shift();shot(p.x,p.y,p.charge,p.pose);}
+  if(hold){let age=s.t-hold.start,progress=clamp(age/.85,0,1);s.charge={x:hold.x,y:hold.y,p:progress,active:true,pose:hold.pose};
    if(age>=.28&&!hold.ready){hold.ready=true;event('chargeReady',{x:hold.x,y:hold.y});}
    if(age>=.85&&!hold.max){hold.max=true;event('chargeMax',{x:hold.x,y:hold.y});}
   }
@@ -318,19 +413,32 @@ function make(H=744,emit=()=>{}){
   M.Engine.update(world.e,dt*1000);drain();
   for(let a of world.items){if(a.dead||a.hidden)continue;let b=a.b;s.maxAngle=Math.max(s.maxAngle,Math.abs(b.angle));
    // Only wholly ejected rigid bodies are cleared; a visible edge fragment always stays targetable.
-   if(b.bounds.max.x< -1||b.bounds.min.x>W+1||b.bounds.min.y>H+1){pending.push({a,cause:'eject',x:clamp(b.position.x,9,W-9),y:clamp(b.position.y,110,world.floor-5),fx:b.velocity.x,fy:b.velocity.y});}
+   const visW=Math.max(0,Math.min(W,b.bounds.max.x)-Math.max(0,b.bounds.min.x)),visH=Math.max(0,Math.min(world.floor,b.bounds.max.y)-Math.max(100,b.bounds.min.y));
+   const beyond=b.bounds.max.x<0||b.bounds.min.x>W||b.bounds.min.y>H;
+   // Only a real downward fall of the objective into the bottom zone qualifies.
+   if(a.heart255){if(s.stageShots>0&&b.position.y-a.start.y>Math.min(88,H*.12)&&b.bounds.max.y>=world.floor-27)heartCrash255(a);continue;}
+   // The wide physical floor can catch an almost invisible sliver outside the playable
+   // area. Its tiny intersection is not a legitimate target. Count it as ejected after
+   // it settles or moves outwards, never while a falling overhead prop is entering.
+   const edge=b.position.x<5||b.position.x>W-5,sliver=edge&&(visW<7||visW*visH<70||visibleArea246(b)<70);
+   const behindHUD=b.bounds.max.y<100&&b.position.y<100&&Math.hypot(b.velocity.x,b.velocity.y)<.4;
+   const outward=(b.position.x<5&&b.velocity.x<=0)||(b.position.x>W-5&&b.velocity.x>=0);
+   const stranded=!a.hidden&&(sliver&&(outward||b.isSleeping||Math.hypot(b.velocity.x,b.velocity.y)<.6)||behindHUD&&!world.overhead.includes(a));
+   a.edgeSince=stranded?(a.edgeSince??s.t):null;
+   if(beyond||(s.stageShots>0&&a.edgeSince!==null&&s.t-a.edgeSince>=.24)){pending.push({a,cause:'eject',x:clamp(b.position.x,9,W-9),y:clamp(b.position.y,110,world.floor-5),fx:b.velocity.x,fy:b.velocity.y});}
   }drain();
   const allCores=world.cores.every(a=>a.dead),ratio=s.brokenWeight/world.total;
-  if(!s.finishing&&allCores&&ratio>=.84&&s.stageShots>0&&s.dropped===world.overhead.length){startFinish();}
-  else if(!s.finishing&&(s.stageT>=LIMIT||(s.emptyAt!==null&&s.t-s.emptyAt>=3.3&&(s.dropped===world.overhead.length||s.dropAt===null)))){hold=null;s.charge=null;queued=[];blasts=[];s.phase='lost';s.phaseT=0;s.bullets=[];s.loseReason=s.stageT>=LIMIT?'time':'ammo';event('lose',{score:s.score,reason:s.loseReason});}
+  if(!s.finishing&&s.heartCrashAt!==null&&s.dropped===world.overhead.length&&s.t-s.heartCrashAt>=.28){startFinish();}
+  else if(!world.heart&&!s.finishing&&allCores&&ratio>=.84&&s.stageShots>0&&s.dropped===world.overhead.length){startFinish();}
+  else if(!s.finishing&&s.heartCrashAt===null&&(s.stageT>=LIMIT||(s.emptyAt!==null&&s.t-s.emptyAt>=3.3&&(s.dropped===world.overhead.length||s.dropAt===null)))){hold=null;s.charge=null;queued=[];blasts=[];s.phase='lost';s.phaseT=0;s.bullets=[];s.loseReason=s.stageT>=LIMIT?'time':'ammo';event('lose',{score:s.score,reason:s.loseReason});}
  }
- function press(x,y){if(s.phase!=='play'||s.finishing||s.ammo<=0||hold)return;hold={x,y,start:s.t,ready:false,max:false};s.charge={x,y,p:0,active:true};s.aim={x,y,t:s.t};}
- function move(x,y){if(hold){hold.x=x;hold.y=y;if(s.charge){s.charge.x=x;s.charge.y=y;}}s.aim={x,y,t:s.t};}
- function release(){if(!hold)return;let p=hold;hold=null;s.charge=null;if(s.phase!=='play')return;let age=s.t-p.start,charge=age>=.28?.32+.68*clamp((age-.28)/.57,0,1):0;if(!shot(p.x,p.y,charge)&&s.ammo>0&&queued.length<2)queued.push({x:p.x,y:p.y,charge});}
+ function press(x,y,pose=null){if(s.phase!=='play'||s.finishing||s.ammo<=0||hold)return;hold={x,y,pose,start:s.t,ready:false,max:false};s.charge={x,y,p:0,active:true,pose};s.aim={x,y,t:s.t,pose};}
+ function move(x,y,pose=null){if(hold){hold.x=x;hold.y=y;hold.pose=pose;if(s.charge){s.charge.x=x;s.charge.y=y;s.charge.pose=pose;}s.aim={x,y,t:s.t,pose};}}
+ function release(){if(!hold)return;let p=hold;hold=null;s.charge=null;if(s.phase!=='play')return;let age=s.t-p.start,charge=age>=.28?.32+.68*clamp((age-.28)/.57,0,1):0;if(!shot(p.x,p.y,charge,p.pose)&&s.ammo>0&&queued.length<2)queued.push({x:p.x,y:p.y,charge,pose:p.pose});}
  function cancel(){hold=null;s.charge=null;}
  function advance(dt){acc+=Math.min(.16,Math.max(0,dt));while(acc+1e-8>=STEP/1000){acc-=STEP/1000;step(STEP/1000);}}
  return{s,get world(){return world;},press,move,release,cancel,advance,origin,pick};
 }
-return{W,NAMES,JP,BUDGET,LIMIT,build,make,MAT};
+return{W,NAMES,JP,BUDGET,LIMIT,build,make,MAT,bodyAim247,BODY247,facing248,BODY249,bodyAim249,HAIR250,hairAim250,HAIR252,hairAim252,facing253,directAim253};
 });
 

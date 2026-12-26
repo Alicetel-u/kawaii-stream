@@ -6,10 +6,10 @@ T('All four offline lines use real media, retain the pause and save/restore, and
  const storage=data(old('work219-seat',4)),x=boot(storage);x.boot();x.resume();a.equal(x.beat(),'work219-seat');a.equal(x.mounts.at(-1).state.duration,1000);a.equal(x.get('dialogue').hidden,true);x.mounts.at(-1).done();
  const lines=['マジで今日はハードだった','こんな日だけど配信しなきゃ','さぁ始めようか','ワタシのみるくを'];
  for(let i=1;i<=4;i++){
- const k='room221-'+i,art=i<3?'work219-seat':'work221-screen';
- a.equal(x.beat(),k);a.equal(x.get('words').textContent,lines[i-1]);a.equal(x.get('scene-art').getAttribute('src'),'art/'+art+'.webp');a.equal(x.voices.at(-1),k);a.equal(x.get('dialogue').hidden,false);a.equal(x.music.at(-1)[1],'');a.equal(x.save().key,k);
- const file='audio/room221/line-'+i+'.mp3',buffer=fs.readFileSync(path(file));a.ok(buffer.length>15000);a.deepEqual(buffer,fs.readFileSync(path('../dist/'+file)));
- a.equal(x.get('scene').dataset.voiceLock,'yes');if(!x.get('dialogue').disabled)x.get('dialogue').click();x.advance(180);a.equal(x.beat(),k);x.doneVoice();if(i<4)x.get('dialogue').click();else a.equal(x.get('dialogue').disabled,false);x.advance(180);}
+ const k='room221-'+i,art=i<3?'seat':'screen';
+ a.equal(x.beat(),k);a.equal(x.get('words').textContent,lines[i-1]);a.equal(x.get('scene-art').getAttribute('src'),'art/uncle273/'+art+'.png?v=273');a.equal(x.voices.at(-1),k);a.equal(x.get('dialogue').hidden,false);a.equal(x.music.at(-1)[1],'');a.equal(x.save().key,k);
+ const file='audio/uncle261/room221-'+i+'.mp3',buffer=fs.readFileSync(path(file));a.ok(buffer.length>15000);a.deepEqual(buffer,fs.readFileSync(path('../dist/'+file)));
+ a.equal(x.get('scene').dataset.voiceLock,'');a.equal(x.get('dialogue').getAttribute('aria-disabled'),null);if(i<4)x.get('dialogue').click();else a.equal(x.get('dialogue').disabled,false);x.advance(180);}
  a.equal(x.beat(),'room221-4');const y=boot(storage);y.boot();y.resume();a.equal(y.beat(),'room221-4');a.equal(y.voices.at(-1),'room221-4');
 });
 T('1 second starts from an actual visible decoded chair image and pauses in settings/background',()=>{

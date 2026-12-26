@@ -1,0 +1,79 @@
+/* Chapter 5 editorial timing only. All images remain the established CGs;
+   no improvised UI, logos or decorations replace the game's real artwork. */
+#scene[data-stage281] :is(#scene-layout,.stream-frame,.live-ui,.performance,#comments,#scene-art-note){visibility:hidden!important}
+
+/* The caller name is actual Japanese type, not an unreliable detail baked
+   into the telephone illustration. Reuse the approved original DM image
+   and show no interactive affordance on this timed, silent notice. */
+#game[data-stage281-ready="playing"] #scene[data-stage282-caller="ゆい"] #scene-layout,
+#game[data-stage281-ready="paused"] #scene[data-stage282-caller="ゆい"] #scene-layout{visibility:visible!important}
+#game #scene[data-stage282-caller="ゆい"][data-dm263="message"] #scene-layout #dialogue{
+ inset:auto 2.25% max(12px,calc(env(safe-area-inset-bottom) + 12px));height:clamp(90px,14svh,125px);animation:none;
+}
+#game #scene[data-stage282-caller="ゆい"][data-dm263="message"] #scene-layout #words{
+ font-size:clamp(20px,5.6vw,29px);font-weight:800;text-align:center;line-height:1.2;
+}
+
+/* Quiet editorial ellipsis. Reuse the original unframed prelude text and
+   leave the established blackout and following conversation CG untouched. */
+#scene[data-stage283-caption="yes"]{background:#000!important}
+#game[data-stage281-ready="playing"] #scene[data-stage283-caption="yes"] #scene-layout,
+#game[data-stage281-ready="paused"] #scene[data-stage283-caption="yes"] #scene-layout{visibility:visible!important}
+#game #scene[data-stage283-caption="yes"][data-dm263="prelude"] #scene-layout #dialogue{
+ animation:stage283-caption var(--stage281-duration,3800ms) linear both;
+}
+#game #scene[data-stage283-caption="yes"][data-dm263="prelude"] #scene-layout #words{
+ font-size:clamp(18px,4.9vw,27px);font-weight:600;line-height:1.95;letter-spacing:.045em;color:#eae6e8;
+ text-shadow:0 0 6px #eae6e82b;
+}
+@keyframes stage283-caption{0%{opacity:0}15.7895%,81.5789%{opacity:1}100%{opacity:0}}
+#game[data-stage281]:not([data-stage281-ready="playing"]) #scene[data-stage283-caption="yes"] #dialogue{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#game #scene[data-stage283-caption="yes"] #scene-layout #dialogue{animation:none;opacity:1}}
+
+/* The newly drawn preparation CG has both faces across its width. Keep the
+   avatar on the monitor visible in narrow portrait crops; no old art moves. */
+#scene #scene-art[src*="art/dm283/prepare.webp"]{object-position:85% center}
+
+/* A single black veil between adjacent shots. The text and public-stream UI
+   are already hidden by the isolated bridge; never fade a voiced dialogue. */
+#scene:is([data-stage281="fade-out"],[data-stage281="fade-in"])::after{
+ content:"";position:absolute;inset:0;z-index:57;background:#000;pointer-events:none;
+ animation-duration:var(--stage281-duration,.48s);animation-timing-function:cubic-bezier(.35,.05,.45,1);animation-fill-mode:both;
+}
+#scene[data-stage281="fade-out"]::after{animation-name:stage281-out}
+#scene[data-stage281="fade-in"]::after{animation-name:stage281-in}
+@keyframes stage281-out{0%{opacity:0}78%,100%{opacity:1}}
+@keyframes stage281-in{0%,14%{opacity:1}100%{opacity:0}}
+
+/* The signal tear and startled camera beat stay subdued, short and local to
+   the existing illustrations rather than placing new graphics over faces. */
+#scene[data-stage281="signal"] #scene-art{animation:stage281-signal .42s steps(2,end) both}
+@keyframes stage281-signal{
+ 0%{transform:none;filter:none}
+ 35%{transform:translateX(-.65%) scale(1.016);filter:saturate(.56) brightness(.64)}
+ 65%{transform:translateX(.45%) scale(1.012);filter:saturate(.82) brightness(.82)}
+ 100%{transform:none;filter:none}
+}
+#scene[data-stage281="bed"] #scene-art{animation:stage281-bed .58s ease-out both}
+@keyframes stage281-bed{
+ 0%{transform:none}
+ 28%{transform:rotate(-.45deg) scale(1.016)}
+ 60%{transform:rotate(.25deg) scale(1.009)}
+ 100%{transform:none}
+}
+
+/* The bridge clock is deliberately foreground/decoded-image time. Keep
+   both the new veil and the adopted cut wipe frozen on that same boundary. */
+#game[data-stage281]:not([data-stage281-ready="playing"]) #scene:is([data-stage281="fade-out"],[data-stage281="fade-in"])::after,
+#game[data-stage281]:not([data-stage281-ready="playing"]) #scene-art,
+#game[data-stage281]:not([data-stage281-ready="playing"]) #cut-transition,
+#game[data-stage281]:not([data-stage281-ready="playing"]) #cut-transition::before,
+#game[data-stage281]:not([data-stage281-ready="playing"]) #cut-transition::after,
+#game[data-stage281]:not([data-stage281-ready="playing"]) #cut-transition :is(.rich-cut-art,#cut-transition-word){animation-play-state:paused!important}
+
+@media(prefers-reduced-motion:reduce){
+ #scene:is([data-stage281="fade-out"],[data-stage281="fade-in"])::after{animation:none}
+ #scene[data-stage281="fade-out"]::after{opacity:1}
+ #scene[data-stage281="fade-in"]::after{opacity:0}
+ #scene:is([data-stage281="signal"],[data-stage281="bed"]) #scene-art{animation:none;transform:none;filter:none}
+}

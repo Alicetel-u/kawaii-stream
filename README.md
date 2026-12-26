@@ -1,12 +1,12 @@
 # 可愛い配信者なら、何したっていいよね？！
 
-## 本番 rev245・レビュー用ソース
+## 本番 rev292・レビュー用ソース
 ゲームの実装と一部のUI素材のみ収録しています。音声・効果音・BGM・場面絵とプレイ用ビルドは別管理です。このリポジトリ単体では本番の音や絵と同じになりません。
 
-- 第3章のレースと配信演出、第4章のタワーブレイク、第5章のバトルを更新。
-- 第5章ストーリー導入は未確定のため仮接続。
-- バトル勝利後に新規の次回配信待機画面を表示。
+- 世界崩壊後、ゆいのループとおじさん視点のストーリーを追加・改善。
+- DM、BGM、トランジション、レース、配信中の立ち絵演出を更新。
+- 回帰検査326項目合格。
 
-[確認版](https://miruku-qa.festivedrift128.chatgpt.site/?rev=244) ／ [本番で遊ぶ](https://kawaii-stream.festivedrift128.chatgpt.site/?rev=244)
+[確認版](https://miruku-qa.festivedrift128.chatgpt.site/?rev=292) ／ [本番で遊ぶ](https://kawaii-stream.festivedrift128.chatgpt.site/?rev=292)
 
-確認版ソース：`c0aed4855cf0451a5dbc93e9a89279d4fbbc3500`（Sites）。
+確認版ソース：`9fee45382dddf5e0923f20f1ad8d3bf83495b54d`（Sites）。
