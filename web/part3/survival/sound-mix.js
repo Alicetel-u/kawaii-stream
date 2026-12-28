@@ -1,6 +1,7 @@
 /* All bank clips are fixed-level edits of this game's already-adopted recordings. */
 (() => {
  const files=['heart','skill','hit','charged','phase','guard','slash',...(window.STORY_VOICE||[]).map(x=>x.file)];
+ const asset=name=>(window.STORY_VOICE||[]).find(row=>row.file===name)?.audioSrc||'./sound/'+name+'.mp3';
  function make(allowed){
   const C=window.AudioContext||window.webkitAudioContext;
   let ctx,safety,loaded=false,voice=null,priority=0,played=0;
@@ -19,7 +20,7 @@
     if(ctx&&!loaded){
      loaded=true;
      files.forEach(async name=>{
-      try{const r=await fetch('./sound/'+name+'.mp3');
+      try{const r=await fetch(asset(name));
         if(r.ok)buffers.set(name,await ctx.decodeAudioData(await r.arrayBuffer()));
       }catch{}
      });
@@ -45,7 +46,7 @@
     node.onended=()=>{busy.delete(record);releaseVoice(record);node.disconnect();onEnd?.();};
     try{node.start(0,offset);}catch{node.disconnect();return false;}played++;onStart?.();
    }else{
-    const a=media.get(name)||new Audio('./sound/'+name+'.mp3');media.set(name,a);
+    const a=media.get(name)||new Audio(asset(name));media.set(name,a);
     const old=mediaOwner.get(name);
     if(old){old.stop();busy.delete(old);releaseVoice(old);}
     mediaOwner.set(name,record);

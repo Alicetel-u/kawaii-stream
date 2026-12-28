@@ -1,29 +1,60 @@
-/* Diegetic readable screen text over the newly drawn CGs. Not a replacement
-   for art; the rest of the game keeps the existing presentation system. */
-#chapter308-visual{position:absolute;z-index:47;left:7%;right:7%;top:15%;font-family:"Noto Sans JP",sans-serif;pointer-events:none;color:#eefaff}
+/* Full-screen authored event art lives on the main decoded scene image.
+   CSS only positions accessible type and controls foreground-synced motion. */
+#chapter308-visual{position:absolute;inset:0;z-index:47;pointer-events:none;color:#f3f4f1;font-family:"Noto Sans JP",sans-serif}
 #chapter308-visual[hidden],#chapter308-visual .chapter308-call,#chapter308-visual .chapter308-records,#chapter308-visual .chapter308-alert{display:none}
 #chapter308-visual[data-kind=call] .chapter308-call,#chapter308-visual[data-kind=records] .chapter308-records,#chapter308-visual[data-kind=alert] .chapter308-alert{display:block}
-.chapter308-records,.chapter308-alert{padding:1.05rem 1rem 1.15rem;background:#0b111feF;border:1px solid #7590b0;box-shadow:0 0 25px #0008;line-height:1.55}
-.chapter308-records span,.chapter308-alert span{font:600 .7rem monospace;letter-spacing:.14em;display:block;color:#9fbdce}
-.chapter308-records strong,.chapter308-alert strong{display:block;font-size:1.3rem;margin:.35em 0}
-.chapter308-records ul{list-style:none;padding:0;margin:0}
-.chapter308-records li{padding:.55rem 0;border-top:1px solid #7896b240;font-size:clamp(.87rem,4vw,1.05rem);font-weight:600}
-.chapter308-records li:last-child{color:#9be5d7}
-.chapter308-alert{border:2px solid #ff426b;background:#1a060ded;text-align:center;color:#ffe3e7}
-.chapter308-alert span{color:#ff6381}.chapter308-alert p{font-size:1rem;margin:.35em 0 0;color:#ff99a7;font-weight:600}
-#game[data-stage281-ready=playing] #chapter308-visual[data-kind=records] li{animation:records308-in .45s ease-out both}
-#game[data-stage281-ready=playing] #chapter308-visual[data-kind=records] li:nth-child(2){animation-delay:.65s}
-#game[data-stage281-ready=playing] #chapter308-visual[data-kind=records] li:nth-child(3){animation-delay:1.25s}
-@keyframes records308-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-#game[data-stage281-ready=playing] #chapter308-visual[data-kind=alert]{animation:alert308-in .3s ease-out both}
-@keyframes alert308-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.chapter308-records{position:absolute;inset:11.5% 7% auto;line-height:1.4;text-shadow:0 1px 4px #050809,0 0 10px #050809}
+.chapter308-records>span{display:block;font-size:clamp(10px,2.7vw,13px);font-weight:500;letter-spacing:.15em;color:#a6c9c6;line-height:1.5}
+.chapter308-records>strong{display:block;font-size:clamp(24px,7vw,34px);letter-spacing:.16em;margin:.35em 0 .9em;font-weight:600}
+.chapter308-records ul{list-style:none;padding:0;margin:0;font-size:clamp(16px,4.7vw,22px);font-weight:500;line-height:1.5;letter-spacing:.055em}
+.chapter308-records li{margin:0 0 .65em}
+.chapter308-records li:last-child{color:#f7a0a0;font-weight:700}
+.chapter308-alert{position:absolute;inset:12.5% 7% auto;text-align:center;line-height:1.45}
+.chapter308-alert>span{display:block;color:#ff4949;letter-spacing:.25em;font:600 clamp(13px,3.5vw,17px)/1.4 monospace}
+.chapter308-alert strong{display:block;margin:.65em 0 .5em;font-size:clamp(21px,6vw,31px);font-weight:800;letter-spacing:.08em;text-shadow:0 2px 4px #000}
+.chapter308-alert p{margin:.5em 0 0;color:#ff5555;font-weight:600;font-size:clamp(16px,4.8vw,23px);letter-spacing:.12em}
+.chapter308-call{position:absolute;left:8%;right:8%;bottom:16%;text-shadow:0 2px 4px #000,0 0 14px #000,0 0 20px #000;line-height:1.5;color:#fff}
+.chapter308-call span{font-size:clamp(12px,3.4vw,15px);font-weight:600;letter-spacing:.11em}
+.chapter308-call p{font-size:clamp(18px,5vw,24px);font-weight:700;margin:.35em 0}
+#game #chapter308-visual[data-kind=records] li{animation:records309-in .36s ease-out both}
+#game #chapter308-visual[data-kind=records] li:nth-child(2){animation-delay:.78s}
+#game #chapter308-visual[data-kind=records] li:nth-child(3){animation-delay:1.65s}
+#game #chapter308-visual[data-kind=alert] .chapter308-alert>strong{animation:alert309-in .25s steps(3,end) both}
+#game #chapter308-visual[data-kind=alert] .chapter308-alert>p{animation:records309-in .35s .77s ease-out both}
+#game #chapter308-visual[data-kind=call] .chapter308-call{animation:records309-in .32s ease-out both}
+@keyframes records309-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes alert309-in{0%{opacity:0;transform:translateX(-7px)}45%{opacity:.7;transform:translateX(4px)}100%{opacity:1;transform:none}}
 #game[data-stage281]:not([data-stage281-ready=playing]) #chapter308-visual *{animation-play-state:paused!important}
-.virus308-title{display:none}
-#scene[data-virus308-frontier=yes] #next-stream245{justify-content:center;background:#090610df;padding:10% 5%}
-#scene[data-virus308-frontier=yes] #next-stream245 .next245-heading{display:none}
-#scene[data-virus308-frontier=yes] .virus308-title{display:flex;flex-direction:column;align-items:center;gap:1rem;color:#fff4f6;text-align:center}
-.virus308-title strong{font:900 italic clamp(3rem,14vw,5rem)/.86 Impact,sans-serif;letter-spacing:.035em;color:#ff6c9f;text-shadow:2px 2px #381022}
-.virus308-title span,.virus308-title small{font-size:1rem;color:#f4dbe6}
 @media(prefers-reduced-motion:reduce){#chapter308-visual,#chapter308-visual *{animation:none!important}}
 
-.chapter308-call{padding:.6rem .9rem;color:#fff;background:#101221e8;border:1px solid #687d96;font-size:.95rem;line-height:1.5}.chapter308-call span{font-size:.78rem;color:#bcd2e5}.chapter308-call p{margin:.3em 0 0}
+/* Deliberate blackout, real typography and restrained light; no ornamental box. */
+.dialog321-system{display:none;position:absolute;inset:0;align-content:center;justify-items:center;text-align:center;padding:10%;color:#f6f9ff;background:#000}
+#chapter308-visual[data-kind=cleared] .dialog321-system.cleared,#chapter308-visual[data-kind=dialogue-mode] .dialog321-system.dialogue-mode{display:grid}
+.dialog321-system small{font:600 clamp(12px,3.3vw,17px)/1.2 monospace;letter-spacing:.42em;color:#9cbcc8;margin-bottom:1.1em}
+.dialog321-system strong{font-size:clamp(21px,5.8vw,32px);font-weight:600;line-height:1.7;letter-spacing:.09em;animation:dialog321-reveal .75s .35s ease both;text-shadow:0 0 14px #a6e5ff45}
+.dialog321-system small{animation:dialog321-reveal .5s ease both}
+@keyframes dialog321-reveal{0%{opacity:0;filter:blur(4px)}45%{opacity:.65}100%{opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){.dialog321-system *{animation:none!important}}
+
+/* A single soft sweep through the authored transfer illustration, no strobing. */
+.transfer322-light{display:none;position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 41%,#f3ffffd6 0%,#8ceaef52 30%,transparent 70%);opacity:0}
+#chapter308-visual[data-kind=transfer-start] .transfer322-light{display:block;animation:transfer322-start 1.05s ease-out both}
+#chapter308-visual[data-kind=transfer-vanish] .transfer322-light{display:block;animation:transfer322-vanish 2.45s ease-in-out both}
+@keyframes transfer322-start{0%{opacity:0;transform:scale(.6)}45%{opacity:.46}100%{opacity:.08;transform:scale(1.15)}}
+@keyframes transfer322-vanish{0%{opacity:.05}38%{opacity:.56;transform:scale(1.18)}100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.transfer322-light{animation:none!important;opacity:0!important}}
+
+/* Finale time cuts: text floats over authored art, no dialogue box.
+   The foreground-only stage clock controls all animation and time. */
+.final324-caption{display:none;position:absolute;left:6%;right:6%;bottom:19%;color:#fff;text-align:center;font:500 clamp(18px,5.3vw,30px)/1.75 serif;letter-spacing:.13em;text-shadow:0 2px 7px #000,0 0 22px #000;animation:final324-caption 1.15s .3s ease both}
+#chapter308-visual[data-kind=final324-mission] .mission,#chapter308-visual[data-kind=final324-retry] .retry{display:block}
+#chapter308-visual[data-kind=final324-retry] .retry{bottom:46%}
+@keyframes final324-caption{from{opacity:0;filter:blur(5px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
+.final324-fx{display:none;position:absolute;inset:0;pointer-events:none}
+#chapter308-visual[data-kind=final324-ambush] .final324-fx{display:block;background:radial-gradient(ellipse at 50% 42%,transparent 25%,#460007bb 95%);animation:final324-ambush 2.2s ease-in both}
+@keyframes final324-ambush{0%{opacity:0;transform:scale(1.06)}55%{opacity:.32}100%{opacity:.95;transform:scale(1)}}
+#chapter308-visual[data-kind=final324-portal] .final324-fx,#chapter308-visual[data-kind=final324-materialize] .final324-fx,#chapter308-visual[data-kind=final324-arrival] .final324-fx{display:block;background:radial-gradient(ellipse at 48% 39%,#faffffdb, #62e6fc55 38%,transparent 72%);animation:final324-light 2s ease-in-out both}
+@keyframes final324-light{0%{opacity:0;transform:scale(.65)}40%{opacity:.5;transform:scale(1.2)}100%{opacity:0;transform:scale(1.4)}}
+#chapter308-visual[data-kind=final324-impact] .final324-fx{display:block;background:linear-gradient(0deg,#1015227a,transparent 50%);animation:final329-impact .4s ease-out both}
+@keyframes final329-impact{0%{opacity:.6}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.final324-caption,.final324-fx{animation:none!important}.final324-fx{opacity:0}}

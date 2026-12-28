@@ -60,7 +60,7 @@
  });
  let cursor=new Map(), lastSound=new Map();
  const spoken=Object.fromEntries(['block','hit','bad1','bad2','bad3','stop-the-clip150','victory158',...Array.from({length:scenes.length},(_,i)=>'story-'+String(i+1).padStart(2,'0')),...skillVO].map(k=>{
-   const path=k.startsWith('story-')?survivor+'sound/'+k+'.mp3':'voice/'+k+'.mp3';
+   const path=(window.STORY_VOICE||[]).find(row=>row.file===k)?.audioSrc||(k.startsWith('story-')?survivor+'sound/'+k+'.mp3':'voice/'+k+'.mp3');
    const el=makeClip(0);el.preload='none';el.volume=.98;el.dataset.file=path;return [k,el];
  }));
  const narrated=()=>isBad()||view.dataset.phase==='win'&&activeName==='victory158'||view.dataset.phase==='interlude'||(activeName.startsWith('skill-')&&clock<skillAt);
@@ -664,7 +664,7 @@
   if(act===2&&index===1)updateViews(0);else $('interlude-views').hidden=true;
   $('interlude').dataset.cut=String(index+1);
   $('interlude-shot').src=storyArt[indexAll];
-  const breaks=[['はいっ、荒らしはブロック！','これでやっと、','いつもの配信に……'],['保存って……さっきの声、','消したからセーフじゃ','なかったの！？'],['うそ、もう切り抜きから来てる！','こっちまで飛んでくるの早すぎ！'],['切り抜きから人が来てる……。','牛舎のみんな、絶対','見に行かなくていいからね！'],['なんで今ので','再生が伸びるの！？','見に行くなって言ったじゃん！']];
+  const breaks=[['はいっ、荒らしはブロック！','これでやっと、','いつもの配信に……'],['保存って……さっきの声、','消したからセーフじゃ','なかったの！？'],['うそ、もう切り抜きから来てる！','こっちまで飛んでくるの早すぎ！'],['切り抜きから人が来てる……。','牛舎のみんな、絶対','見に行かなくていいからね！'],['なんで今ので','切り抜きの再生数が伸びるの！？','見に行くなって言ったじゃん！']];
   $('interlude-line').textContent=breaks[indexAll].join('\n');
   $('interlude').hidden=false;
   voice(data.file);

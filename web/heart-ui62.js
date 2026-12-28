@@ -5,13 +5,28 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
  const status=['ピンク','紫','黒いもや','黒くひび割れ','砕けた'];
  const path=(actor,i)=>'battle-assets/heart62-'+actor+'-'+i+'.webp';
  const actors=['milk','rino'];
+ // Each authored reply uses a scene-specific original portrait. The first
+ // round's public reply uses a separate artwork, never an underlying CG crop.
+ const cutPath=(actor,cue)=>{
+  if(cue===`col62-kiss-${actor==='milk'?'m':'r'}`)return `art/rev336/${actor}-kiss.webp?v=340`;
+  const m=(typeof cue==='string')&&cue.match(actor==='milk'?/^col62-(r[23]-[abc])$/:/^col62-(r2)-r-([ab])$/);
+  if(!m)return '';
+  const key=actor==='milk'?m[1]:m[1]+'-'+m[2];
+  return `art/rev336/${actor}-${key}.webp?v=340`;
+ };
+ const cutPortrait=(actor,call)=>{
+  const img=by('heart-'+actor+'-cut336'),src=call&&cutPath(actor,call.cue);
+  img.hidden=!src;if(src)img.src=src;else img.removeAttribute?.('src');return !!src;
+ };
  const css=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  function clear(){
   ++active;timers.splice(0).forEach(clearTimeout);advance=null;audioDone=null;
-  root.hidden=true;overlay.hidden=true;overlay.dataset.phase='';paid.hidden=true;paid.replaceChildren();
+  root.hidden=true;overlay.hidden=true;overlay.dataset.phase='';delete overlay.dataset.cut336;paid.hidden=true;paid.replaceChildren();
+  const reply=by('heart-reply336');reply.hidden=true;reply.querySelector?.('img')?.removeAttribute?.('src');
+  for(const actor of actors)cutPortrait(actor,null);
   by('heart-next-62').hidden=true;by('heart-clash-text-62').hidden=true;
   by('heart-vote-62').hidden=true;by('heart-reactions-62').replaceChildren();
-  root.dataset.action='';delete root.dataset.result;delete root.dataset.cracking;
+  root.dataset.action='';delete root.dataset.result;delete root.dataset.cracking;delete root.dataset.hit335;
   for(const actor of actors){
    const frame=by('heart-'+actor+'-62');
    delete frame.dataset.lifeFx;
@@ -26,7 +41,7 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
    img.alt=(actor==='milk'?'みるく':'リノ')+'のハート：'+status[stage];
   }
  }
- function present(state,next){
+ function present(state,next,key){
   clear();
   if(!state)return;
   const id=active,reduced=css();
@@ -40,23 +55,35 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
    const fxId=++lifeEffectIds[i];
    later(reduced?420:740,()=>{if(lifeEffectIds[i]===fxId)delete frame.dataset.lifeFx;});
   };
+  // Real impact is the moment the two enlarged relics make contact.
+  const strike=()=>{root.dataset.action='strike';delete root.dataset.hit335;};
+  const contact=(kind='ordinary')=>{
+   root.dataset.hit335='yes';
+   if(kind==='final')audio?.heartClash?.();
+   else audio?.heartHit?.();
+   later(reduced?120:440,()=>{delete root.dataset.hit335;});
+  };
+  const release=()=>{if(root.dataset.action==='strike')root.dataset.action='';};
   const reveal=(el)=>{el.hidden=false;};
   const finish=()=>{
    if(typeof next!=='string')return;
    advance=next;
    const control=by('heart-next-62');
-   control.setAttribute('aria-label',state.kind==='clash'?'対決の結果を確認して次へ':'台詞を送る');
+   control.setAttribute('aria-label',state.draw335?'同点。最終ラウンドをやり直す':state.kind==='clash'?'対決の結果を確認して次へ':'台詞を送る');
    reveal(control);
   };
   if(state.kind==='hud'||state.kind==='pick'){
-   update(state.hearts);reveal(root);return;
+   update(state.hearts);reveal(root);
+   const pick=typeof key==='string'&&key.match(/^h62-clash-([abc])$/);
+   if(pick){const reply=by('heart-reply336'),img=reply.querySelector?.('img');if(img){img.src=`art/rev336/milk-r1-${pick[1]}.webp?v=340`;reply.hidden=false;}}
+   return;
   }
   update(state.hearts);reveal(root);
   if(state.kind==='pressure'){
    reveal(paid);
    state.paid.forEach((d,index)=>later(reduced?index*100:190+index*420,()=>{
     const row=document.createElement('li'),amount=document.createElement('strong'),name=document.createElement('span'),message=document.createElement('span');
-    amount.textContent=d.amount;name.textContent=d.name;message.textContent=d.text;
+    row.dataset.tier=String(index);amount.textContent=d.amount;name.textContent=d.name;message.textContent=d.text;
     row.append(amount,name,message);paid.append(row);update([state.steps[index],state.hearts[1]]);lifeFx(0,'hit');
     root.dataset.action='';void root.offsetWidth;root.dataset.action='pressure';
    }));
@@ -64,8 +91,9 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
   }
   reveal(overlay);overlay.dataset.kind=state.kind;
   if(state.kind==='innerResult'){
-   root.dataset.action='strike';overlay.dataset.phase='impact';audio?.heartHit?.();
-   later(reduced?90:420,()=>{update(state.hit);lifeFx(0,'hit');lifeFx(1,'hit');overlay.dataset.phase='result';});
+   strike();overlay.dataset.phase='call';
+   later(reduced?90:380,()=>{contact();update(state.hit);lifeFx(0,'hit');lifeFx(1,'hit');overlay.dataset.phase='result';});
+   later(reduced?210:900,release);
    later(reduced?220:930,()=>{if(next)navigate(next);});
    return;
   }
@@ -76,10 +104,11 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
    const online=by('heart-online-62'),offline=by('heart-offline-62');
    const showScore=value=>{online.textContent=value+'％';offline.textContent=(100-value)+'％';bar.style.width=value+'%';};
    online.textContent='…';offline.textContent='…';bar.style.width='50%';title.textContent='投票集計中';
-   overlay.dataset.phase='impact';
-   later(reduced?30:220,()=>{
-    update(state.hit);lifeFx(state.target,'hit');audio?.heartHit?.();
+   overlay.dataset.phase='call';strike();
+   later(reduced?30:380,()=>{
+    contact();update(state.hit);lifeFx(state.target,'hit');overlay.dataset.phase='result';
    });
+   later(reduced?200:900,release);
    later(reduced?230:990,()=>{
     overlay.dataset.phase='poll';ballot.dataset.count='rolling';reveal(ballot);
     if(!reduced)showScore(50);
@@ -95,9 +124,20 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
     audio?.pollLock?.();
    });
    later(reduced?560:2320,()=>{root.dataset.action='final';overlay.dataset.phase='collision';});
+   if(state.draw335){
+    // A draw is not a shattered opponent; both relics remain at equal
+    // score. Show the 50/50 result and go back to the final choice only.
+    if(!reduced)later(2830,()=>contact('final'));
+    later(reduced?700:3060,()=>{
+     overlay.dataset.phase='verdict';ballot.dataset.result='tie';
+     title.textContent='DRAW！ 最終ラウンド再挑戦';
+    });
+    later(reduced?960:4230,finish);
+    return;
+   }
    const loser=state.win?1:0;
    if(!reduced)later(2830,()=>{
-    update(state.win?[state.hit[0],3]:[3,state.hit[1]]);
+    contact('final');update(state.win?[state.hit[0],3]:[3,state.hit[1]]);
     root.dataset.cracking=actors[loser];
    });
    later(reduced?700:3060,()=>{
@@ -114,7 +154,9 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
    return;
   }
   const clash=by('heart-clash-text-62'), milk=by('heart-clash-milk-62'),rino=by('heart-clash-rino-62');
-  reveal(clash);rino.parentElement.hidden=!state.rino;
+  reveal(clash);const rinoSection=rino.closest?.('section')||rino.parentElement; rinoSection.hidden=!state.rino;
+  const hasMilk=cutPortrait('milk',state.milk),hasRino=cutPortrait('rino',state.rino);
+  if(hasMilk&&(!state.rino||hasRino))overlay.dataset.cut336=state.rino?'duo':'solo';
   milk.textContent=state.milk.text;if(state.rino)rino.textContent=state.rino.text;
   overlay.dataset.phase='call';
   let motionDone=false,spokenDone=false;
@@ -128,7 +170,7 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
   later(reduced?0:140,startAudio);
   const resolved=()=>{
    if(state.kind==='clash'){
-    update(state.hit);lifeFx(0,'hit');lifeFx(1,'hit');overlay.dataset.phase=state.kiss?'kiss':'result';
+    contact();update(state.hit);lifeFx(0,'hit');lifeFx(1,'hit');overlay.dataset.phase=state.kiss?'kiss':'result';
     const comments=by('heart-reactions-62');
     for(const [name,text] of state.chat||[]){
      const row=document.createElement('li'),user=document.createElement('b'),message=document.createElement('span');
@@ -136,7 +178,7 @@ window.makeHeartUI62=({root,overlay,paid,by,audio,navigate})=>{
     }
    }else overlay.dataset.phase='appeal';
   };
-  if(state.kind==='clash')later(reduced?100:1150,()=>{root.dataset.action='strike';overlay.dataset.phase='impact';audio?.heartHit?.();});
+  if(state.kind==='clash'){later(reduced?100:1150,strike);later(reduced?280:2050,release);}
   later(reduced?180:state.kind==='clash'?1530:650,resolved);
   if(state.rebound)later(reduced?355:1960,()=>{
    update(state.rebound);lifeFx(0,'heal');

@@ -507,3 +507,8 @@ button:disabled{opacity:.68;cursor:wait}
 #musou[data-stage="3"] #skill-cutin[data-skill] small{font-size:9px}
 #musou[data-stage="3"] #skill-cutin[data-skill] strong{font-size:clamp(13px,4.12vw,18px)}
 #musou[data-stage="3"] #skill-cutin[data-skill] p{font-size:clamp(10px,3vw,13px);line-height:1.19}
+/* Reuse the approved illustrated failure plates without restyling victory. */
+#bad #bad-next{display:block;box-sizing:border-box;width:min(95%,385px);height:clamp(60px,10svh,82px);padding:2px 15% 4px 23%;margin:5px auto 0;border:0;border-radius:0;background:transparent url('../../art/rev336/retry-button.webp?v=336') center/100% 100% no-repeat;color:#fff8e8;font:900 clamp(17px,4.9vw,23px)/1.1 system-ui,sans-serif;text-shadow:0 2px 2px #29091d;box-shadow:none;}
+#bad #bad-next:disabled{opacity:.45;filter:grayscale(.4)}
+#bad #bad-next:active:not(:disabled){transform:translateY(2px);filter:brightness(1.2)}
+#bad #bad-next:focus-visible{outline:2px solid #ffe0af;outline-offset:2px}

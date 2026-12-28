@@ -1,0 +1,20 @@
+/* Cinema-style end titles: no panels, fake terminal windows, or extra buttons. */
+#ending331[hidden]{display:none!important}
+#ending331{position:absolute;inset:0;z-index:75;overflow:hidden;background:#08060b;color:#fff8fa;text-align:center;isolation:isolate;touch-action:manipulation;user-select:none}
+#ending331 .ending331-track{position:absolute;left:0;right:0;top:0;will-change:transform;display:flex;flex-direction:column;align-items:center;gap:clamp(42px,8svh,70px);padding:clamp(12px,4svh,36px) max(20px,env(safe-area-inset-left));font-family:'Hiragino Mincho ProN','Yu Mincho',serif;pointer-events:none}
+#ending331 .ending331-track>.ending331-entry{position:relative;flex:0 0 auto;width:100%;max-width:390px;inset:auto;overflow:visible}
+#ending331 .ending331-title img{width:min(86%,350px);height:auto;object-fit:contain;display:block;margin:0 auto}
+#ending331 .ending331-kicker{color:#f4b1ce;font:600 clamp(11px,3vw,14px)/1.4 system-ui,sans-serif;letter-spacing:.27em;margin:0 0 15px}
+#ending331 p{font-size:clamp(17px,4.8vw,23px);line-height:1.85;margin:5px 0;font-weight:600}
+#ending331 .ending331-roles{font-size:clamp(14px,3.8vw,18px);line-height:1.9;color:#ddd1dc}
+#ending331 .ending331-thanks{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;opacity:var(--ending331-thanks-alpha,0);pointer-events:none}
+#ending331 .ending331-thanks img{width:min(74%,300px);height:auto;object-fit:contain}
+#ending331 .ending331-thanks strong{font:600 clamp(16px,4.5vw,22px)/1.8 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.08em;padding:0 16px}
+#ending331 .ending331-thanks small{letter-spacing:.18em;color:#f4b1ce;font-size:12px}
+#ending331[data-phase=opening] .ending331-track,#ending331[data-phase=thanks] .ending331-track,#ending331[data-phase=out] .ending331-track,#ending331[data-phase=done] .ending331-track{visibility:hidden}
+#game #title[data-ending-cleared=yes] #title-motion64{display:none!important}
+#game #title[data-ending-cleared=yes] #title-art{object-position:50% 35%}
+#game #title[data-ending-cleared=yes] .game-logo{top:65%}
+@media(max-height:620px) and (orientation:portrait){#game #title[data-ending-cleared=yes] .game-logo{top:61%}}
+@media(orientation:landscape) and (max-height:520px){#game #title[data-ending-cleared=yes] .game-logo{top:41.5%}}
+@media(prefers-reduced-motion:reduce){#ending331 .ending331-track{will-change:auto}}

@@ -30,6 +30,10 @@ html.comment-touch162,html.comment-touch162 body,#comment-battle121,#comment-bat
  font:700 clamp(26px,7vw,39px)/1.35 "Kaisei Decol",serif;letter-spacing:.08em;text-shadow:none;box-shadow:none
 }
 #scene[data-cow104=wrap] #live-ui{visibility:hidden}
+/* The timid evening hello is the action, not a second title card. */
+#game[data-cut=stream-later121][data-greeting336=yes] #cut-transition{animation:cow336-evening .32s ease-out both}
+@keyframes cow336-evening{0%{opacity:.96}32%{opacity:.92}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#game[data-cut=stream-later121][data-greeting336=yes] #cut-transition{animation:none;visibility:hidden;opacity:0}}
 @keyframes cow121-later{0%{opacity:0}16%,75%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#game[data-cut=stream-later121] #cut-transition{animation:none}}
 #scene[data-beat^=cow121-] #words{white-space:pre-line;text-wrap:pretty}

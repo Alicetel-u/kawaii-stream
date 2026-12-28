@@ -1,7 +1,7 @@
 /* Chapter 5: original fictional arcade three-lane zombie defense. No real-world weapon simulation. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.Zombie231=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
 'use strict';
-const DUR=[29,31,34],BOSS_TYPES=['bossShield','bossRusher','boss'],BOSS_NAMES=['重装ゾンビ','俊敏変異体','巨大変異体'],NAMES=['商店街','地下通路','崩壊した大通り'],TRANSITION=1.64,FINAL_INTRO=2.55,FINAL_CHARGE=1.35,FINAL_BLAST=2.40,WEAPONS=[
+const DUR=[29,31,34],BOSS_TYPES=['bossShield','bossRusher','boss'],BOSS_NAMES=['重装ゾンビ','俊敏変異体','巨大変異体'],NAMES=['商店街','地下通路','崩壊した大通り'],TRANSITION=5.35,FINAL_INTRO=2.55,FINAL_CHARGE=2.65,FINAL_BLAST=2.40,WEAPONS=[
  {name:'ハンドガン',interval:.34,damage:12,color:'#ffcf70'},
  {name:'連射銃',interval:.14,damage:11,color:'#ffde9d'},
  {name:'貫通銃',interval:.355,damage:34,pierce:2,color:'#a5f6ec'},

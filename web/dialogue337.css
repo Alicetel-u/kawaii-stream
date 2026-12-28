@@ -1,0 +1,54 @@
+/* Rev337: the exact established story-body look (-3 degrees, Kaisei bold),
+   including the gold/Yui windows. Do not rotate received DM cards, diegetic
+   screens, black editorial text, battle/choice labels or the nameplate.
+   The dispatcher counts unrotated line boxes when fitting text to the window. */
+#scene:not(:is([data-dm263="message"],[data-dm263="prelude"],[data-dm263="narration"],[data-dm263="sleep"],[data-dm288-type],[data-morning-message="yes"])) #scene-layout #dialogue #words{
+  font-family:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif;
+  font-weight:700;font-style:normal;font-synthesis:none;
+}
+#scene:not(:is([data-dm263="message"],[data-dm263="prelude"],[data-dm263="narration"],[data-dm263="sleep"],[data-dm288-type],[data-morning-message="yes"])) #scene-layout #dialogue #words:not([data-measure]){
+  transform:rotate(-3deg);transform-origin:50% 50%;
+}
+#scene:not(:is([data-dm263="message"],[data-dm263="prelude"],[data-dm263="narration"],[data-dm263="sleep"],[data-dm288-type],[data-morning-message="yes"])) #scene-layout #dialogue #words[data-measure]{
+  transform:none;animation:none;
+}
+
+/* Rev342: each speaking character has a persistent signature line. These
+   accents belong only to ordinary reading windows, not keyboard focus, DMs,
+   narration, or game controls. The dispatcher classifies the actual speaker. */
+#scene[data-dialogue-actor342=milk]{--dialogue-line342:#ff47b4;--dialogue-pattern342:dotted;--dialogue-width342:2px}
+#scene[data-dialogue-actor342=yui]{--dialogue-line342:#d3b4f4;--dialogue-pattern342:dotted;--dialogue-width342:1px}
+#scene[data-dialogue-actor342=uncle]{--dialogue-line342:#eac47e;--dialogue-pattern342:dotted;--dialogue-width342:2px}
+#scene[data-dialogue-actor342=rino]{--dialogue-line342:#78e7ee;--dialogue-pattern342:dashed;--dialogue-width342:2px}
+#scene[data-dialogue-actor342=ai]{--dialogue-line342:#c2f5ff;--dialogue-pattern342:double;--dialogue-width342:1px}
+#scene[data-dialogue-actor342=other]{--dialogue-line342:#e2d6c9;--dialogue-pattern342:dotted;--dialogue-width342:1px}
+#scene[data-dialogue-actor342] #scene-layout #dialogue:not([hidden]) #words:not(:empty){
+  text-decoration-line:underline;text-decoration-style:var(--dialogue-pattern342);
+  text-decoration-color:var(--dialogue-line342);text-decoration-thickness:var(--dialogue-width342);
+  text-underline-offset:.22em;text-decoration-skip-ink:auto;
+}
+/* The longer revised reflection is one spoken beat. Keep all five short
+   phrases within the ordinary gold frame, also in a landscape viewport. */
+#game #scene[data-beat=uncle296-irony] #scene-layout #dialogue #words{
+  font-size:clamp(16px,min(5.45vw,3svh),23px);line-height:1.4;
+}
+/* Keep keyboard-only focus inside the original controls, never a purple outer
+   rectangle or conditional body underline. A clear gold inset ring remains
+   for phone/choice prompt/other unusual reading controls without a sticker. */
+#scene #scene-layout #dialogue:focus-visible{
+  outline:2px solid #ffe6b2;outline-offset:-6px;
+}
+#game #scene[data-dialogue-actor342][data-story-voice-skip=yes]:not([data-waking=yes],[data-morning-message=yes]):not(:has(#collab-vs:not([hidden]))) #scene-layout #dialogue[aria-label="台詞を送る"]:focus-visible:not([disabled],[hidden]):has(#advance:not([hidden])){
+  outline:none;
+}
+#game #scene[data-dialogue-actor342] #scene-layout #dialogue:focus-visible #advance-milk{
+  filter:drop-shadow(0 0 3px #fff7d9) drop-shadow(0 0 6px #ffe6b2);animation:none;
+}
+/* Voice pre-roll may delay the sound, not the player's ordinary tap. Keep its
+   existing text reveal/motion; a real auto scene retains its original lock. */
+#scene[data-story-voice-skip=yes][data-waking=yes] #scene-layout #dialogue:not([disabled],[hidden]){pointer-events:auto}
+@media(forced-colors:active){
+  #game #scene #scene-layout #dialogue:focus-visible{
+    outline:2px solid Highlight !important;outline-offset:-6px;
+  }
+}

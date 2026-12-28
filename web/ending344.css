@@ -1,0 +1,37 @@
+/* The one-year pause is a cinematic caption, not a message box. Use the
+   adopted Kaisei Decol font, a genuine black field, and the stage clock. */
+#reunion344-caption[hidden]{display:none!important}
+#scene[data-reunion344=wait]{background:#000!important}
+#scene[data-reunion344=wait] #scene-art{visibility:hidden!important}
+#scene #reunion344-caption{position:absolute;inset:0;z-index:59;display:grid;place-items:center;pointer-events:none;background:#000;padding:0 4%;overflow:hidden;color:#ffeff7;text-align:center;container-type:inline-size}
+#scene #reunion344-caption p{margin:0;max-width:100%;font:700 clamp(20px,6.1vw,32px)/1.6 'Kaisei Decol','Hiragino Mincho ProN','Yu Mincho',serif;font-size:clamp(19px,6.5cqw,37px);letter-spacing:.09em;text-shadow:0 0 15px #e6b9d840,0 0 4px #e4c4e82a;white-space:nowrap;opacity:0}
+#scene #reunion344-caption[data-phase=show] p{animation:wait344-words 3.3s ease-in-out both;animation-play-state:paused}
+#scene #reunion344-caption[data-phase=fade] p{animation:wait344-out .85s ease-in-out both;animation-play-state:paused}
+#game[data-stage281-ready=playing] #scene[data-reunion344=wait] #reunion344-words{animation-play-state:running}
+@keyframes wait344-words{
+ 0%{opacity:0;transform:translateY(9px) scale(.984);filter:blur(4px)}
+ 33%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+ 100%{opacity:1;transform:translateY(-3px) scale(1);filter:blur(0)}
+}
+@keyframes wait344-out{0%{opacity:1;transform:translateY(-3px);filter:blur(0)}100%{opacity:0;transform:translateY(-7px) scale(1.012);filter:blur(2px)}}
+@media(prefers-reduced-motion:reduce){#scene #reunion344-caption[data-phase=show] p{animation-name:wait344-still}#scene #reunion344-caption[data-phase=fade] p{animation-name:wait344-still-out}}
+@keyframes wait344-still{0%{opacity:0}15%,100%{opacity:1}}
+@keyframes wait344-still-out{0%{opacity:1}100%{opacity:0}}
+/* The cleared-title pair uses the approved illustrated blank battle plates,
+   not a fresh CSS-only gradient or a duplicate font/bitmap download. */
+#title .title-344-action{position:relative;display:grid;place-items:center;width:min(86%,365px);min-height:52px;height:clamp(52px,8.1svh,74px);padding:0 12% 3px 20%;border:0;border-radius:0;color:#fff7db;background:transparent url('art/rev336/title-button.webp?v=336') center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 3px 5px #160720c9);font:700 clamp(16px,4.7vw,24px)/1 'Kaisei Decol',system-ui,sans-serif;white-space:nowrap;text-shadow:0 2px 2px #100b22;touch-action:manipulation;transition:transform .12s ease,filter .12s ease}
+#title #title-cleared-start{background-image:url('art/rev336/retry-button.webp?v=336')}
+#title .title-344-action:active{transform:scale(.974)}
+#title .title-344-action:focus-visible{outline:2px solid #fff0bc;outline-offset:2px}
+#title[data-special344=yes] .title-actions{gap:7px}
+#title-special-dialog{box-sizing:border-box;width:min(92vw,420px);padding:27px 18px 23px;border:0;border-radius:0;background:transparent url('title-assets/restart-panel93.svg') center/100% 100% no-repeat;color:#fff1fa;text-align:center;filter:drop-shadow(0 12px 25px #130917e0);max-height:calc(100svh - 20px)}
+#title-special-dialog::backdrop{background:radial-gradient(ellipse at center,#2d0a2bb0,#08050ee8)}
+#title-special-dialog[open]{animation:special344-in .24s cubic-bezier(.15,.7,.2,1) both}
+.special344-panel{display:flex;flex-direction:column;align-items:center;gap:13px}
+.special344-panel>img{width:42px;height:auto;filter:drop-shadow(0 3px 5px #e94a856b)}
+#title-special-heading{margin:0;font:700 clamp(19px,5.8vw,29px)/1.25 'Kaisei Decol',system-ui,sans-serif;color:#ffe6ad;white-space:nowrap;text-shadow:0 2px 4px #190d1b}
+#title-special-dialog p{margin:0 0 7px;font:700 clamp(17px,4.8vw,24px)/1.5 'Kaisei Decol',serif;letter-spacing:.18em;color:#ffd2e6}
+#title #title-special-back{width:min(100%,300px);min-height:50px;padding-left:21%;padding-right:12%}
+@keyframes special344-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(orientation:landscape) and (max-height:520px){#title .title-344-action{height:clamp(42px,13svh,60px);min-height:42px;font-size:clamp(16px,3.5svh,22px)}#title-special-dialog{padding:16px 18px}.special344-panel{gap:7px}#title #title-special-back{min-height:42px}}
+@media(prefers-reduced-motion:reduce){#title .title-344-action{transition:none}#title-special-dialog[open]{animation:none}}

@@ -4,7 +4,7 @@
   {group:'第1試合クリア',art:'wave-saved.webp',index:2,comment:'牛舎「消える前に保存しといた」',line:'保存って……さっきの声、消したからセーフじゃなかったの！？'},
   {group:'第1試合クリア',art:'story-raid.webp',index:3,comment:'「切り抜きから来ました」',line:'うそ、もう切り抜きから来てる！ こっちまで飛んでくるの早すぎ！'},
   {group:'第2試合クリア',art:'story-plea.webp',index:1,line:'切り抜きから人が来てる……。\n牛舎のみんな、絶対見に行かなくていいからね！'},
-  {group:'第2試合クリア',art:'wave-viral.webp',index:2,comment:'牛舎「え、どの動画？」「見てくる」',line:'なんで今ので再生が伸びるの！？ 見に行くなって言ったじゃん！',count:true},
+  {group:'第2試合クリア',art:'wave-viral.webp',index:2,comment:'牛舎「え、どの動画？」「見てくる」',line:'なんで今ので切り抜きの再生数が伸びるの！？ 見に行くなって言ったじゃん！',count:true},
   {group:'第2試合クリア',art:'story-headline.webp',index:3,comment:'【速報】みるく、同棲確定！？',line:'「男の声がした」が、なんで「同棲確定」になるの！？ 元の切り抜き、どこ！？'},
   {group:'ボス襲来',art:'story-boss.webp',comment:'赤い予告円から逃げて、爆発のあとに反撃！',line:'見つけた。ここから全部広がってたんだ。その切り抜き、ここで止める！'},
   {group:'炎上鎮火',art:'story-cool.webp',index:1,total:2,comment:'牛舎「で、今日なにやるの？」',line:'……あ、「今日なにやるの？」だって。やっと、いつもの牛舎に戻った。'},

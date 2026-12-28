@@ -29,3 +29,7 @@
  #scene[data-room221="3"] #scene-art{animation:room221-monitor .58s cubic-bezier(.21,.74,.21,1) both}
  @keyframes room221-monitor{from{opacity:.5;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}
 }
+
+/* Six silent cinematic cuts. Image is already decoded before this short
+   exposure settle. The canvas controller supplies small parallax motion and foley. */
+@media(prefers-reduced-motion:no-preference){#game #scene[data-work217][data-work217-ready=yes] #scene-art{animation:work337-cut .28s ease-out both}@keyframes work337-cut{0%{opacity:.67;filter:brightness(.86)}100%{opacity:1;filter:none}}}

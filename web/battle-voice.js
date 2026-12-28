@@ -5,6 +5,7 @@ window.makeBattleVoice=({isMuted})=>{
  const pickBuffers=[],activePicks=new Set();
  const shatterFile='audio/heart97/monument-shatter97.mp3';
  let shatterBuffer,shatterLoading,shatterMedia;
+ const heartImpactFile='audio/heart335/collision.mp3';let heartImpactBuffer,heartImpactLoading,heartImpactMedia;
  const roundSounds={1:'first',2:'second',3:'fate'};
  const roundBuffers={},roundMedia={};
  let roundLoading,roundSource,roundFallback;
@@ -25,7 +26,7 @@ window.makeBattleVoice=({isMuted})=>{
      node.start();onStart?.('buffer');return true;
    }
    if(typeof Audio!=='function')return false;
-   const media=roundMedia[name]??=new Audio('audio/round74/'+name+'.mp3');
+   const media=roundMedia[name]??=new Audio('audio/round335/'+name+'.mp3');
    roundFallback=media;media.volume=phase===3?.76:.87;
    if(media.readyState)media.currentTime=0;
    media.play().then(()=>{if(roundFallback===media&&!isMuted())onStart?.('media');}).catch(()=>{});
@@ -46,7 +47,7 @@ window.makeBattleVoice=({isMuted})=>{
    }
    if(!context)return;
    roundLoading??=Promise.all(Object.values(roundSounds).map(name=>
-     fetch('audio/round74/'+name+'.mp3').then(res=>{if(!res.ok)throw Error('Missing round SE');return res.arrayBuffer();})
+     fetch('audio/round335/'+name+'.mp3').then(res=>{if(!res.ok)throw Error('Missing round SE');return res.arrayBuffer();})
        .then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{roundBuffers[name]=decoded;}).catch(()=>{})
    ));
    launchLoading??=fetch('audio/ready-go.mp3').then(res=>{if(!res.ok)throw Error('Missing READY/GO audio');return res.arrayBuffer();}).then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{launchBuffer=decoded;}).catch(()=>{});
@@ -54,6 +55,7 @@ window.makeBattleVoice=({isMuted})=>{
      fetch('audio/decision48/'+name+'.mp3').then(res=>{if(!res.ok)throw Error('Decision SE missing');return res.arrayBuffer();})
        .then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{pickBuffers[i]=decoded;}).catch(()=>{})
    ));
+   heartImpactLoading??=fetch(heartImpactFile).then(res=>{if(!res.ok)throw Error('Missing heart collision SE');return res.arrayBuffer();}).then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{heartImpactBuffer=decoded;}).catch(()=>{heartImpactLoading=null;});
    shatterLoading??=fetch(shatterFile).then(res=>{
      if(!res.ok)throw Error('Missing monument shatter SE');
      return res.arrayBuffer();
@@ -98,6 +100,14 @@ window.makeBattleVoice=({isMuted})=>{
    if(isMuted()||!pickBuffers[i]||context?.state!=='running')return;
    playImpact(pickBuffers[i],i===0?.78:.48);
  }
+ function playHeartImpact(){
+   if(isMuted()||document.visibilityState==='hidden')return false;
+   if(heartImpactBuffer&&context?.state==='running'){playImpact(heartImpactBuffer,.85);return true;}
+   if(typeof Audio!=='function')return false;
+   heartImpactMedia??=new Audio(heartImpactFile);heartImpactMedia.volume=.85;
+   if(heartImpactMedia.readyState)heartImpactMedia.currentTime=0;
+   heartImpactMedia.play()?.catch(()=>{});return true;
+ }
  function playShatter(){
    if(isMuted()||document.visibilityState==='hidden')return false;
    if(shatterBuffer&&context?.state==='running'){
@@ -111,9 +121,9 @@ window.makeBattleVoice=({isMuted})=>{
    return true;
  }
  function stopPicks(){
-   shatterMedia?.pause();
+   shatterMedia?.pause();heartImpactMedia?.pause();
    for(const node of activePicks){try{node.stop();}catch{}}
    activePicks.clear();
  }
- return {ready,show,stop,announce,endLaunch,pick,playShatter,stopPicks,playBrief,stopBrief,get decoded(){return !!buffer;}};
+ return {ready,show,stop,announce,endLaunch,pick,playHeartImpact,playShatter,stopPicks,playBrief,stopBrief,get decoded(){return !!buffer;}};
 };

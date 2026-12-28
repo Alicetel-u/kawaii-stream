@@ -22,7 +22,6 @@
 #opening-story-flash[data-kind=news] #opening-story-title{
   color:#fff7ef;font-size:clamp(15px,4.1vw,19px);line-height:1.3;
 }
-#opening-story-flash[data-kind=news].impact{animation:clip-hits .46s cubic-bezier(.18,.79,.26,1) both}
 #opening-story-flash[data-kind=news] #opening-story-inset:not([hidden]){
   position:relative; inset:auto; width:100%; margin:0 auto;
   border:0; border-radius:0; box-shadow:none; rotate:0deg;
@@ -77,11 +76,6 @@
 #opening-story-flash[data-kind=dm] #opening-story-title{color:#2b1728;font-size:clamp(15px,4.55vw,20px);line-height:1.25;max-width:none;}
 #opening-story-flash[data-kind=dm].impact{animation:mail-hits .50s cubic-bezier(.15,.82,.29,1) both}
 #opening-story-flash[data-kind=dm].impact .story-copy{animation:mail-opens .43s .2s cubic-bezier(.17,.78,.34,1) both}
-@keyframes clip-hits{
- from{opacity:0;transform:translate3d(35px,-15px,0) rotate(6deg) scale(.85);}
- 54%{opacity:1;transform:translate3d(-5px,3px,0) rotate(-3deg) scale(1.045);}
- to{opacity:1;transform:none;}
-}
 @keyframes clip-meter{from{scale:.03 1}to{scale:1 1}}
 @keyframes clip-play-label{to{opacity:0;scale:.8}}
 @keyframes mail-hits{
@@ -99,7 +93,7 @@
  #opening-story-flash[data-kind=dm]{position:absolute;left:72%;right:auto;top:14%;width:min(43vw,285px)}
 }
 @media(prefers-reduced-motion:reduce){
- #opening-story-flash[data-kind].impact,#opening-story-flash[data-kind=dm].impact .story-copy,
+ #opening-story-flash[data-kind=dm].impact,#opening-story-flash[data-kind=dm].impact .story-copy,
  #opening-story-inset[data-repeat=yes].impact .clip-ui-progress,#opening-story-inset[data-repeat=yes] .clip-screen-mark{animation:none}
 }
 #opening-story-inset .clip-display{z-index:3}
@@ -141,19 +135,6 @@
  }
 }
 #opening-story-flash[data-kind=dm] #opening-story-title{text-wrap:balance}
-#opening-story-flash[data-kind=news].impact{
-  transform-origin:89% 23%;
-  animation:rich-clip-pop .46s cubic-bezier(.19,.8,.31,1) both;
-}
-@keyframes rich-clip-pop{
- 0%{opacity:0;transform:translate3d(35px,-15px,0) rotate(6deg) scale(.86)}
- 26%{opacity:1;transform:translate3d(25px,-10px,0) rotate(4deg) scale(1.095)}
- 77%{opacity:1;transform:translate3d(2px,0,0) rotate(.5deg) scale(1)}
- 100%{opacity:1;transform:none}
-}
-@media(prefers-reduced-motion:reduce){
- #opening-story-flash[data-kind=news].impact{animation:none}
-}
 
 /* First clip: the archived feed is distinct from the full-screen live camera. */
 #scene:is([data-beat=intro-clip],[data-beat=intro-battle]) #opening-story-flash[data-kind=news] #opening-story-inset .clip-display img{
@@ -173,3 +154,29 @@
    animation:clip-meter var(--wipe-voice-duration) linear both;
  }
 }
+
+/* Speaking clip: GPU-composited movement of the existing player + headline.
+   Keep its authored corner, bezel, typography and layer order at rest. */
+#opening-story-flash[data-kind=news][data-clip-focus334]{
+ transform-origin:50% 50%;animation:none;z-index:18;
+ will-change:transform,rotate;
+}
+#opening-story-flash[data-kind=news][data-clip-focus334=center]{
+ transition:none;
+ transform:translate3d(var(--clip334-x,0px),var(--clip334-y,0px),0) scale(var(--clip334-scale,1));
+ rotate:0deg;
+}
+#opening-story-flash[data-kind=news][data-clip-focus334=return]{
+ transition:transform .36s cubic-bezier(.19,.78,.27,1),rotate .36s cubic-bezier(.19,.78,.27,1);
+ transform:none;
+}
+#opening-story-inset[data-wipe-voice=playing] .clip-screen-mark{opacity:0}
+#opening-story-inset[data-wipe-voice=done]:not([data-clip=still]) .clip-ui-progress{animation:none!important;scale:1 1}
+#opening-story-inset[data-wipe-voice=done] .clip-screen-mark{opacity:0}
+@media(prefers-reduced-motion:reduce){
+ #opening-story-flash[data-kind=news][data-clip-focus334]{transition:none;will-change:auto}
+}
+
+/* Do not show a scrub animation before native clip audio really starts. */
+#opening-story-inset[data-repeat=yes].impact:not([data-wipe-voice=playing]):not([data-wipe-voice=done]) .clip-ui-progress{animation:none;scale:.04 1}
+#opening-story-inset[data-repeat=yes]:not([data-wipe-voice=playing]):not([data-wipe-voice=done]) .clip-screen-mark{animation:none}

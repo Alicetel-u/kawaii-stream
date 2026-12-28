@@ -17,10 +17,10 @@ const sf={
  voiceFirst:['audio/tower230/first.mp3',.92],voiceChain:['audio/tower230/chain.mp3',.92],voiceFinal:['audio/tower230/final.mp3',.92],voiceCharge:['audio/tower230/charge.mp3',.92],voiceBomb:['audio/tower230/bomb.mp3',.92],core:['part3/race/assets/perfect197.wav',.88],
  chain:['part3/race/assets/perfect197.wav',.64],finish:['part3/race/assets/perfect197.wav',.86],clear:['part3/survival/sound/phase-mix256.mp3',.72],stage:['audio/round74/start-up76.mp3',.45],lose:['part3/survival/sound/hit.mp3',.62]
 };
-w.makeTower227Host=({game,isMuted,audioContext,syncMusic,onFinish})=>{
+w.makeTower227Host=({game,isMuted,audioContext,syncMusic,prepareWinFrame,onFinish})=>{
  let root=document.createElement('section');root.id='tower227';root.tabIndex=0;root.setAttribute('role','application');root.setAttribute('aria-label','みるくタワーブレイク。タッチまたはマウスで照準を動かして離す。スマホは指の真上が破壊ポイント。長押しで強攻撃。残弾内で全5会場を破壊');let cv=document.createElement('canvas');cv.setAttribute('aria-label','全画面の塔破壊ゲーム');let o=document.createElement('output');o.setAttribute('aria-live','polite');const loading=document.createElement('div');loading.className='tower254-loading';loading.textContent='LOADING…';root.append(cv,o,loading);game.append(root);root.dataset.phase='loading';
  let rect=cv.getBoundingClientRect(),H=Math.max(640,Math.min(980,rect.height/Math.max(1,rect.width)*390)),draw=w.Tower227Draw.init(cv,matchMedia('(prefers-reduced-motion: reduce)').matches),tower=w.Tower227.make(H,ev),s=tower.s,ro=new ResizeObserver(draw.resize);ro.observe(cv);
- let waiting254=false,loadFailed254=false,closed=false,live=false,raf=0,last=0,held=null,facing247=null,pointerType252="mouse",bank=new Map(),bus=null,sources=new Set(),players=new Set(),soundsAt=new Map(),spoken=new Set(),voiceUntil=-99,voiceQueue=null,impactQueue=-99,chargeTier250=0;
+ let winFrameReady=null,waiting254=false,loadFailed254=false,closed=false,live=false,raf=0,last=0,held=null,facing247=null,pointerType252="mouse",bank=new Map(),bus=null,sources=new Set(),players=new Set(),soundsAt=new Map(),spoken=new Set(),voiceUntil=-99,voiceQueue=null,impactQueue=-99,chargeTier250=0;
  function paused(){return document.hidden||!!document.querySelector('#qa-settings-panel')?.open;}
  function prime(){let ctx=audioContext?.();if(!ctx||closed)return;if(ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(()=>{});if(bus===ctx)return;bus=ctx;const audioLoads=new Map();for(let [k,[url]] of Object.entries(sf)){if(!audioLoads.has(url))audioLoads.set(url,fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&ctx.decodeAudioData(a)).catch(()=>null));audioLoads.get(url).then(b=>{if(b&&!closed)bank.set(k,b)});}}
  const priority250=new Set(['breakGlass','crack','blast','chargeHold','chargeReady','chargeMax','core','clear','finish','chain']);
@@ -77,7 +77,7 @@ w.makeTower227Host=({game,isMuted,audioContext,syncMusic,onFinish})=>{
   if(k==='clear'){play('clear',1,.92,.62,.3);play('smash',.76,.88,.43,.12);o.textContent='塔を破壊！';}
   if(k==='stage'){play('stage',1.15,.87,.35,.12);}
   if(k==='ready'){o.textContent=w.Tower227.JP[s.stage]+' '+(s.section?'奥の塔':'前の塔');if(!s.section&&s.stage>0)react('すず',s.stage===4?'ラスト、いけー！':'次の塔デカい！');}
-  if(k==='victory'){play('clear',1.08,.95,.65,.25);play('core',1.05,.85,.60,.25);o.textContent='全塔破壊！ '+s.score+'点';}
+  if(k==='victory'){winFrameReady=prepareWinFrame?.()||null;play('clear',1.08,.95,.65,.25);play('core',1.05,.85,.60,.25);o.textContent='全塔破壊！ '+s.score+'点';}
   if(k==='lose'){play('lose',.82,.9,.4);o.textContent=d.reason==='ammo'?'弾切れ':'時間切れ';}
  }
  function point(e){let b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*390/b.width,y:(e.clientY-b.top)*H/b.height};}
@@ -96,7 +96,7 @@ w.makeTower227Host=({game,isMuted,audioContext,syncMusic,onFinish})=>{
    }else loading.hidden=true;
    tower.advance(dt);updateEffects();draw.render(tower);
    Object.assign(root.dataset,{stage:s.stage+1,section:s.section+1,phase:s.phase,clock:s.t.toFixed(3),stageClock:s.stageT.toFixed(2),shots:s.shots,ammo:s.ammo,ammoMax:s.ammoMax,overheadDropped:s.dropped,overheadTotal:tower.world.overhead.length,hits:s.hits,misses:s.misses,broken:s.broken,fallBroken:s.fallBroken,remaining:tower.world.items.filter(a=>!a.dead).length,cores:s.cores,combo:s.combo,peak:s.peak,score:s.score,rotation:s.maxAngle.toFixed(3),progress:Math.floor(s.brokenWeight/tower.world.total*100),heartCrashes:s.heartCrashes,heartLanded:s.heartCrashAt!==null?"yes":"no",finishing:s.finishing?'yes':'no',finishBroken:s.finishBroken,ejected:s.ejected,finishStarts:s.finishStarts,chargedShots:s.chargedShots,bombs:s.bombs,bombBroken:s.bombBroken,blastHits:s.blastHits,chargeProgress:(s.charge?.p||0).toFixed(3),aimTipX:(s.charge||s.aim)?.x?.toFixed(1)||'',aimTipY:(s.charge||s.aim)?.y?.toFixed(1)||'',aimBodyX:(s.charge||s.aim)?.pose?.bodyX?.toFixed(1)||'',aimBodyY:(s.charge||s.aim)?.pose?.bodyY?.toFixed(1)||'',aimFacing:(s.charge||s.aim)?.pose?.flip===true?'left':'right',aimWidth:(s.charge||s.aim)?.pose?.width||'',aimTouchGap:(s.charge||s.aim)?.pose?.touchGap||0,comment:draw.commentActive(s.t),cutin:draw.cutinActive(s.t)&&s.phase==='play'?'yes':'no'});
-   if((s.phase==='won'&&s.phaseT>2.10)||(s.phase==='lost'&&s.phaseT>1.25)){onFinish(s.phase==='won'?'win':'lose',s.loseReason);return;}
+   if((s.phase==='won'&&s.phaseT>2.10&&(!winFrameReady||winFrameReady()||s.phaseT>=6.10))||(s.phase==='lost'&&s.phaseT>1.25)){onFinish(s.phase==='won'?'win':'lose',s.loseReason);return;}
  }raf=requestAnimationFrame(frame);}
  function start254(){if(waiting254||closed||live)return;waiting254=true;loading.hidden=false;loading.textContent='LOADING…';w.Tower227Draw.preload().then(ok=>{waiting254=false;if(closed)return;if(ok===false){loading.textContent='タップして再読み込み';return;}live=true;last=0;loading.hidden=true;play('stage',1,.9,.42);o.textContent='スタート！';}).catch(()=>{waiting254=false;if(!closed)loading.textContent='タップして再読み込み';});}
  prime();start254();raf=requestAnimationFrame(frame);

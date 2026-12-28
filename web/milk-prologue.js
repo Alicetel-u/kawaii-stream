@@ -24,13 +24,16 @@ window.applyMilkPrologue = packs => {
  for(const reply of replies){
    const k='intro-reclip-'+reply.id;
    s['intro-reply-'+reply.id]=milk('arashi-reply-'+reply.id,reply.line,k,reply.chat,{pro:'battle',duel:'answer',music:'battle',replyImpact:true});
-   s[k]=milk('arashi-reclip','切り抜き早すぎんだろ！','intro-spill',[
+   s[k]=milk('arashi-reclip','切り抜き早すぎんだろ！','stage344-rino-spill',[
      ['ねむポテ','今の配信も切られた'],['通り雨','もう回ってる'],
    ],{pro:'rapid-clip',music:'battle',storyFlash:{type:'news',label:'新着の切り抜き',title:reply.headline,quote:reply.quote,thumb:'arashi-reply-'+reply.id}});
  }
- s['intro-timeout']=milk('arashi-reclip','黙ってても切り抜くの！？','intro-spill',[
+ s['intro-timeout']=milk('arashi-reclip','黙ってても切り抜くの！？','stage344-rino-spill',[
    ['ツン','返事なし？'],['ねむポテ','まだ話してないよ'],
  ],{pro:'rapid-clip',music:'battle',storyFlash:{type:'news',label:'新着の切り抜き',title:'みるく、炎上にだんまり',thumb:A.fight}});
+ // Show the collateral backlash in Rino's own broadcast before Milk reacts.
+ // All four response branches converge here, without changing any response voice.
+ s['stage344-rino-spill']={art:'rino344-spill',artAlt:'切り抜きの炎上コメントに困惑するリノの配信',mode:'room',music:'battle',line:'',speaker:'',next:'intro-spill',stage281:'hold',tower234Auto:3700,cut:false};
  s['intro-spill']=milk('arashi-spill','待って。あの子は関係ないでしょ！','intro-cancel',[
    ['通り雨','さっきのも切り抜かれてる'],
    ['初見しずく','コラボ相手の枠まで荒れてる'],

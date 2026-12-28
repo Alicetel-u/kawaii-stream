@@ -162,3 +162,33 @@
 #debug-jump-panel :is(.debug-jump-options button,summary):active{background-color:#523148}
 @media(hover:hover){#debug-jump-panel :is(.debug-jump-options button,summary):hover{background-color:#3c2939}}
 @media(max-width:355px){#debug-jump-panel .debug-jump-list{padding-inline:9px}#debug-jump-panel [data-kind=games] button{gap:5px}#debug-jump-panel .dj259-thumb{width:35px;flex-basis:35px}}
+
+/* rev325: quick-access QA navigator. The existing game styling is untouched. */
+#debug-jump-panel[open]{grid-template-rows:auto auto minmax(0,1fr);width:min(490px,calc(100vw - 16px));height:min(770px,calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom))));max-height:calc(100dvh - 24px);border-radius:15px;}
+#debug-jump-panel .dj325-controls{padding:12px 14px 10px;background:#19141e;border-bottom:1px solid #3c2a3f;display:grid;gap:10px;}
+#debug-jump-panel .dj325-search{display:flex;align-items:center;gap:8px;border:1px solid #73586d;background:#0c0a10;border-radius:9px;padding:0 10px;min-height:46px}
+#debug-jump-panel .dj325-search:focus-within{border-color:#ff85c0}
+#debug-jump-panel .dj325-search-icon{font-size:27px;color:#e7c790;line-height:1}
+#debug-jump-panel input[type=search]{appearance:none;-webkit-appearance:none;width:100%;min-width:0;flex:1;background:none;border:0;outline:none;color:#fff;font:16px/1.2 system-ui,sans-serif;padding:12px 0}
+#debug-jump-panel input[type=search]::-webkit-search-cancel-button{appearance:none;-webkit-appearance:none}
+#debug-jump-panel .dj325-clear{border:0;padding:0;width:33px;min-width:33px;min-height:33px;background:none;color:#e8c4dc;font-size:20px}
+#debug-jump-panel .dj325-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#debug-jump-panel .dj325-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #5c485c;background:#211925;border-radius:7px;color:#dbcfdf;min-height:44px;font-size:14px}
+#debug-jump-panel .dj325-tabs button[aria-pressed=true]{background:#f1a8ce;color:#1f111c;border-color:#ffd2e9;box-shadow:inset 0 -3px #d660a4}
+#debug-jump-panel .dj325-tabs small{font-size:10px;opacity:.8}
+#debug-jump-panel .dj325-panel[hidden],#debug-jump-panel .dj325-empty[hidden],#debug-jump-panel .dj325-clear[hidden]{display:none!important}
+#debug-jump-panel .dj325-panel{position:relative;inset:auto;height:auto;min-width:0;width:100%;overflow:visible;flex:none}
+#debug-jump-panel .dj325-rowcopy{display:grid;gap:4px;min-width:0;text-align:left}
+#debug-jump-panel .dj325-rowcopy small{font:650 10px/1.25 system-ui,sans-serif;letter-spacing:.03em;color:#cbb09a}
+#debug-jump-panel .dj325-rowcopy strong{font:750 15px/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
+#debug-jump-panel [data-panel=latest] .debug-jump-options,#debug-jump-panel [data-panel=results] .debug-jump-options{gap:7px;border:0}
+#debug-jump-panel [data-panel=latest] .debug-jump-options button,#debug-jump-panel [data-panel=results] .debug-jump-options button{padding:9px 12px;min-height:58px;background:#251b2b;border:1px solid #503b53;border-radius:8px;gap:10px}
+#debug-jump-panel [data-panel=latest] button[data-new]{border-color:#c66e9e;background:linear-gradient(110deg,#45233e,#251e2c)}
+#debug-jump-panel .dj325-newbadge{font:800 9px/1 system-ui,sans-serif;letter-spacing:.04em;color:#ffdcae;order:-1;border:1px solid #c68c8f;border-radius:4px;padding:5px 4px}
+#debug-jump-panel .dj325-badge{font:650 11px/1 system-ui;color:#c9abbf;background:#302333;border-radius:10px;min-width:22px;text-align:center;padding:5px 6px;margin-left:auto}
+#debug-jump-panel summary i{margin-left:0}
+#debug-jump-panel details summary{min-height:52px;padding:0 7px}
+#debug-jump-panel details button{min-height:48px}
+#debug-jump-panel .dj325-count{font:600 13px/1.4 system-ui;color:#e7c790;margin:0 0 9px}
+#debug-jump-panel .dj325-empty{font:500 14px/1.6 system-ui;color:#cabac9;margin:25px 3px;text-align:center}
+@media(max-width:355px){#debug-jump-panel .dj325-controls{padding-inline:9px}#debug-jump-panel .dj325-tabs button{gap:4px;font-size:13px}#debug-jump-panel .dj325-rowcopy strong{font-size:14px}}

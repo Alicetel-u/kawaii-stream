@@ -131,3 +131,18 @@
   content:"";position:absolute;inset:0;background:#000;z-index:9999;
   opacity:var(--echo286-black,0);pointer-events:none;
 }
+
+/* Rev336 game-over controls: bespoke transparent game menu art, live text. */
+#scene[data-rino-gameover=yes] #novel-choice-dock{inset:56% 4% auto;}
+#scene[data-rino-gameover=yes] #choices{gap:clamp(10px,2svh,17px)}
+#scene[data-rino-gameover=yes] #choices button{
+ --rino-button-art:url('art/rev336/title-button.webp?v=336');
+ display:grid;place-items:center;min-height:58px;height:clamp(64px,9.4svh,84px);width:min(100%,380px);
+ padding:4px 18% 5px 26%;font:900 clamp(16px,min(5.05vw,3.1svh),24px)/1.07 "Dela Rino","Dela Heart",system-ui,sans-serif;
+ letter-spacing:.015em;color:#fff9e8;paint-order:stroke fill;-webkit-text-stroke:.8px #251122;
+ text-shadow:0 2px 1px #060710;white-space:normal;overflow:visible;filter:drop-shadow(0 3px 5px #0c071c9e);
+}
+#scene[data-rino-gameover=yes] #choices button:first-child{--rino-button-art:url('art/rev336/retry-button.webp?v=336');font-size:clamp(16px,min(5.05vw,3.1svh),24px);}
+#scene[data-rino-gameover=yes] #choices button::before{content:none!important}
+#scene[data-pro=gameover]:not([data-rino-gameover=yes],[data-beat=intro-gameover]) #game-over span{box-sizing:border-box;display:grid;place-items:center;width:min(84vw,370px);height:clamp(58px,9svh,80px);padding:0 18% 0 26%;background:url('art/rev336/title-button.webp?v=336') center/100% 100% no-repeat;color:#fff9e8;font:900 clamp(16px,4.8vw,24px)/1.1 system-ui,sans-serif;text-shadow:0 2px 1px #09213c;}
+@media(orientation:landscape) and (max-height:520px){#scene[data-rino-gameover=yes] #novel-choice-dock{inset:54% 4% auto}#scene[data-rino-gameover=yes] #choices button{height:clamp(43px,13svh,58px);min-height:43px;font-size:clamp(15px,4svh,20px);width:min(100%,325px);padding:3px 42px 3px 75px}#scene[data-rino-gameover=yes] #choices{gap:4px}}

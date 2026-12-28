@@ -33,8 +33,22 @@ window.makeOpeningAudio=({isMuted})=>{
     'audience-spill':'audience-spill.mp3',
   };
   const rawSource=key=>{
+    if(key==='voice343-yui-final')return 'audio/voice343/yui-final.mp3';
+    if(key==='voice344-yui-wait')return 'audio/voice344/yui-wait.mp3';
+    if(/^voice342-(?:slot-in|irony|ai-what)$/.test(key))return 'audio/voice342/'+key.slice(9)+'.mp3';
+    if(/^voice338-(?:inherit-start|slot-idea|slot-react|tower-instruct|bug-instruct)$/.test(key))return 'audio/voice338/'+key.slice(9)+'.mp3';
+    // Rev328: the original terminal accent is included once before the new fixed AI voice.
+    if(/^dialog321-(?:ask|fascinated|history|curiosity|dream-answer|efficient)$/.test(key)||/^dialog322-(?:shackles|methods|delegate|wish|mission|dream|consent)$/.test(key))return 'audio/voice328/'+key+'.mp3';
+    if(/^dialog332-[a-z-]+$/.test(key))return 'audio/voice332/'+key+'.mp3';
+    if(/^dialog324-[a-z-]+$/.test(key))return 'audio/voice324/'+key+'.mp3';
+    if(key==='ambush324')return 'audio/scene324/ambush.mp3';
+    if(key==='ambush341')return 'audio/scene341/ambush.mp3';
+    if(/^dialog322-[a-z-]+$/.test(key))return 'audio/voice322/'+key+'.mp3';
+    if(/^(transfer|vanish)322$/.test(key))return 'audio/scene322/'+key+'.mp3';
+    if(/^dialog321-[a-z-]+$/.test(key))return 'audio/voice321/'+key+'.mp3';
+    if(/^(radio|link|ai)321$/.test(key))return 'audio/scene321/'+key+'.mp3';
     if(/^uncle308-[a-z]+$/.test(key))return 'audio/voice308/'+key+'.mp3';
-    if(/^(keyboard|knock|alarm)308$/.test(key))return 'audio/scene308/'+key+'.mp3';
+    if(/^(keyboard|knock|alarm)308$/.test(key))return 'audio/scene308/'+key+'.mp3'+(key==='knock308'?'?v=342':'');
     if(/^dm283-(?:sender|unknown|dismiss|routine|ignore)$/.test(key))return 'audio/voice283/'+key+'.mp3';
     if(/^(?:reveal282-(?:yui-shout|uncle-hears|open-call)|uncle282-(?:live-before|call-notice|comment-panic))$/.test(key))return 'audio/voice282/'+key+'.mp3';
     if(key==='uncle281-hotel-surprise')return 'audio/voice281/uncle281-hotel-surprise.mp3';
@@ -75,11 +89,13 @@ window.makeOpeningAudio=({isMuted})=>{
     if(/^race213-yui-[1-5]$/.test(key))return 'audio/race213/'+key.slice(8)+'.mp3';
     if(/^race212-win-[1-6]$/.test(key))return 'audio/race212/'+key.slice(8)+'.mp3';
     if(key==='holiday188-anger')return 'audio/holiday188/anger.mp3';
+    if(/^voice336-race-(?:bet|lose|win)$/.test(key))return 'audio/voice336/'+key.slice(9)+'.mp3';
     if(/^holiday182-(?:deflect|challenge|bet|win|lose)$/.test(key))return 'audio/holiday182/'+key.slice(11)+'.mp3';
     if(/^holiday178-(?:play|regret|skip|reply)$/.test(key))return 'audio/holiday178/'+key.slice(11)+'.mp3'+(key==='holiday178-skip'?'?v=179':'');
     if(key==='cow121-yui-2')return 'audio/cow121/cow121-yui-2-159.mp3';
     if(/^cow121-(?:signoff|yui-[1-3])$/.test(key))return 'audio/cow121/'+key+'.mp3';
     if(/^rino-after-(win|a|b|c)$/.test(key))return 'audio/rino-after119/'+key+'.mp3';
+    if(key==='intro-alarm')return 'audio/voice335/intro-alarm.mp3?v=335';
     if(yui77.has(key))return 'audio/yui-77/'+key+'.mp3';
     if(/^duel76-[0-2]-[0-2]$/.test(key))return 'audio/duel76/'+key.slice(7)+'.mp3';
     if(/^w71-(?:line-(?:0[1-9]|1[0-6])|fx-(?:home|setdown))$/.test(key))return 'audio/warehouse71/'+key+'.mp3';

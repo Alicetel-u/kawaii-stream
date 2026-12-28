@@ -71,14 +71,14 @@ test('Chapter 5 flight / silence / protection: exact script, accessible frame, t
   x.get('dialogue').click();x.advance(100);
  }
  a.equal(x.beat(),'zintro258-breath');a.equal(x.get('dialogue').hidden,true);
- x.advance(200);a(!x.voices.includes('zintro258-impact'));x.advance(180);a(x.voices.includes('zintro258-impact'));
- x.advance(900);a.equal(x.beat(),'zombie231-preview');a(x.mounts.at(-1).zombie);
+ x.advance(200);a(!x.voices.includes('zintro258-impact'));x.advance(180);a(!x.voices.includes('zintro258-impact'));
+ x.advance(900);a.equal(x.beat(),'stage324-ambush');a(x.voices.includes('ambush341'));a(!x.mounts.some(m=>m.zombie));
  a.equal(x.get('scene').dataset.zintro258,undefined);
 });
-test('Mid-scene save resumes directly; the previous battle checkpoint stays inside battle',()=>{
+test('Mid-scene save resumes directly; the previous battle checkpoint resumes the cinematic',()=>{
  const {boot,data,old}=new Function('require','__dirname',fixture+'return {boot,data,old}')(require,__dirname);
  for(const key of ['zintro258-surrounded','zintro258-promise','zombie231-preview']){
-  const x=boot(data(old(key,5)));x.boot();x.resume();a.equal(x.beat(),key);
+  const x=boot(data(old(key,5)));x.boot();x.resume();a.equal(x.beat(),key==='zombie231-preview'?'stage324-ambush':key);
  }
 });
 test('Rev257-format saves with real pre-intro story signature migrate without resetting their current line',()=>{
@@ -88,6 +88,6 @@ test('Rev257-format saves with real pre-intro story signature migrate without re
  for(const [key,ch] of [['tower243-collapse',4],['zombie231-preview',5]]){
   const legacy=prior.boot(prior.data(prior.old(key,ch)));legacy.boot();legacy.resume();
   const raw=legacy.save();a.notEqual(raw.story,'17rusmu');a.equal(raw.key,key);
-  const x=now.boot(now.data(raw));x.boot();x.resume();a.equal(x.beat(),key);a.notEqual(x.save().story,raw.story);a.equal(x.save().base,22420);
+  const x=now.boot(now.data(raw));x.boot();x.resume();a.equal(x.beat(),key==='zombie231-preview'?'stage324-ambush':key);a.notEqual(x.save().story,raw.story);a.equal(x.save().base,22420);
  }
 });

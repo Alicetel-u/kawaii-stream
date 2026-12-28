@@ -1,0 +1,23 @@
+/* All key art and wordmarks are raster originals; CSS merely places and moves them. */
+#minibattle338{position:absolute;inset:0;z-index:71;isolation:isolate;overflow:hidden;background:#150915;display:grid;place-items:center;touch-action:manipulation;container-type:size;user-select:none;-webkit-user-select:none;}
+#game[data-mini-intro338] #qa-settings{z-index:74;}
+#minibattle338 .mini338-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;animation:mini338-appear .5s cubic-bezier(.16,.78,.24,1) both;}
+#minibattle338 [hidden]{display:none!important;}
+#minibattle338 .mini338-fallback{position:absolute;inset:15% 5%;display:grid;place-items:center;text-align:center;color:#fff4df;font:950 italic clamp(32px,11cqw,64px)/1.08 system-ui,sans-serif;text-shadow:3px 4px #b90b61;}
+#minibattle338 .mini338-tap{position:absolute;inset:0;z-index:4;background:transparent;border:0;padding:0;width:100%;height:100%;color:#fff4e4;cursor:pointer;touch-action:manipulation;}
+#minibattle338 .mini338-tap span{position:absolute;bottom:max(5.5%,calc(env(safe-area-inset-bottom) + 14px));left:5%;right:5%;text-align:center;font:950 italic clamp(17px,5.6cqw,28px)/1 system-ui,sans-serif;letter-spacing:.16em;paint-order:stroke;-webkit-text-stroke:2px #170d1b;text-shadow:0 0 8px #ff208e,2px 2px #9a195a;animation:mini338-breathe 1.5s ease-in-out infinite;pointer-events:none;}
+#minibattle338 .mini338-tap:disabled span{opacity:0;animation:none;}
+#minibattle338 .mini338-tap:focus-visible{outline:3px solid #ffd9a3;outline-offset:-5px;}
+#minibattle338 .mini338-guide{position:absolute;left:6%;right:6%;bottom:12%;height:24%;box-sizing:border-box;background:url('battle-assets/decision-plate.webp') center/100% 100% no-repeat;display:grid;align-content:center;justify-items:center;padding:10% 12% 9%;text-align:center;color:#fff8e5;rotate:-2deg;}
+#minibattle338 .mini338-guide-name{font:900 clamp(13px,4cqw,20px)/1 system-ui,sans-serif;color:#ffc9e5;letter-spacing:.08em;}
+#minibattle338 .mini338-guide p{margin:6px 0;font:950 clamp(20px,6.5cqw,32px)/1.2 system-ui,sans-serif;text-shadow:2px 2px #74133b;}
+#minibattle338 .mini338-guide small{font:750 clamp(12px,3.5cqw,18px)/1.2 system-ui,sans-serif;color:#ffe4ae;}
+#minibattle338[data-phase=count] .mini338-art{filter:brightness(.5) saturate(.8);animation:none;transform:scale(1.02);}
+#minibattle338 .mini338-count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#10071744;}
+#minibattle338 .mini338-count img{width:min(90%,570px);max-height:55%;object-fit:contain;filter:drop-shadow(0 7px 6px #000a);}
+#minibattle338 .mini338-count strong{font:1000 italic clamp(68px,28cqw,150px)/1 system-ui,sans-serif;color:#fff2c6;paint-order:stroke;-webkit-text-stroke:4px #311333;text-shadow:5px 5px #ff267f;}
+#minibattle338[data-beat="READY"] .mini338-count img,#minibattle338[data-beat="READY"] .mini338-count strong,#minibattle338[data-beat="3"] .mini338-count img,#minibattle338[data-beat="3"] .mini338-count strong,#minibattle338[data-beat="2"] .mini338-count img,#minibattle338[data-beat="2"] .mini338-count strong,#minibattle338[data-beat="1"] .mini338-count img,#minibattle338[data-beat="1"] .mini338-count strong,#minibattle338[data-beat="GO!"] .mini338-count img,#minibattle338[data-beat="GO!"] .mini338-count strong{animation:mini338-stamp .28s cubic-bezier(.12,.94,.26,1.08) both;}
+@keyframes mini338-appear{0%{transform:scale(1.08) translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes mini338-stamp{0%{transform:scale(1.46) rotate(-5deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes mini338-breathe{0%,100%{opacity:.85;transform:none}50%{opacity:1;transform:scale(1.035)}}
+@media(prefers-reduced-motion:reduce){#minibattle338 *{animation:none!important}}

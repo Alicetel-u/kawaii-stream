@@ -135,7 +135,7 @@
   // Signature of rev170 kept as an explicit migration baseline.
   const preHoliday171='1898adj', preHoliday173='h9ycez';
   const cow104=window.makeCowshed104?.(by('scene'));
-  const reviewAllows=(c,k)=>/^(?:uncle308|stage308|next-stream308)(?:-|$)/.test(k)?c===5:(k==='zombie231-preview'||/^(?:zintro258|zloop262|dm263|reveal264|inherit267|loop271|reveal275|reveal276|uncle280|stage281|reveal282|uncle282|stage282|dm283|stage283|uncle289|uncle296)-/.test(k))?c===5:/^next-stream(?:245|263|264|267|280|289|296)$/.test(k)?!!packs[c]?.states?.[k]?.nextStream245:(window.isWork217?.(k)||window.isHome219?.(k)||window.isRoom221?.(k)||/^tower(?:227|234|243)-/.test(k))?c===4:(window.isHoliday170?.(k)||window.isHoliday178?.(k)||window.isHoliday182?.(k))?c===3:c===2&&window.isCommentFinale121?.(k)||(window.cowshed104ReviewKey?.(c,k)??true);
+  const reviewAllows=(c,k)=>/^(?:uncle308|stage308|dialog321|stage321|dialog322|stage322|dialog324|stage324|final324|dialog332|stage332|next-stream332|next-stream308|next-stream310|next-stream321|next-stream322|next-stream324)(?:-|$)/.test(k)?c===5:(k==='zombie231-preview'||/^(?:zintro258|zloop262|dm263|reveal264|inherit267|loop271|reveal275|reveal276|uncle280|stage281|reveal282|uncle282|stage282|dm283|stage283|uncle289|uncle296)-/.test(k))?c===5:/^next-stream(?:245|263|264|267|280|289|296)$/.test(k)?!!packs[c]?.states?.[k]?.nextStream245:(window.isWork217?.(k)||window.isHome219?.(k)||window.isRoom221?.(k)||/^tower(?:227|234|243)-/.test(k))?c===4:(window.isHoliday170?.(k)||window.isHoliday178?.(k)||window.isHoliday182?.(k))?c===3:c===2&&window.isCommentFinale121?.(k)||(window.cowshed104ReviewKey?.(c,k)??true);
   const proAudio=window.makePrologueAudio?.({button:by('game-sound')});
   const openingAudio=window.makeOpeningAudio?.({isMuted:()=>proAudio?.muted});
   const firstLiveKey = packs[1].states['c1-live-entry'] ? 'c1-live-entry' : 'flinch';
@@ -195,11 +195,66 @@
   window.NextStream245?.sustain291?.(packs);
   window.NextStream245?.extend296?.(packs);
   window.applyChapter308?.(packs);
+  window.applyFinale324?.(packs);
+  window.applyEnding331?.(packs);
+  window.applyReunion332?.(packs);
+  window.RinoDraw335?.apply(packs);
+  // Only Yui's live wager: one real take per visible beat. Keep the saved graph
+  // and the independently authored uncle replay intact.
+  const wager336=packs[3]?.states?.['holiday182-bet'];
+  if(wager336){
+    const turns=[
+      {cue:'voice336-race-bet',text:'じゃあ、レースで勝負！'},
+      {cue:'voice336-race-lose',text:'みんなが勝ったら、あのセリフ、もう一回だけ言ってあげる♡'},
+      {cue:'voice336-race-win',text:'そのかわり、こっちが勝ったら昨日のことは忘れてよね？'}
+    ];
+    Object.assign(wager336,{voice:turns[0].cue,voicePages:turns,line:turns.map(p=>p.text).join('　')});
+  }
+  // Rev338: preserve existing scene keys, save signature and artwork.
+  // Only the intended read and holiday lead-in change, before host mount.
+  const story338=packs[5]?.states;
+  if(story338?.['inherit267-memory']){
+    const m=story338['inherit267-memory'];
+    m.line=m.line.replace('好きなものも','好きな物も');
+    m.displayLines=m.displayLines?.map(line=>line.replace('好きなものも','好きな物も'));
+  }
+  if(story338?.['inherit267-start']){
+    const line='……よし。俺なら、やれる。';
+    Object.assign(story338['inherit267-start'],{line,displayLines:[line],voice:'voice338-inherit-start'});
+  }
+  if(story338?.['uncle289-beer']){
+    const beer=story338['uncle289-beer'],first=beer.line,next='せっかくの休みだし、久しぶりにスロットでも行くか。';
+    beer.voicePages=[{cue:beer.voice,text:first},{cue:'voice338-slot-idea',text:'せっかくの休みだし、\n久しぶりにスロットでも行くか。'}];
+    beer.line=first+'　'+next;delete beer.displayLines;
+  }
+  // Rev342: the shop is ordinary; only the arrival and reflective lines
+  // get new takes. The pre-arrival beer story and all destination keys stay.
+  if(story338?.['uncle289-slot-in']){
+    const line='……久しぶりだな、この感じ。',cue='voice342-slot-in';
+    Object.assign(story338['uncle289-slot-in'],{line,displayLines:['……久しぶりだな、','この感じ。'],voice:cue,voicePages:[{cue,text:line}],voiceStartDelay:820,artAlt:'久しぶりに訪れた普通のパチスロ店で筐体を眺めるおじさん'});
+  }
+  if(story338?.['uncle296-irony']){
+    const line='ゆいがあんなに苦しんだのに……俺には、こんなに簡単にできてしまう。皮肉なもんだ。';
+    Object.assign(story338['uncle296-irony'],{line,displayLines:['ゆいがあんなに','苦しんだのに……','俺には、こんなに簡単に','できてしまう。','皮肉なもんだ。'],voice:'voice342-irony',artAlt:'ゆいの苦しみを思い返し、重い表情でうつむくおじさん'});
+  }
+  if(story338?.['dialog321-what'])story338['dialog321-what'].voice='voice342-ai-what';
+  // The original ambush picture is the impact, not the preceding fade to black.
+  if(packs[5]?.states?.['stage324-ambush'])packs[5].states['stage324-ambush'].stage281SE='ambush341';
+  // Presentation-only accessibility labels are applied after the saved graph signature.
+  window.applyWork337?.(packs);
+  const home330States=packs[4]?.states;
+  if(home330States?.['work219-seat'])home330States['work219-seat'].artAlt='夕暮れの配信部屋、ゲーミングチェアに腰を下ろす';
+  for(let n=1;n<=4;n++)if(home330States?.['room221-'+n])home330States['room221-'+n].artAlt=n<=2?'夕暮れ、ゲーミングチェアで息をつく':'暮れた配信部屋、モニターの前で手をキーボードに置く';
+
+  // The final uncle line mirrors the quiet, dark Yui cut in Chapter 3.
+  const reveal337=home330States?.['room221-4'];
+  if(reveal337)Object.assign(reveal337,{line:'ワタシのみるくを…',displayLines:['ワタシのみるくを…'],art:'uncle337-reveal',artAlt:'暗い配信部屋。目元を影が覆うおじさんのバストアップ。'});
+
   // Voice-only corrections after the historical save signature is calculated.
   for(const cue of ['tower234-tease','tower234-announcement','tower234-launch','tower227-ammo-lose']){const state=packs[4]?.states?.[cue];if(state)state.voice=cue;}
   // Retired shock-reaction bookmarks continue at the retrospective instead
   // of replaying deleted dialogue or resetting the reader's Chapter 5 save.
-  const currentStoryKey=(c,k)=>c===5&&typeof k==='string'?(k==='zloop262-rewind'?'dm263-prelude':k==='next-stream267'?'uncle280-black':k==='next-stream280'?'uncle289-bonus':k==='next-stream289'?'uncle296-resolve':k==='next-stream296'?'stage308-opening':(window.NextStream245?.resolveHandoff275?.(k)??k)):k;
+  const currentStoryKey=(c,k)=>c===5&&typeof k==='string'?(/^stage324-(?:blast|memory1|memory2|rain)$/.test(k)?'stage324-time-cut':k==='zloop262-rewind'?'dm263-prelude':k==='next-stream267'?'uncle280-black':k==='next-stream280'?'uncle289-bonus':k==='next-stream289'?'uncle296-resolve':k==='next-stream296'?'stage308-opening':k==='next-stream310'?'stage321-clear':k==='next-stream321'?'stage322-begin':k==='next-stream322'&&packs[5]?.states?.['stage324-arrival']?'stage324-arrival':k==='zombie231-preview'&&packs[5]?.states?.['stage324-ambush']?'stage324-ambush':(window.NextStream245?.resolveHandoff275?.(k)??k)):k;
   let pictureTicket=0;
   const completeKeys=new Set(['complete','epilogue-last',packs[6]?.ending].filter(Boolean));
   function normalizeSave(item){
@@ -233,6 +288,7 @@
     if(item?.chapter===5&&item.key==='next-stream263'&&packs[5]?.states?.['reveal264-morning'])item={...item,key:'reveal264-morning'};
     if(item?.chapter===5&&item.key==='next-stream264'&&packs[5]?.states?.['inherit267-memory'])item={...item,key:'inherit267-memory'};
     if(item?.chapter===5&&typeof item.key==='string')item={...item,key:currentStoryKey(5,item.key)};
+    if(item?.chapter===1&&typeof item.key==='string')item={...item,key:window.RinoDraw335?.resolve(item.key)??item.key};
     const i=item?.chapter, k=packs[i]?.states;
     if(![1,2].includes(item?.v)||!k||!Number.isInteger(i)||i<1||i>6||typeof item.key!=='string')return null;
     if(!Number.isSafeInteger(item.base)||item.base<10000||item.base>10000000)return null;
@@ -298,7 +354,9 @@
   function titleCheckpoint(saved){
     const {chapter,key}=saved, scene=packs[chapter]?.states[key];
     if(!reviewAllows(chapter,key)||scene?.cow104==='hold')return '第2章｜バトル3';
-    if(chapter===5&&/^(?:uncle308|stage308|next-stream308)(?:-|$)/.test(key))return key==='next-stream308'?'第7章｜VIRUS SNAKE':'第7章｜AIの正体';
+    if(chapter===5&&/^(?:dialog332|stage332|next-stream332|next-stream324)(?:-|$)/.test(key))return key==='next-stream332'?'第7章｜エンドロール':'第7章｜ミニみるく';
+    if(chapter===5&&/^(?:dialog324|stage324|final324|next-stream324)(?:-|$)/.test(key))return key==='next-stream324'?'第7章｜エンドロール':key==='final324-zombie'?'第7章｜最終決戦':'第7章｜帰還';
+    if(chapter===5&&/^(?:uncle308|stage308|dialog321|stage321|dialog322|stage322|dialog324|stage324|final324|dialog332|stage332|next-stream332|next-stream308|next-stream310|next-stream321|next-stream322|next-stream324)(?:-|$)/.test(key))return key==='next-stream308'?'第7章｜ういるすバトル':key==='next-stream322'?'第7章｜次回配信待機':/^(?:dialog322|stage322)-/.test(key)?'第7章｜AIとの取引':/^(?:dialog321|stage321)-/.test(key)?'第7章｜AIとの対話':'第7章｜AIの正体';
     if(chapter===5&&chapter6PresentationKeys.has(key)){
       if(scene?.nextStream245)return '第6章｜次回配信待機';
       if(key==='uncle289-slot-spin')return '第6章｜パチスロ';
@@ -319,7 +377,7 @@
     if(scene?.tower227)return '第4章｜タワーブレイク';
     if(scene?.home219||scene?.room221)return '第4章｜帰宅';
     if(scene?.work219Thought)return '第4章｜工事現場';
-    if(scene?.work217)return '第4章｜'+(scene.work217<=2?'ごみ収集':'工事現場');
+    if(scene?.work217)return '第4章｜'+((scene.work337?scene.work337.zone==='collect':scene.work217<=2)?'ごみ収集':'工事現場');
     if(scene?.yui213)return '第3章｜配信後・ゆいの部屋';
     if(window.isHoliday182?.(key))return '第3章｜コメントレース';
     if(window.isHoliday178?.(key))return window.isHoliday178Night?.(key)?'第3章｜夜の配信':'第3章｜翌朝';
@@ -334,13 +392,38 @@
     const moment=scene?.mode==='work'?'バイト':scene?.mode==='live'?'配信':'日常';
     return titleChapterName[chapter]+'｜'+moment;
   }
+  let endingTitlePreview331=false,endingTitleSession331=false;
+  function syncEndingTitle331(){
+    const real=endingTitleSession331||!!window.Ending331?.hasClear(localStorage);
+    const cleared=real||endingTitlePreview331;
+    const src=cleared?'title-assets/title-end333.webp?v=333':'title-assets/title-art-arashi43.webp';
+    const art=by('title-art');
+    by('title').dataset.endingCleared=cleared?'yes':'';
+    if(art.getAttribute('src')!==src)art.src=src;
+    art.alt=cleared?'嫉妬するゆい、慌てるおじさん、飛び回るミニみるく':'こちらへ身を乗り出す、みるくとゆい';
+    // Only a real clear or the existing session-local QA preview changes the title mark.
+    const mark=cleared?'kawaii-stream-ending-logo333':'kawaii-stream-logo145';
+    const markSrc='title-assets/'+mark+'.webp',markSmall='title-assets/'+mark+'-sm.webp';
+    const logo=by('title-mark-image'),small=by('title-mark-small');
+    if(small.getAttribute('srcset')!==markSmall)small.setAttribute('srcset',markSmall);
+    if(logo.getAttribute('src')!==markSrc)logo.src=markSrc;
+    by('title-logo-heading').setAttribute('aria-label',cleared?'可愛い配信者なら おじさんだっていいでしょ！？':'可愛い配信者なら、何したっていいよね？！');
+    if(real&&by('boot-art').getAttribute('src')!==src)by('boot-art').src=src;
+    return real;
+  }
+  const resumable344=(saved,realClear)=>!!saved&&!(realClear&&saved.key===window.Ending331?.KEY);
   function updateContinue(){
-    const saved=readSave(), hasSave=!!saved;
+    const saved=readSave(), cleared=syncEndingTitle331();
+    // A replay with an actual unfinished save keeps its Continue action.
+    // A debug-only ending preview never unlocks the real bonus menu.
+    const hasSave=resumable344(saved,cleared),special=cleared&&!hasSave;
     by('title').dataset.resumable=hasSave?'yes':'';
-    by('start').hidden=hasSave;by('continue').hidden=!hasSave;by('title-restart').hidden=!hasSave;
+    by('title').dataset.special344=special?'yes':'';
+    by('start').hidden=hasSave||special;by('continue').hidden=!hasSave;by('title-restart').hidden=!hasSave;
+    by('title-cleared-start').hidden=by('title-special').hidden=!special;
     const marker=by('title-resume-point');
-    marker.hidden=!hasSave;marker.textContent=saved?titleCheckpoint(saved):'';
-    return hasSave?by('continue'):by('start');
+    marker.hidden=!hasSave;marker.textContent=hasSave?titleCheckpoint(saved):'';
+    return hasSave?by('continue'):special?by('title-cleared-start'):by('start');
   }
   function clearSave(){
     if(debugRun67)return;
@@ -389,8 +472,10 @@
   // state/save key stay unchanged, including logical rev264 aliases.
   const corrected278=new Set(['hug','disgust','smile','aside']);
   const shot275Url=shot=>corrected278.has(shot)?'art/reveal278/'+shot+'.webp?v=278':'art/reveal275/'+shot+'.webp?v='+(shot==='calm'?'293':'275');
+  // The first return uses the currently established studio, without changing scene IDs.
+  const homeArt330 = new Map([['work219-home','home'],['work219-seat','seat'],['work221-screen','screen']]);
   const safePic = art => typeof art==='string' && /^[A-Za-z0-9_-]+$/.test(art)
-    ? (/^uncle308-(?:analysis|door|explain|records|astonished|alert|skeptic|yui-surprise|launch)$/.test(art)?'art/uncle308/'+art.slice(9)+'.webp?v=308':/^uncle296-(?:resolve|missions|know|irony)$/.test(art)?'art/uncle296/'+art.slice(9)+'.webp?v=298':/^uncle292-(?:deflect|challenge|win|slip|offline)$/.test(art)?'art/uncle292/'+art.slice(9)+'.webp?v='+(art==='uncle292-deflect'?'295':'292'):/^uncle289-(?:bonus|beer|slot|bar|snack|dawn|archive|live)$/.test(art)?'art/uncle289/'+art.slice(9)+'.webp?v='+(art==='uncle289-live'?'295':'289'):/^dm283-(?:reread|prepare)$/.test(art)?'art/dm283/'+art.slice(6)+'.webp?v=283':/^reveal282-(?:scream|outside|door-open)$/.test(art)?'art/reveal282/'+art.slice(10)+'.webp?v=282':/^uncle282-(?:call-incoming|call-leaked)$/.test(art)?'art/uncle282/'+art.slice(9)+'.webp?v=282':art==='uncle280-hotel-counter'?'art/uncle280/hotel-counter.webp?v=286':art==='uncle280-hotel-outside'?'art/uncle281/hotel-outside.webp?v=281':/^uncle280-(?:transfer|warehouse-entry|warehouse-work|mission-rino|rino-refusal|hotel-bed|call-live|call-panic|call-resolve)$/.test(art)?'art/uncle280/'+art.slice(9)+'.webp?v=280':art==='reveal276-think'?'art/reveal276/think.webp?v=276':art==='dm263-stream'?'art/dm277/start.webp?v=277':/^dm277-(?:start|laugh|talk|end)$/.test(art)?'art/dm277/'+art.slice(6)+'.webp?v=277':shot275(art)?shot275Url(shot275(art)):uncleSceneArt273.has(art)?'art/uncle273/'+uncleSceneArt273.get(art)+'.webp'+(/^(?:work219-|work221-screen$)/.test(art)?'?v=308':'?v=273'):/^dm263-(?:phone|sleep)$/.test(art)?'art/dm263/'+art.slice(6)+'.png?v=263':art==='tower227-win'?'art/tower242-win.png?v=242':art==='tower243-collapse'?'art/tower243-collapse.webp?v=292':art==='next-stream245'?'art/next-stream245.webp?v=292':art==='tower234-live-1'?'art/tower234-live-1.webp?v=297':art==='tower234-live-2'?'art/tower234-live-2.webp?v=296':art==='tower234-live-3'?'art/tower234-live-3.webp?v=294':/^tower234-live-[123]$/.test(art)?'art/'+art+'.png?v=234':'art/'+art+(revisedMilk189.test(art)?'-milk189':art==='hotel101-home'?'-hand103':revisedYuiArt.test(art)?'-yui102':'')+'.webp'+(/^loop272-/.test(art)?'?v=272':/^loop271-/.test(art)?'?v=271':art==='warehouse71-team'?'?v=270':/^work217-[1-4]$/.test(art)?'?v=219':repaintedHoliday175.test(art)?'?v=175':'')) : '';
+    ? (art==='uncle337-reveal'?'art/uncle337-reveal.webp?v=337':art==='work219-return'?'art/uncle273/return.webp?v=337':/^(?:work217-[1-4]|work337-(?:collect2|build2))$/.test(art)?'art/'+art+'.webp?v=337':['collab55-win','cow121-milk-signoff'].includes(art)?'art/'+art+'.webp?v=336':art==='reunion343-close'?'art/reunion343-close.webp?v=343':/^reunion332-(?:emerge|explain|fly|jealous|choice)$/.test(art)?'art/'+art+'.webp?v='+(art==='reunion332-emerge'?'339':'332'):homeArt330.has(art)?'art/uncle330/'+homeArt330.get(art)+'.webp?v=330':/^finale324-(?:fall|fallen|apology)$/.test(art)?'art/finale324/'+art.slice(10)+'.webp?v=329':/^finale324-(?:ambush|arrival|exhausted|stand|rain|autumn|winter|year|portal|return|hug|smile)$/.test(art)?'art/finale324/'+art.slice(10)+'.webp?v=324':/^dialog322-(?:question|shackles|constraint|wish|ask|plead|fear|why|resolve|start|promise|vanish|alone)$/.test(art)?'art/dialog322/'+art.slice(10)+'.webp?v=322':/^dialog321-(?:black|reaction|question|core|worlds|yui|final)$/.test(art)?'art/dialog321/'+art.slice(10)+'.webp?v=321':art==='bug310-title'?'art/bug310/title.webp?v=319':/^system309-(?:records|alert)$/.test(art)?'art/system309/'+art.slice(10)+'.webp?v=309':/^uncle308-(?:analysis|door|explain|records|astonished|alert|skeptic|yui-surprise|launch)$/.test(art)?'art/uncle308/'+art.slice(9)+'.webp?v=308':/^uncle296-(?:resolve|missions|know|irony)$/.test(art)?'art/uncle296/'+art.slice(9)+'.webp?v='+(['uncle296-know','uncle296-irony'].includes(art)?'342':'298'):/^uncle292-(?:deflect|challenge|win|slip|offline)$/.test(art)?'art/uncle292/'+art.slice(9)+'.webp?v='+(art==='uncle292-deflect'?'295':'292'):/^uncle289-(?:bonus|beer|slot|bar|snack|dawn|archive|live)$/.test(art)?'art/uncle289/'+art.slice(9)+'.webp?v='+(art==='uncle289-live'?'295':art==='uncle289-slot'?'342':'289'):/^dm283-(?:reread|prepare)$/.test(art)?'art/dm283/'+art.slice(6)+'.webp?v=283':/^reveal282-(?:scream|outside|door-open)$/.test(art)?'art/reveal282/'+art.slice(10)+'.webp?v=282':/^uncle282-(?:call-incoming|call-leaked)$/.test(art)?'art/uncle282/'+art.slice(9)+'.webp?v=282':art==='uncle280-hotel-counter'?'art/uncle280/hotel-counter.webp?v=286':art==='uncle280-hotel-outside'?'art/uncle281/hotel-outside.webp?v=340':/^uncle280-(?:hotel-bed|warehouse-entry|warehouse-work)$/.test(art)?'art/uncle280/'+art.slice(9)+'.webp?v=340':/^uncle280-(?:transfer|warehouse-entry|warehouse-work|mission-rino|rino-refusal|hotel-bed|call-live|call-panic|call-resolve)$/.test(art)?'art/uncle280/'+art.slice(9)+'.webp?v=280':art==='reveal276-think'?'art/reveal276/think.webp?v=276':art==='dm263-stream'?'art/dm277/start.webp?v=277':/^dm277-(?:start|laugh|talk|end)$/.test(art)?'art/dm277/'+art.slice(6)+'.webp?v=277':shot275(art)?shot275Url(shot275(art)):uncleSceneArt273.has(art)?'art/uncle273/'+uncleSceneArt273.get(art)+'.webp'+(/^(?:work219-|work221-screen$)/.test(art)?'?v=308':'?v=273'):art==='dm263-phone'?'art/dm263/phone-lossless344.webp?v=344':/^dm263-(?:sleep)$/.test(art)?'art/dm263/'+art.slice(6)+'.png?v=263':art==='tower227-win'?'art/tower242-win.webp?v=315':art==='tower243-collapse'?'art/tower243-collapse.webp?v=292':art==='next-stream245'?'art/next-stream245.webp?v=292':art==='tower234-live-1'?'art/tower234-live-1.webp?v=297':art==='tower234-live-2'?'art/tower234-live-2.webp?v=296':art==='tower234-live-3'?'art/tower234-live-3.webp?v=294.338':/^tower234-live-[123]$/.test(art)?'art/'+art+'.png?v=234':'art/'+art+(revisedMilk189.test(art)?'-milk189':art==='hotel101-home'?'-hand103':revisedYuiArt.test(art)?'-yui102':'')+'.webp'+(/^loop272-/.test(art)?'?v=272':/^loop271-/.test(art)?'?v=271':art==='warehouse71-team'?'?v=270':/^work217-[1-4]$/.test(art)?'?v=219':repaintedHoliday175.test(art)?'?v=175':'')) : '';
   function prefetch(art){
     const src=safePic(art);
     if(!src||prefetched.has(src))return;
@@ -478,7 +563,7 @@
       batch.then(()=>{clearTimeout(timer);resolve();});
     });
   }
-  const cutArtIds={work:'cut-work-art',live:'cut-live-art',off98:'cut-off98-art',battle:'cut-battle-art',hotelHome115:'cut-hotel115-art',home71:'cut-home71-art',coffee:'cut-coffee-art'};
+  const cutArtIds={work:'cut-work-art',live:'cut-live-art',off:'cut-off98-art',off98:'cut-off98-art',battle:'cut-battle-art',hotelHome115:'cut-hotel115-art',home71:'cut-home71-art',coffee:'cut-coffee-art'};
   function loadCutArt(kind){
     if(!kind||!Object.hasOwn(cutArtIds,kind))return;
     const img=by(cutArtIds[kind]);
@@ -502,7 +587,7 @@
   const heartUI=browserClock&&window.makeHeartUI62?window.makeHeartUI62({
     root:by('hearts-62'),overlay:by('heart-overlay-62'),paid:by('heart-paid-62'),by,
     audio:{playDuel:(keys,done)=>openingAudio?.playDuel?openingAudio.playDuel(keys,done):done(),
-     heartHit:()=>battleVoice?.pick(1),pollLock:()=>battleVoice?.pick(0),heartShatter:()=>battleVoice?.playShatter()},navigate,
+     heartHit:()=>battleVoice?.playHeartImpact?.(),heartClash:()=>battleVoice?.playHeartImpact?.(),pollLock:()=>battleVoice?.pick(0),heartShatter:()=>battleVoice?.playShatter()},navigate,
   }):null;
   function countDisplay(stage){
     const slot=by('battle-count'),img=by('battle-count-art');
@@ -526,12 +611,13 @@
     brief.setAttribute('aria-label',label);
     title.setAttribute('aria-label',label);
     art.alt=phase===3?'運命の3択':label;
-    art.src=briefSource(phase);
+    art.loading='eager';art.src=briefSource(phase);
     by('collab-round-number').textContent=phase===3?'運命の選択':phase?'第'+phase+'ラウンド':'';
     by('collab-round').hidden=!phase;
     by('game').dataset.launch='brief';
+    let shown=false,deadline;
     const show=()=>{
-      if(round!==battleTicket)return;
+      if(shown||round!==battleTicket)return;shown=true;clearTimeout(deadline);
       brief.hidden=false;
       const button=by('brief-start');
       button.disabled=false;
@@ -539,6 +625,7 @@
       brief.dataset.se='';battleVoice?.playBrief?.(phase||3,mode=>{if(round===battleTicket&&!brief.hidden)brief.dataset.se=mode;});
       if(keyboard)button.focus({preventScroll:true});
     };
+    deadline=setTimeout(show,750);
     if(art.decode)art.decode().then(show,show);else show();
   }
   const decision=browserClock&&window.makeDecisionCue?window.makeDecisionCue({
@@ -624,14 +711,27 @@
     tick();
   }
   let dialogueVoiceLocked=false, dialogueVoiceTicket=0, dialogueVoiceTimer=null, voiceLockedAt=0, holidayVoicePreroll=false;
-  // Rev270: ordinary story steps must respond to the player even while speech
-  // is playing. Keep the audio-completion state for authored auto-transition
-  // and battle timing; only the manual story input lock is removed.
+  // Rev342: classify the actual presentation, not the chapter or mood. A
+  // spoken line on a battle HUD or clip/wipe is still ordinary dialogue;
+  // authored auto cutscenes, live game hosts and timed battle transactions own
+  // their respective clocks and remain protected.
   function manualStoryVoiceSkip(s=rendered,key=by('scene').dataset.beat){
-    return !!(s?.line&&(s.next||s.voicePages?.length>1)&&!s.tower234Auto&&!s.holiday178Auto&&!s.cow104Auto&&
-      !s.home219&&!s.work217&&!s.nextStream245&&!s.battle62&&!s.collabPhase&&!s.collabVerdict&&!s.duel&&
-      !['battle','rapid-clip','spill','cancel','reclip','gameover','timed-out'].includes(s.pro)&&
+    const hasNext=s?.next||s?.voicePages?.length>1||(s===rendered&&typeof pageList!=='undefined'&&pageIndex+1<pageList.length);
+    return !!(s?.line&&hasNext&&!s.tower234Auto&&!s.holiday178Auto&&!s.cow104Auto&&!s.montage100&&
+      !s.home219&&!s.work217&&!s.nextStream245&&!s.raceWipe292&&!s.slot289&&!s.slot294&&!s.bug310&&!s.towerGame&&!s.ending331&&
+      (!s.battle62||s.battle62.kind==='hud')&&!s.duel&&s.pro!=='gameover'&&
       key!=='holiday182-anger'&&key!=='tower227-lose'&&key!=='tower227-ammo-lose');
+  }
+  const voiceDelayTimers342=new Set();
+  function voiceDelay342(fn,ms){
+    const timer=setTimeout(()=>{voiceDelayTimers342.delete(timer);fn();},ms);
+    voiceDelayTimers342.add(timer);return timer;
+  }
+  function dialogueActor342(s){
+    if(!s?.line||s.montage100||s.home219||s.work217||s.nextStream245||s.towerGame||s.ending331||s.slot294||s.bug310||s.pro==='gameover'||
+       ['message','prelude','narration','sleep'].includes(s.dm263)||isDm288Notice(s)||['message','clip','detail','bed','morning'].includes(s.postRino98))return '';
+    const actor=s.speaker||'';
+    return actor.startsWith('みるく')?'milk':actor.startsWith('ゆい')?'yui':actor.startsWith('おじさん')?'uncle':actor.startsWith('リノ')?'rino':actor==='AI'?'ai':actor?'other':'';
   }
   function setVoiceLock(value){
     dialogueVoiceLocked=value;voiceLockedAt=value?Date.now():0;
@@ -643,10 +743,11 @@
   function resetDialogueVoice(){
     dialogueVoiceTicket++;
     if(dialogueVoiceTimer!==null)clearTimeout(dialogueVoiceTimer);
-    dialogueVoiceTimer=null;holidayVoicePreroll=false;setVoiceLock(false);
+    dialogueVoiceTimer=null;for(const timer of voiceDelayTimers342)clearTimeout(timer);voiceDelayTimers342.clear();
+    holidayVoicePreroll=false;by('scene').dataset.waking='';resetPrologueWipe334();setVoiceLock(false);
   }
-  // Battle speech blocks advancing, but never BGM. Keep the lock across an
-  // inset and its answer, and invalidate callbacks when muted or leaving.
+  // Audio completion remains observable for the authored automatic sequences.
+  // Ordinary dialogue advances independently and cancels all old voice work.
   function dialogueVoice(run,shortCue=false,guardMs){
     resetDialogueVoice();
     if(!openingAudio||proAudio?.muted)return;
@@ -667,7 +768,7 @@
   function sayCowshedQueue(cues,guardMs,delayAfter){
     dialogueVoice((play,end,current)=>{
       const read=i=>play(cues[i],i+1<cues.length?()=>{
-        setTimeout(()=>{if(current())read(i+1);},delayAfter(i));
+        voiceDelay342(()=>{if(current())read(i+1);},delayAfter(i));
       }:end,undefined,true);
       read(0);
     },true,guardMs);
@@ -705,7 +806,7 @@
       };
       const start=()=>play(group.key,finish,duration=>{
         started=true;
-        group.offsets.forEach((sec,i)=>setTimeout(()=>{
+        group.offsets.forEach((sec,i)=>voiceDelay342(()=>{
           if(!current())return;
           pageIndex=first+i+1;voicePagePlayed=pageIndex;by('words').textContent=pageList[pageIndex];
           if(current==='c1c-opening-2'&&pageIndex===1)showCollabThumbnail();
@@ -725,10 +826,10 @@
     }else if(!replay&&pageIndex===0&&rendered.collabVerdict==='bad'){
       dialogueVoice(play=>play('game-over-impact',()=>play(cue)));
     }else if(!replay&&rendered.voiceStartDelay&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const round=battleTicket;
+      const round=battleTicket,voiceTicket=dialogueVoiceTicket,expectedPage=pageIndex;
       by('scene').dataset.waking='yes';
       if(rendered.shift71Fx)openingAudio?.play(rendered.shift71Fx);
-      setTimeout(()=>{if(round!==battleTicket)return;by('scene').dataset.waking='';sayDialogue(cue);},rendered.voiceStartDelay);
+      voiceDelay342(()=>{if(round!==battleTicket||voiceTicket!==dialogueVoiceTicket||pageIndex!==expectedPage)return;by('scene').dataset.waking='';sayDialogue(cue);},rendered.voiceStartDelay);
     }else sayDialogue(cue);
     const next=rendered.voicePages[pageIndex+1]?.cue;
     if(next)openingAudio?.preload(next);
@@ -744,6 +845,7 @@
       }else words.textContent=pageList[pageIndex];
     }else words.textContent=pageList[pageIndex];
     const more=pageIndex+1<pageList.length;
+    by('scene').dataset.storyVoiceSkip=manualStoryVoiceSkip()? 'yes':'';
     if(rendered?.mode==='room'&&/^col(?:50|55|56|62)-/.test(rendered.voice||'')&&rendered.choices?.length)by('choices').hidden=more;
     if(rendered?.collabPhase&&current.endsWith('-lead')){
       by('advance').textContent=more?'▾':'三択へ';
@@ -768,6 +870,26 @@
     if(key==='intro-timeout')return 'clip-timeout';
     return 'clip-'+(key.match(/intro-reclip-([abc])$/)?.[1]||'a');
   }
+  // Move the existing clip card, not a duplicate screen or a second audio player.
+  // All distances are read from its real resting location so phone/Desktop and
+  // the differently sized first/repeated clips return to exactly that position.
+  function measurePrologueWipe334(){
+    const card=by('opening-story-flash'), scene=by('scene');
+    const w=card.offsetWidth,h=card.offsetHeight,W=scene.clientWidth,H=scene.clientHeight;
+    if(card.hidden||card.dataset.kind!=='news'||!w||!h||!W||!H)return false;
+    const scale=Math.min(W*.89/w,H*.61/h);
+    card.style.setProperty('--clip334-x',(W/2-card.offsetLeft-w/2)+'px');
+    card.style.setProperty('--clip334-y',(H/2-card.offsetTop-h/2)+'px');
+    card.style.setProperty('--clip334-scale',String(Math.max(1,scale)));
+    return true;
+  }
+  function resetPrologueWipe334(){
+    const card=by('opening-story-flash'), player=by('opening-story-inset');
+    if(!card?.dataset.clipFocus334)return;
+    delete card.dataset.clipFocus334;
+    if(player?.dataset.wipeVoice==='playing'){player.dataset.wipeVoice='';player.style?.removeProperty?.('--wipe-voice-duration');}
+  }
+  window.addEventListener('resize',()=>{if(by('opening-story-flash').dataset.clipFocus334==='center')measurePrologueWipe334();});
   function readPrologueBeat(key,round,s){
     const inset=insetCue(s,key),audience=audienceCues[key];
     dialogueVoice((play,end,current)=>{
@@ -778,8 +900,30 @@
           player.style.setProperty('--wipe-voice-duration',duration+'s');
           player.dataset.wipeVoice='playing';
         };
-        const begin=()=>{if(current()&&round===battleTicket)play('inset-'+inset,()=>play(key),animateClip,true);};
-        setTimeout(begin,inset==='mail'?245:230);
+        const valid=()=>current()&&round===battleTicket;
+        if(inset==='mail'){
+          // Mail is a letter, not a video. Preserve its timing and layout.
+          voiceDelay342(()=>{if(valid())play('inset-'+inset,()=>play(key),animateClip,true);},245);
+          return;
+        }
+        const card=by('opening-story-flash'),player=by('opening-story-inset');
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // The clip opens directly at its large centre position. No corner
+        // pop or enlargement tween precedes the actual native voice.
+        const focused=measurePrologueWipe334();
+        if(focused){card.classList?.remove('impact');card.dataset.clipFocus334='center';}
+        const start=()=>{
+          if(!valid())return;
+          play('inset-'+inset,()=>{
+            if(!valid())return;
+            if(player.dataset.wipeVoice==='playing')player.dataset.wipeVoice='done';
+            if(focused){
+              card.dataset.clipFocus334='return';
+              voiceDelay342(()=>{if(valid()){delete card.dataset.clipFocus334;play(key);}},reduced?0:390);
+            }else play(key);
+          },animateClip,true);
+        };
+        voiceDelay342(start,0);
       }else if(audience&&!s.storyFlash&&s.mode==='live'&&s.chat?.length){
         play(key,()=>{
           const live=by('live-ui'), list=by('comments');
@@ -791,22 +935,39 @@
       }else play(key);
     });
   }
-  let diamondRun=null,work217Run=null,commentBridge,race182Run,win211=null,winCarry211=[],raceWipe292Run=null,slot294Run=null,storyHold294=false;
+  let diamondRun=null,work217Run=null,commentBridge,race182Run,win211=null,winCarry211=[],raceWipe292Run=null,slot294Run=null,minigameIntro338Run=null,bug310Run=null,ending331Run=null,storyHold294=false;
   const win212Beat=key=>/^holiday182-win(?:-[2-6])?$/.test(key);
   // Authored cinematic bridges are explicitly silent, finite, and local to
   // the Chapter 5 reveal. They cannot change the normal dialogue tap contract.
   const stage281Types=new Set(['work','live','off','hold','black','fade-out','fade-in','signal','bed']);
-  const stage281SEs=new Set(['hotel101-motor','cow104-radio','chat-arrival','keyboard308','knock308','alarm308']);
+  const stage281SEs=new Set(['hotel101-motor','cow104-radio','chat-arrival','keyboard308','knock308','alarm308','radio321','link321','transfer322','vanish322','ambush324','ambush341','voice344-yui-wait']);
   let stage281ForegroundEpoch=0;
   const stage281For=(s,key)=>{
     const phase=s?.stage281||s?.cinema281;
-    return /^stage(?:281|282|283|308)-/.test(key)&&stage281Types.has(phase)&&s?.tower234Auto>0&&!s.line&&!s.speaker&&!s.voice&&!s.workVoice&&!s.voicePages?phase:'';
+    return (/^stage(?:281|282|283|308|321|322|324|332|344)-/.test(key)||key==='next-stream324')&&stage281Types.has(phase)&&s?.tower234Auto>0&&!s.line&&!s.speaker&&!s.voice&&!s.workVoice&&!s.voicePages?phase:'';
   };
+  function enterMini338(kind,key,round,begin){
+    // The pure-dispatch test fixture intentionally has no native DOM; the
+    // real browser always runs the new title/voice/countdown first.
+    if(!window.Minibattle338?.mount||!window.HTMLElement||!(by('game') instanceof window.HTMLElement)){begin();return;}
+    openingAudio?.preload('voice338-tower-instruct');
+    minigameIntro338Run=window.Minibattle338.mount({game:by('game'),kind,blocked:()=>document.hidden||!!document.querySelector('dialog[open]'),muted:()=>!!proAudio?.muted,
+      voice:(cue,end)=>openingAudio?.play?openingAudio.play(cue,end):end(),makeReady:()=>{battleVoice?.ready();openingAudio?.ready();},
+      soundStage:label=>{battleVoice?.stop();battleVoice?.endLaunch();if(label==='READY')battleVoice?.announce('ready');else if(label==='GO!')battleVoice?.announce('go');else battleVoice?.show(label);},
+      stopVoice:()=>openingAudio?.stop(),stopSound:()=>{battleVoice?.stop();battleVoice?.endLaunch();},
+      done:()=>{minigameIntro338Run=null;if(round===battleTicket&&key===current)begin();}
+    });
+  }
   function navigate(key) {
-    delete by('scene').dataset.cut284;
-    delete by('scene').dataset.virus308Frontier;
+    const specialPanel344=by('title-special-dialog');if(specialPanel344.open)specialPanel344.close();
+    by('reunion344-caption').hidden=true;delete by('reunion344-caption').dataset.phase;by('reunion344-words').textContent='';delete by('scene').dataset.reunion344;
+    minigameIntro338Run?.destroy();minigameIntro338Run=null;
+    ending331Run?.destroy();ending331Run=null;by('ending331').hidden=true;
+    delete by('scene').dataset.cut284;delete by('scene').dataset.dialogueActor342;
+    by('reunion332-float').hidden=true;delete by('scene').dataset.reunion332;
+    
     by('chapter308-visual').hidden=true;delete by('chapter308-visual').dataset.kind;
-    raceWipe292Run?.destroy();raceWipe292Run=null;slot294Run?.destroy();slot294Run=null;storyHold294=false;delete by('scene').dataset.storyHold294;
+    raceWipe292Run?.destroy();raceWipe292Run=null;slot294Run?.destroy();slot294Run=null;bug310Run?.destroy();bug310Run=null;by('bug310-overlay').hidden=true;storyHold294=false;delete by('scene').dataset.storyHold294;
     dm276ArrivalLocked=false;dm288Elapsed=0;delete by('scene').dataset.dm276Arrival;delete by('scene').dataset.dm288Type;delete by('scene').dataset.dm288Motion;delete by('scene').dataset.dm288Lines;
     by('dm288-header').hidden=true;by('slot289-overlay').hidden=true;delete by('scene').dataset.slot289Ready;
     delete by('scene').dataset.dm263;delete by('scene').dataset.reveal264;delete by('scene').dataset.openingEcho;
@@ -901,9 +1062,11 @@
     const direction284=window.StoryCut284;
     const shot284=chapter===5?direction284?.mark(by('scene'),key):'';
     const stage281=stage281For(s,key);
+    if(s.reunion332Visual==='fly'){by('reunion332-float').hidden=false;by('scene').dataset.reunion332='fly';}
     const openingEcho283=!!s.uncle280OpeningEcho&&s.voice==='hello'&&s.tower234Auto>0;
     const candidate281SE=s.stage281SE||s.cinema281SE;
     const stage281SE=stage281&&!s.tower234Fx&&stage281SEs.has(candidate281SE)?candidate281SE:'';
+    if(s.chapter308Visual==='alert'&&browserClock)window.Bug310?.preload?.();
     if(stage281){
       by('scene').dataset.stage281=stage281;by('game').dataset.stage281=stage281;
       by('game').dataset.stage281Ready='pending';
@@ -925,6 +1088,7 @@
     if(s.inherit267Opening){by('scene').dataset.openingEcho='yes';by('scene').style.setProperty('--echo286-black','0');}
     rendered=s;
     by('scene').dataset.storyVoiceSkip=manualStoryVoiceSkip(s,key)?'yes':'';
+    const actor342=dialogueActor342(s);if(actor342)by('scene').dataset.dialogueActor342=actor342;else delete by('scene').dataset.dialogueActor342;
     window.renderHoliday170?.(by('scene'),s);
     if(s.home219)by('scene').dataset.home219=s.home219;
     if(s.room221)by('scene').dataset.room221=String(s.room221);
@@ -1012,6 +1176,7 @@
       // A background tab or open settings cannot consume the freeze or voice window.
       let elapsed=0,last=performance.now(),impactRequested=false,impactAt=0,titleAt=null,quietAt=null,impactToken=0,impactFallback=null;
       let stageReadyBefore=false,stageSERequested=false,stageSEFinished=true,stageEpoch=stage281ForegroundEpoch,echoVoiceRequested=false,wipeStarted=false,wipeDone=!raceWipe292;
+      let stageSESerial=0,wait344RequestAt=null,wait344VoiceEnd=null,wait344FadeAt=null;
       const auto=()=>{
         if(round!==battleTicket||key!==current)return;
         const now=performance.now(),delta=Math.max(0,Math.min(140,now-last));last=now;
@@ -1043,17 +1208,28 @@
         }
         if(stage281){
           by('game').dataset.stage281Ready=viewReady?'playing':stageReadyBefore?'paused':(by('game').dataset.stage281Ready==='pending'?'pending':'paused');
-          if(stageInterrupted&&stageSERequested&&!stageSEFinished){openingAudio?.stop();stageSEFinished=true;}
-          if(viewReady&&stage281SE&&!stageSERequested){
-            stageSERequested=true;
+          if((stageInterrupted||!viewReady)&&stageSERequested&&!stageSEFinished){
+            ++stageSESerial;openingAudio?.stop();stageSEFinished=true;
+            // Ordinary bridge accents are never repeated. This sole voiced
+            // caption, however, finishes its emotional line after a pause.
+            if(s.reunion344Caption){stageSERequested=false;wait344VoiceEnd=null;}
+          }
+          if(viewReady&&stage281SE&&!stageSERequested&&(!s.reunion344Caption||elapsed>=600)){
+            stageSERequested=true;const attempt=++stageSESerial;wait344RequestAt=elapsed;
             if(openingAudio&&!proAudio?.muted){
               stageSEFinished=false;
-              openingAudio.play(stage281SE,()=>{if(round===battleTicket&&key===current)stageSEFinished=true;});
+              openingAudio.play(stage281SE,()=>{if(round===battleTicket&&key===current&&attempt===stageSESerial){stageSEFinished=true;wait344VoiceEnd=elapsed;}});
+            }else wait344VoiceEnd=elapsed;
+          }
+          if(s.reunion344Caption&&viewReady){
+            const panel=by('reunion344-caption');
+            if(elapsed>=600&&panel.dataset.phase==='black')panel.dataset.phase='show';
+            // Bound a blocked media request. Keep a readable second after
+            // completion, also when loading or interruption delays the line.
+            if(stageSERequested&&!stageSEFinished&&elapsed>=wait344RequestAt+3500){++stageSESerial;openingAudio?.stop();stageSEFinished=true;wait344VoiceEnd=elapsed;}
+            if(stageSERequested&&stageSEFinished&&wait344FadeAt===null&&elapsed>=Math.max(3900,(wait344VoiceEnd??elapsed)+1000)){
+              wait344FadeAt=elapsed;panel.dataset.phase='fade';
             }
-          }else if(!viewReady&&!stageSEFinished){
-            // Settings/background interruptions must not leak a late sound
-            // into the next spoken beat; never start the same accent again.
-            openingAudio?.stop();stageSEFinished=true;
           }
           stageReadyBefore=viewReady;
         }
@@ -1067,7 +1243,7 @@
           if(viewReady&&!echoVoiceRequested){echoVoiceRequested=true;proAudio?.apply(s,key);dialogueVoice(play=>play('hello'),true,3800);}
           stageReadyBefore=viewReady;
         }
-        if(viewReady&&s.zintro258Beat==='breath'&&elapsed>=330&&!impactRequested){impactRequested=true;if(!proAudio?.muted)openingAudio?.play('zintro258-impact');}
+        if(viewReady&&s.zintro258Beat==='breath'&&s.next!=='stage324-ambush'&&elapsed>=330&&!impactRequested){impactRequested=true;if(!proAudio?.muted)openingAudio?.play('zintro258-impact');}
         if(collapse285){
           // The 420ms picture fade is NOT counted as time spent in complete black.
           // Phase timing, including the 3.30s title hold, debits foreground time only.
@@ -1107,12 +1283,13 @@
         // most 500ms extra foreground grace for a slow media start. navigate()
         // stops the shared speech player before any following voice begins.
         const stageSEReady=!stage281||stageSEFinished||elapsed>=sceneAuto+(stage281SE==='hotel101-motor'?0:500);
-        if(viewReady&&elapsed>=sceneAuto&&stageSEReady&&wipeDone&&!dialogueVoiceLocked&&!dm276ArrivalLocked&&(!collapse285||(titleAt!==null&&elapsed-titleAt>=3300)))navigate(s.next);else setTimeout(auto,45);
+        if(viewReady&&elapsed>=sceneAuto&&stageSEReady&&(!s.reunion344Caption||wait344FadeAt!==null&&elapsed>=wait344FadeAt+850)&&wipeDone&&!dialogueVoiceLocked&&!dm276ArrivalLocked&&(!collapse285||(titleAt!==null&&elapsed-titleAt>=3300)))navigate(s.next);else setTimeout(auto,45);
       };
       setTimeout(auto,45);
     }
     by('game').dataset.battleIntro=key==='intro-choice'?'yes':'';
     const cut=s.cut===false||(s.race182&&viewMode==='end')?'':s.cut||window.holiday176CutFor?.(key)||(key==='intro-coffee'&&viewMode==='room'?'coffee':!viewMode||viewMode===mode||s.pro==='gameover'?'':mode==='work'?'work':viewMode==='live'?'off':mode==='live'?'live':'');
+    by('game').dataset.greeting336=key==='holiday178-night'?'yes':'';
     if(cut){
       loadCutArt(cut);
       by('cut-transition-word').textContent=({off:'配信終了',off98:'配信終了',sleep98:'',dawn98:'',app100:'',work:'バイトへ',live:'配信開始',battle:'反論開始！',wake:'',coffee:'',home71:'帰宅',hotelHome115:'','stream-later121':key==='holiday178-night'?'その夜':'しばらくして'})[cut];
@@ -1124,10 +1301,23 @@
     const scored=chapter===5?(direction284?.mixFor(s,key)||s):s;
     if(chapter===5&&['inherit267-memory','inherit267-start','inherit267-press','inherit267-black','inherit267-opening'].includes(key))proAudio?.preloadEcho291?.();
     proAudio?.apply(openingEcho283?{...s,music:carryPiano291?'piano281':''}:stage281&&s.mode==='work'?{...scored,mode:'room'}:scored,openingLook&&!openingEcho283?'hello':key);
+    if(s.ending331){
+      const scene=by('scene');scene.dataset.mode='room';scene.dataset.pro='';scene.dataset.frame='';
+      scene.setAttribute('aria-label','エンドロール');
+      by('game-over').hidden=by('choices').hidden=by('dialogue').hidden=by('live-ui').hidden=by('speaker').hidden=by('advance').hidden=true;
+      by('dialogue').disabled=true;by('ending331').hidden=false;
+      if(browserClock)ending331Run=window.Ending331?.mount({root:by('ending331'),blocked:()=>document.hidden||!!document.querySelector('dialog[open]'),done:()=>{
+        if(round!==battleTicket||current!==key)return;
+        if(debugRun67||reviewProjection104)endingTitlePreview331=true;
+        else {endingTitleSession331=true;window.Ending331.writeClear(localStorage);}
+        navigate('title');
+      }});
+      return;
+    }
     if(s.nextStream245){
       // A real persistent checkpoint, not a splash that returns to the title.
       by('scene').dataset.mode='room';by('scene').dataset.pro='';by('scene').dataset.frame='';
-      if(s.virus308Frontier){by('scene').dataset.virus308Frontier='yes';by('scene').setAttribute('aria-label','VIRUS SNAKE・ここまで');}else by('scene').setAttribute('aria-label','次回配信をお待ちください');
+      by('scene').setAttribute('aria-label','次回配信をお待ちください');
       by('game-over').hidden=by('choices').hidden=by('dialogue').hidden=by('live-ui').hidden=true;
       by('next-stream245').hidden=false;by('advance').hidden=true;
       return;
@@ -1152,7 +1342,7 @@
       by('dialogue').disabled=true;
       // An incoming call is the one authored visual-only notification. Use
       // the original readable DM frame: silent, not a clickable new control.
-      if(s.chapter308Visual){const panel=by('chapter308-visual');panel.dataset.kind=s.chapter308Visual;panel.hidden=false;scene.setAttribute('aria-label',s.chapter308Visual==='records'?'並行世界の研究資料':s.chapter308Visual==='call'?'ゆいへメッセージ送信':'未承認の接続を検出しました');}
+      if(s.chapter308Visual){const panel=by('chapter308-visual');panel.dataset.kind=s.chapter308Visual;panel.hidden=false;scene.setAttribute('aria-label',s.chapter308Visual.startsWith('final324-')?s.artAlt:s.chapter308Visual==='transfer-start'?'転送を開始':'transfer-vanish'===s.chapter308Visual?'おじさんが転送される':s.chapter308Visual==='cleared'?'攻撃ウイルスが排除されました':s.chapter308Visual==='dialogue-mode'?'対話モードに移行します':s.chapter308Visual==='records'?'並行世界の研究資料':s.chapter308Visual==='call'?'ゆいへメッセージ送信':'未承認の接続を検出しました');}
       if(s.stage282Caller==='ゆい'){
         scene.dataset.stage282Caller=s.stage282Caller;scene.dataset.dm263='message';
         scene.setAttribute('aria-label','ゆいから着信');
@@ -1161,6 +1351,13 @@
       }
       // A short narrated-in-text ellipsis uses the game's existing black
       // prelude typography, not a new dialogue, voice or interactive button.
+      // A single intimate black-screen thought, deliberately outside the
+      // normal dialogue frame. Its readable/voice lead-in shares the actual
+      // foreground stage clock with the next close-up's preloaded image.
+      if(s.reunion344Caption){
+        scene.dataset.reunion344='wait';scene.setAttribute('aria-label',s.reunion344Caption);
+        by('reunion344-words').textContent=s.reunion344Caption;by('reunion344-caption').dataset.phase='black';by('reunion344-caption').hidden=false;
+      }
       if(typeof s.stage283Caption==='string'&&s.stage283Caption){
         scene.dataset.stage283Caption='yes';scene.dataset.dm263='prelude';
         const accessible=s.stage283Caption.replace(/\n/g,'');
@@ -1177,32 +1374,47 @@
       return;
     }
     if(s.work217){
-      const scene=by('scene');scene.dataset.mode='work';scene.dataset.pro='';scene.dataset.nightYui='';scene.setAttribute('aria-label','第4章｜'+(s.work217<=2?'ごみ収集':'工事現場'));
+      const scene=by('scene');scene.dataset.mode='work';scene.dataset.pro='';scene.dataset.nightYui='';scene.setAttribute('aria-label','第4章｜'+((s.work337?s.work337.zone==='collect':s.work217<=2)?'ごみ収集':'工事現場'));
       if(s.work217<=3){const stamp=by('cut-work217-double');if(!stamp.getAttribute('src'))stamp.src=stamp.dataset.src}
       by('game-over').hidden=true;by('choices').hidden=true;by('dialogue').hidden=true;by('live-ui').hidden=true;
       if(browserClock)work217Run=window.Work217?.mount({scene,state:s,muted:()=>proAudio?.muted,audioContext:()=>proAudio?.foleyContext,done:()=>{if(round===battleTicket&&current===key&&s.next)navigate(s.next)}});
       return;
     }
+    if(s.bug310){
+      by('game-over').hidden=by('dialogue').hidden=by('choices').hidden=by('live-ui').hidden=true;
+      const scene=by('scene');scene.dataset.pro='';scene.dataset.mode='room';scene.setAttribute('aria-label','BUG BUG！ ういるすバトル！');
+      by('bug310-overlay').hidden=false;
+      if(browserClock&&window.Bug310?.mount)bug310Run=window.Bug310.mount({root:by('bug310-overlay'),muted:()=>!!proAudio?.muted,audioContext:()=>proAudio?.foleyContext,blocked:()=>document.hidden||!!document.querySelector('dialog[open]'),voice:(cue,end)=>openingAudio?.play?openingAudio.play(cue,end):end(),stopVoice:()=>openingAudio?.stop(),done:()=>{if(round===battleTicket&&current===key&&s.next)navigate(s.next);}});
+      return;
+    }
     if(s.slot294){
       by('game-over').hidden=by('dialogue').hidden=by('choices').hidden=by('live-ui').hidden=true;
       const scene=by('scene');scene.dataset.pro='';scene.dataset.mode='room';scene.dataset.slot289Ready='playing';scene.setAttribute('aria-label','MILK PANIC パチスロ');
-      if(browserClock&&window.Slot303?.mount){slot294Run=window.Slot303.mount({root:by('slot289-overlay'),muted:()=>!!proAudio?.muted,audioContext:()=>proAudio?.foleyContext,blocked:()=>document.hidden||!!document.querySelector('dialog[open]'),done:()=>{if(round===battleTicket&&current===key&&s.next)navigate(s.next);}});}
+      if(browserClock&&window.Slot303?.mount){enterMini338('slot',key,round,()=>{slot294Run=window.Slot303.mount({root:by('slot289-overlay'),muted:()=>!!proAudio?.muted,audioContext:()=>proAudio?.foleyContext,blocked:()=>document.hidden||!!document.querySelector('dialog[open]'),done:()=>{if(round===battleTicket&&current===key&&s.next)navigate(s.next);}});});}
       return;
     }
     if(browserClock&&s.zombie231){
-      prefetch(packs[5]?.states?.['zloop262-grief-1']?.art);
+      prefetch(s.final324Battle?packs[5]?.states?.['stage324-time-cut']?.art:packs[5]?.states?.['zloop262-grief-1']?.art);
       by('game-over').hidden=by('dialogue').hidden=by('choices').hidden=by('live-ui').hidden=true;
-      by('scene').dataset.pro='';by('scene').dataset.mode='room';by('scene').setAttribute('aria-label','ゾンビサバイバル');
-      diamondRun=window.makeZombie231Host({game:by('game'),isMuted:()=>!!proAudio?.muted,audioContext:()=>proAudio?.foleyContext,syncMusic:()=>proAudio?.syncCommentBattle?.(),stopMusic:()=>{if(round===battleTicket&&current===key)proAudio?.apply({music:''},key);},onExit:phase=>{if(round===battleTicket&&current===key)navigate(window.NextStream245?.exit(s,phase)||'title');}});
+      by('scene').dataset.pro='';by('scene').dataset.mode='room';by('scene').setAttribute('aria-label',s.final324Battle?'第7章｜最終決戦':'ゾンビサバイバル');
+      diamondRun=window.makeZombie231Host({game:by('game'),finalMission:!!s.final324Battle,isMuted:()=>!!proAudio?.muted,audioContext:()=>proAudio?.foleyContext,syncMusic:()=>proAudio?.syncCommentBattle?.(),stopMusic:()=>{if(round===battleTicket&&current===key)proAudio?.apply({music:''},key);},onExit:phase=>{if(round===battleTicket&&current===key)navigate(s.final324Battle?(phase==='won'?'stage324-time-cut':'stage324-retry'):(window.NextStream245?.exit(s,phase)||'title'));}});
       return;
     }
     if(browserClock&&s.tower227&&(!s.tower234||s.tower234==='hello'||s.tower234==='launch'||s.towerGame))window.Tower227Draw?.preload?.();
     if(browserClock&&s.towerGame){
       by('game-over').hidden=by('dialogue').hidden=by('choices').hidden=by('live-ui').hidden=true;
       by('scene').dataset.pro='';by('scene').dataset.mode='live';by('scene').setAttribute('aria-label','第4章｜タワーブレイク');
-      diamondRun=window.makeTower227Host({game:by('game'),isMuted:()=>!!proAudio?.muted,audioContext:()=>proAudio?.foleyContext,syncMusic:()=>proAudio?.syncCommentBattle?.(),onFinish(result,reason){
+      enterMini338('tower',key,round,()=>{diamondRun=window.makeTower227Host({game:by('game'),isMuted:()=>!!proAudio?.muted,audioContext:()=>proAudio?.foleyContext,syncMusic:()=>proAudio?.syncCommentBattle?.(),prepareWinFrame:()=>{
+        if(round!==battleTicket||current!==key)return null;
+        const beat=packs[chapter]?.states?.['tower227-win'],art=by('scene-art'),src=safePic(beat?.art);
+        if(!src)return null;
+        // Decode the identical next story image behind the opaque victory
+        // canvas. The host retains its last settled picture until this is ready.
+        presentPicture(beat,key);
+        return ()=>art.getAttribute('src')===src&&!art.hasAttribute('data-loading')&&(art.hasAttribute('data-missing')||(art.complete&&art.naturalWidth>0));
+      },onFinish(result,reason){
         if(round===battleTicket&&current===key)navigate(result==='lose'&&reason==='ammo'?'tower227-ammo-lose':'tower227-'+result);
-      }});return;
+      }});});return;
     }
     if(browserClock&&s.holiday182==='bet')window.prewarmRace182?.();
     if(browserClock&&s.race182){
@@ -1417,8 +1629,9 @@
       void inset.offsetWidth;
       inset.classList.add('impact');
       flash.classList.remove('impact');
-      void flash.offsetWidth;
-      flash.classList.add('impact');
+      // Only the letter keeps its authored arrival. News opens directly
+      // in the foreground when readPrologueBeat starts its actual audio.
+      if(s.storyFlash.type==='dm'){void flash.offsetWidth;flash.classList.add('impact');}
     }
     const outcome=by('prologue-result');
     outcome.hidden=!['bad','reclip'].includes(s.pro);
@@ -1430,7 +1643,7 @@
     shiftLabel.textContent=({arrival:'集合場所',sorting:'仕分け開始',lift:'声をかけて、二人で',finish:'仕分け完了',home:'夜、自宅'})[s.shift71]||'';
     shiftLabel.hidden=!s.shift71;
     by('scene').dataset.nightYui=(mode==='room'&&(!!afterRino||s.yui213||s.zintro258||s.dm263||dm288Notice||s.work219Thought||s.room221||/^col(?:50|55|56|62)-/.test(s.voice||''))||!!hotelPhase||s.holiday170||s.holiday178&&s.mode==='room'&&s.speaker==='ゆい'||s.speaker==='ゆい'&&window.isCommentFinale121?.(key))?'yes':'';
-    by('scene').setAttribute('aria-label',(s.section==='chapter308'?'第7章｜AIの正体':'')||(s.zintro258?'崩壊した街｜'+s.artAlt:'')||(s.room221?'第4章｜帰宅':'')||cue||({live:'配信',work:'バイト中',room:'ゆいの日常',end:'ゲームオーバー'}[mode]));
+    by('scene').setAttribute('aria-label',(s.section==='chapter308'?'第7章｜AIの正体':s.section==='finale324'?'第7章｜帰還':'')||(s.zintro258?'崩壊した街｜'+s.artAlt:'')||(s.room221?'第4章｜帰宅':'')||cue||({live:'配信',work:'バイト中',room:'ゆいの日常',end:'ゲームオーバー'}[mode]));
     by('work-cue').hidden=mode!=='work'||!!s.shift71||!!hotelPhase;
     const phase=by('talk-phase'), portrait=by('talk-portrait');
     by('scene').dataset.duel=s.duel||'';
@@ -1446,7 +1659,7 @@
     const speaking=s.speaker||cue; // Parenthetic dialogue renders the aside without overflowing the compact nameplate.
     if(s.reveal275==='aside'||s.uncle280Inner||s.uncle282Inner)by('speaker').setAttribute('aria-label','おじさんの心の声');else by('speaker').removeAttribute('aria-label');
     const hotelYui=!!hotelPhase&&s.speaker?.startsWith('ゆい');
-    by('scene').dataset.yuiNamePlate=(s.speaker==='ゆい'||hotelYui)&&s.line&&(mode==='room'&&(s.morning||by('scene').dataset.nightYui==='yes')||!!hotelPhase)?'yes':'';
+    by('scene').dataset.yuiNamePlate=(s.speaker==='ゆい'||hotelYui)&&s.line&&(mode==='room'&&(s.morning||by('scene').dataset.nightYui==='yes')||!!hotelPhase||chapter===1&&!!s.shift71)?'yes':'';
     by('words').textContent=s.line;by('speaker').textContent=speaking;by('speaker').hidden=!speaking;
     by('dialogue').hidden=raceWipe292||slot289||!!s.uncle280OpeningEcho&&!s.line||((s.loop271||s.reveal275)&&!s.line)||s.dm263==='sleep'||key==='intro-choice'||s.pro==='gameover'||(['delete','deleted'].includes(s.holiday178))||(!!s.collabPhase||!!s.cow104||!!s.tower234||!!s.zintro258)&&!s.line;
     by('game-over').hidden=s.pro!=='gameover';
@@ -1573,7 +1786,10 @@
         body.append(author,words);b.append(avatar,body);
         b.setAttribute('aria-label',s.collabPhase?'リノへの返し：'+line:name+'：'+line);
       }else b.textContent=label;
+      const usedInDraw=s.disabledChoices335?.includes(i)===true;
+      if(usedInDraw){b.disabled=true;b.dataset.drawDisabled335='yes';b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',label+'（同点・使用済み）');}
       const choose=()=>{
+        if(usedInDraw)return false;
         if(!canChoose||selectionCommitted||round!==battleTicket)return false;
         if(launchChoices){battleVoice?.stop();battleVoice?.endLaunch();}
         selectionCommitted=true;
@@ -1623,7 +1839,7 @@
       openingAudio?.play('game-over-impact');
     }else if(key==='intro-wake'&&browserClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       by('scene').dataset.waking='yes';
-      setTimeout(()=>{if(round!==battleTicket)return;by('scene').dataset.waking='';openingAudio?.play(key);},565);
+      voiceDelay342(()=>{if(round!==battleTicket)return;by('scene').dataset.waking='';openingAudio?.play(key);},565);
     }else if(s.cow112Notice&&browserClock){
       dialogueVoice(play=>play('chat-arrival'),true);
     }else if(s.cow104==='man'&&browserClock){
@@ -1642,27 +1858,27 @@
         dialogueVoice(play=>play(s.voice),true,12500);
       }
     }else if(morningFirstNotify&&browserClock){
-      openingAudio?.play('chat-arrival',()=>{if(round===battleTicket&&!proAudio?.muted)openingAudio?.play(s.voice||key);});
+      const voiceTicket=dialogueVoiceTicket;openingAudio?.play('chat-arrival',()=>{if(round===battleTicket&&voiceTicket===dialogueVoiceTicket&&!proAudio?.muted)openingAudio?.play(s.voice||key);});
     }else if(key==='cow121-yui-1'&&browserClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       by('scene').dataset.waking='yes';
-      setTimeout(()=>{if(round!==battleTicket)return;by('scene').dataset.waking='';sayDialogue(s.voice);},560);
-    }else if(browserClock&&s.yui213&&[1,4,5].includes(s.yui213)){
+      voiceDelay342(()=>{if(round!==battleTicket)return;by('scene').dataset.waking='';sayDialogue(s.voice);},560);
+    }else if(browserClock&&(s.yui213&&[1,4,5].includes(s.yui213)||s.room221===4)){
       // An unbroken voice lock protects the offline click, foreground pause and her line.
       dialogueVoice((play,end,isCurrent)=>{
         holidayVoicePreroll=true;
         const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const hold=s.yui213===1?(reduced?110:650):s.yui213===4?380:520;
+        const hold=s.yui213===1?(reduced?110:650):s.yui213===4||s.room221===4?380:520;
         const wait=()=>{
           let elapsed=0,last=performance.now();
           const step=()=>{
             if(!isCurrent())return;
             const now=performance.now(),dt=Math.max(0,Math.min(90,now-last));last=now;
             if(!document.hidden&&!document.querySelector('dialog[open]')&&!by('scene-art').hasAttribute('data-loading'))elapsed+=dt;
-            if(elapsed<hold){setTimeout(step,40);return}
+            if(elapsed<hold){voiceDelay342(step,40);return}
             holidayVoicePreroll=false;voiceLockedAt=Date.now();play(s.voice);
           };step();
         };
-        if(s.yui213===1)play('w71-fx-setdown',wait,undefined,true);else if(s.yui213===4)play('yui216-radio',wait,undefined,true);else wait();
+        if(s.yui213===1)play('w71-fx-setdown',wait,undefined,true);else if(s.yui213===4||s.room221===4)play('yui216-radio',wait,undefined,true);else wait();
       },false,16000);
     }else if(s.tower234Comment&&browserClock){
       openingAudio?.play('chat-arrival');
@@ -1675,7 +1891,8 @@
     }else if(s.voice||s.workVoice){
       // Voiced Rino pages start from showPage() only, never from the prior clip ending.
       if(!s.voicePages){
-        const speak=()=>{if(round===battleTicket)sayDialogue(s.voice||s.workVoice);};
+        const voiceTicket=dialogueVoiceTicket;
+        const speak=()=>{if(round===battleTicket&&voiceTicket===dialogueVoiceTicket)sayDialogue(s.voice||s.workVoice);};
         if(!showVs){
           if(key==='uncle289-offline'&&browserClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
             dialogueVoice((play,end,isCurrent)=>{
@@ -1687,7 +1904,7 @@
                 const ready=!document.hidden&&!document.querySelector('dialog[open]')&&!by('scene-art').hasAttribute('data-loading');
                 if(ready&&seen&&epoch===stage281ForegroundEpoch)elapsed+=delta;
                 epoch=stage281ForegroundEpoch;seen=ready;
-                if(elapsed<930){setTimeout(wait,40);return;}
+                if(elapsed<930){voiceDelay342(wait,40);return;}
                 holidayVoicePreroll=false;voiceLockedAt=Date.now();play(s.voice);
               };wait();
             },false,16000);
@@ -1697,12 +1914,12 @@
             dialogueVoice((play,end,isCurrent)=>{
               if(key!=='holiday182-anger'&&matchMedia('(prefers-reduced-motion: reduce)').matches){play(s.voice);return;}
               const screen=by('scene-art'),started=performance.now();
-              const revealDelay=key==='holiday182-anger'?0:s.tower234==='hello'?820:key==='holiday178-night'?1380:key==='holiday178-play'?365:880;
+              const revealDelay=key==='holiday182-anger'?0:s.tower234==='hello'?820:key==='holiday178-night'?315:key==='holiday178-play'?365:880;
               holidayVoicePreroll=true;
               const begin=()=>{
                 if(!isCurrent())return;
-                if(screen.hasAttribute('data-loading')&&performance.now()-started<2400){setTimeout(begin,50);return;}
-                setTimeout(()=>{
+                if(screen.hasAttribute('data-loading')&&performance.now()-started<2400){voiceDelay342(begin,50);return;}
+                voiceDelay342(()=>{
                   if(!isCurrent())return;
                   holidayVoicePreroll=false;voiceLockedAt=Date.now();
                   play(s.voice);
@@ -1710,7 +1927,7 @@
               };
               begin();
             },false,16000);
-          }else if(!shot284||!direction284.take(key,{art:by('scene-art'),initial:browserClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches,now:()=>performance.now(),later:setTimeout,valid:()=>round===battleTicket&&key===current,visible:()=>!document.hidden&&!document.querySelector('dialog[open]'),speak}))speak();
+          }else if(!shot284||!direction284.take(key,{art:by('scene-art'),initial:browserClock&&!matchMedia('(prefers-reduced-motion: reduce)').matches,now:()=>performance.now(),later:voiceDelay342,valid:()=>round===battleTicket&&key===current&&voiceTicket===dialogueVoiceTicket,visible:()=>!document.hidden&&!document.querySelector('dialog[open]'),speak}))speak();
         }
       }
     }
@@ -1727,7 +1944,7 @@
             if(round!==battleTicket)return;
             canChoose=true;
             by('battle-launch').hidden=true;by('game').dataset.launch='';by('choices').hidden=false;
-            if(keyboard)boxes[0].focus({preventScroll:true});
+            if(keyboard)boxes.find(b=>!b.disabled)?.focus({preventScroll:true});
           };
           const cut=by('game').dataset.cut==='battle';
           const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1771,10 +1988,10 @@
     if(pageList.length)showPage();else if(afterPages){const fire=afterPages;afterPages=null;fire();}
     if(shot284==='selection')direction284.typeset(key,by('words'),document);
     if(dm276ArrivalLocked&&dm288Notice)beginDm276Arrival(round,key,sceneAuto);
-    heartUI?.present(s.battle62,s.next);
+    heartUI?.present(s.battle62,s.next,key);
     if(keyboard&&!s.cow104Auto&&!s.holiday178Auto&&(s.pro!=='gameover'||terminalChoices)){
       const focus=s.archive179Action?by('scene').querySelector('.archive179-trigger'):
-        (by('choices').hidden?by('dialogue'):boxes[0]||by('dialogue'));
+        (by('choices').hidden?by('dialogue'):boxes.find(b=>!b.disabled)||by('dialogue'));
       focus?.focus({preventScroll:true});
     }
   }
@@ -1846,13 +2063,22 @@
   bindTitleButtonArt('title-restart','title-restart-art','title-restart-fallback');
   const restartPrompt=by('title-restart-dialog');
   const startFresh=()=>{battleVoice?.ready(false);openingAudio?.ready();navigate('again');};
+  const specialPrompt344=by('title-special-dialog');
   const requestRestart=()=>{
-    if(readSave()){
+    if(specialPrompt344.open)return;
+    const realClear=endingTitleSession331||!!window.Ending331?.hasClear(localStorage);
+    if(resumable344(readSave(),realClear)){
       if(!restartPrompt.open)restartPrompt.showModal?.();
     }else startFresh();
   };
   by('start').addEventListener('click',requestRestart);
   by('title-restart').addEventListener('click',requestRestart);
+  by('title-cleared-start').addEventListener('click',()=>{if(!by('title-cleared-start').hidden)requestRestart();});
+  by('title-special').addEventListener('click',()=>{
+    const realClear=endingTitleSession331||!!window.Ending331?.hasClear(localStorage);
+    if(current==='title'&&!by('title').inert&&realClear&&!resumable344(readSave(),realClear)&&!by('title-special').hidden&&!specialPrompt344.open)specialPrompt344.showModal?.();
+  });
+  by('title-special-back').addEventListener('click',()=>{if(specialPrompt344.open){specialPrompt344.close();if(keyboard)by('title-special').focus({preventScroll:true});}});
   by('title-restart-cancel').addEventListener('click',()=>restartPrompt.close?.());
   by('title-restart-confirm').addEventListener('click',()=>{
     if(!restartPrompt.open)return;
@@ -1891,7 +2117,7 @@
       heartUI?.audioStopped();
     };
     const background=()=>{
-      wasAway=true;proAudio?.background?.();
+      wasAway=true;proAudio?.background?.();minigameIntro338Run?.setPaused(true);bug310Run?.setPaused(true);
       if(by('game').dataset.stage281){
         // A browser may freeze timers before the next 45ms tick. Remember
         // the interruption now so resuming cannot debit suspended time.
@@ -1918,7 +2144,7 @@
         // belong to this scene and get a chance to resume from their clocks.
         dialogueInputPending=false;
       }
-      slot294Run?.setPaused(false);recoverAudio(returning);
+      slot294Run?.setPaused(false);minigameIntro338Run?.setPaused(false);bug310Run?.setPaused(false);recoverAudio(returning);
     };
     document.addEventListener('visibilitychange',()=>{
       if(document.visibilityState==='hidden'){background();return;}
@@ -1944,19 +2170,19 @@
     const scene=by('scene');
     window.installStageTap90({game:by('game'),view:scene,hasPointer:typeof PointerEvent==='function',
       resolveAdvance:()=>{
-        if(scene.hidden||diamondRun||rendered?.slot294||storyHold294||rendered?.nextStream245||rendered?.home219||rendered?.work217||rendered?.race182&&race182Run||rendered?.holiday178Auto||rendered?.tower234Auto||rendered?.cow104&&(rendered.cow104Auto||!rendered.next)||!by('boot-gate').hidden||!by('choices').hidden||
+        if(scene.hidden||minigameIntro338Run||diamondRun||rendered?.slot294||rendered?.bug310||rendered?.ending331||storyHold294||rendered?.nextStream245||rendered?.home219||rendered?.work217||rendered?.race182&&race182Run||rendered?.holiday178Auto||rendered?.tower234Auto||rendered?.cow104&&(rendered.cow104Auto||!rendered.next)||!by('boot-gate').hidden||!by('choices').hidden||
            !by('battle-brief').hidden||!by('battle-launch').hidden||!by('decision').hidden||
            document.querySelector('dialog[open]'))return null;
         if(!by('heart-overlay-62').hidden)return by('heart-next-62');
         if(!by('game-over').hidden)return by('game-over');
-        if(dm276ArrivalLocked||scene.dataset.waking==='yes'||!by('collab-vs').hidden||dialogueInputPending||(dialogueVoiceLocked&&!manualStoryVoiceSkip()))return null;
+        if(dm276ArrivalLocked||scene.dataset.waking==='yes'&&!manualStoryVoiceSkip()||!by('collab-vs').hidden||dialogueInputPending||(dialogueVoiceLocked&&!manualStoryVoiceSkip()))return null;
         return by('dialogue');
       }
     });
   }
   by('dialogue').addEventListener('click',()=>{
-    if(diamondRun||rendered?.slot294||storyHold294||rendered?.nextStream245||rendered?.home219||rendered?.work217||race182Run||rendered?.cow104Auto||rendered?.holiday178Auto||rendered?.tower234Auto)return;
-    if(dm276ArrivalLocked||by('scene').dataset.waking==='yes'||!by('collab-vs').hidden||dialogueInputPending||(dialogueVoiceLocked&&!manualStoryVoiceSkip()))return;
+    if(minigameIntro338Run||diamondRun||rendered?.slot294||rendered?.bug310||rendered?.ending331||storyHold294||rendered?.nextStream245||rendered?.home219||rendered?.work217||race182Run||rendered?.cow104Auto||rendered?.holiday178Auto||rendered?.tower234Auto)return;
+    if(dm276ArrivalLocked||by('scene').dataset.waking==='yes'&&!manualStoryVoiceSkip()||!by('collab-vs').hidden||dialogueInputPending||(dialogueVoiceLocked&&!manualStoryVoiceSkip()))return;
     const advance=()=>{
       if(revealMorningThread){revealMorningThread();return;}
       if(pageIndex+1<pageList.length){pageIndex++;showPage();return;}

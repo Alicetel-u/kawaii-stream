@@ -1,0 +1,19 @@
+/* Rino's own stream. Full-screen dedicated CG supports the readable comments. */
+#rino344-spill{display:none}
+#scene[data-beat="stage344-rino-spill"] #rino344-spill{position:absolute;inset:0;display:block;pointer-events:none;z-index:12;overflow:hidden}
+#scene[data-beat="stage344-rino-spill"] #scene-art{object-position:50% 38%;animation:rino344-cut .38s cubic-bezier(.2,.72,.22,1) both}
+#rino344-spill .rino344-channel{position:absolute;top:5%;left:4%;display:flex;align-items:center;gap:7px;padding:4px 9px;background:#08101deb;border-left:4px solid #48fff2;color:#d6fffb;font:900 clamp(12px,3.5vw,17px)/1.1 system-ui,sans-serif;box-shadow:0 2px 7px #05091f90;animation:rino344-enter .3s .18s both}
+#rino344-spill .rino344-live{font-size:.8em;color:#ff6698;letter-spacing:.06em}
+#rino344-spill .rino344-chat{position:absolute;left:5%;right:5%;bottom:9%;list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#rino344-spill .rino344-chat li{padding:8px 12px;background:#10101de8;border-left:3px solid #ff3378;color:#fff0f4;font:800 clamp(13px,4.2vw,19px)/1.32 system-ui,sans-serif;box-shadow:1px 3px 0 #08051170;animation:rino344-enter .28s cubic-bezier(.15,.83,.27,1) both}
+#rino344-spill .rino344-chat li b{display:block;font:900 clamp(10px,3.2vw,14px)/1.15 system-ui,sans-serif;margin-bottom:2px;color:#80ffe5}
+#rino344-spill .rino344-chat li:nth-child(1){animation-delay:.4s;margin-right:10%}
+#rino344-spill .rino344-chat li:nth-child(2){animation-delay:.94s;margin-left:5%;background:#5a0e2ae8}
+#rino344-spill .rino344-chat li:nth-child(3){animation-delay:1.55s;margin-right:6%;background:#5a0e2ae8}
+#rino344-spill .rino344-chat li:nth-child(4){animation-delay:2.12s;margin-left:8%;border-color:#66fff0}
+#game[data-stage281]:not([data-stage281-ready="playing"]) #rino344-spill *{animation-play-state:paused}
+@keyframes rino344-cut{0%{transform:scale(1.045) translateX(1%);filter:brightness(.65)}100%{transform:none;filter:none}}
+@keyframes rino344-enter{0%{opacity:0;translate:14px 8px;scale:.95}100%{opacity:1;translate:none;scale:1}}
+@media(prefers-reduced-motion:reduce){#rino344-spill .rino344-channel,#rino344-spill .rino344-chat li,#scene[data-beat="stage344-rino-spill"] #scene-art{animation:none;opacity:1;translate:none;scale:1;transform:none;filter:none}}
+/* The previous cutout's animated exit must not leak over Rino's face. */
+#game #scene[data-beat="stage344-rino-spill"] :is(#opening-story-flash,#opening-story-inset){visibility:hidden!important;opacity:0!important;pointer-events:none!important}

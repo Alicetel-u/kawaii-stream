@@ -1,9 +1,10 @@
 (function(w){'use strict';
 const Z=w.Zombie231,art={},pending=new Map(),core=['street0','hero0','zombie','ammo0'];
-const secondary=['hud','case','runner','drum','barrier','hero1','ammo1','cutin','med','brute','bossShield','defeat','street1','pickup2','hero2','ammo2','bossRusher','pickup3','hero3','ammo3','street2','boss','victory','finalArrival','finalBurst'];
+const secondary=['hud','case','runner','drum','barrier','hero1','ammo1','cutin','med','brute','bossShield','defeat','street1','pickup2','hero2','ammo2','bossRusher','pickup3','hero3','ammo3','street2','boss','victory','finalArrival','finalBurst','route1','route2'];
 const new235=n=>/^(?:ammo[0-3]|bossShield|bossRusher|drum|barrier)$/.test(n);
 const hero301=n=>/^hero[0-3]$/.test(n);
 const uncle273=n=>/^(?:cutin|victory|defeat)$/.test(n);
+const route327=n=>/^route[12]$/.test(n);
 const final306=n=>/^(?:finalArrival|finalBurst)$/.test(n);
 const full=n=>/^(street[012]|victory|defeat)$/.test(n);
 let attempt=0,background=null;
@@ -11,7 +12,7 @@ let attempt=0,background=null;
 // and re-entry allow a stalled mobile request to recover without losing save/HP.
 function loadImage(n,retry=false){
  if(art[n])return Promise.resolve(art[n]);if(pending.has(n))return pending.get(n);
- const token=++attempt,uri=(final306(n)?'art/zombie306/':hero301(n)?'art/uncle301/':uncle273(n)?'art/uncle273/':new235(n)?'zombie231/art235/':full(n)?'zombie231/art/':'zombie231/mobile232/')+n+((final306(n)||uncle273(n)&&full(n)||/^street[012]$/.test(n))?'.webp':'.png')+'?v='+(final306(n)?'306':hero301(n)?'301':uncle273(n)?'273':new235(n)?'235':/^street[012]$/.test(n)?'305':full(n)?'231':'232')+(retry?'&retry='+token:'');
+ const token=++attempt,uri=(route327(n)?'art/zombie327/':final306(n)?'art/zombie306/':hero301(n)?'art/uncle301/':uncle273(n)?'art/uncle273/':new235(n)?'zombie231/art235/':full(n)?'zombie231/art/':'zombie231/mobile232/')+n+((route327(n)||final306(n)||uncle273(n)&&full(n)||/^street[012]$/.test(n))?'.webp':'.png')+'?v='+(route327(n)?'327':final306(n)?'306':hero301(n)?'301':uncle273(n)?'273':new235(n)?'235':/^street[012]$/.test(n)?'305':full(n)?'231':'232')+(retry?'&retry='+token:'');
  const task=new Promise((resolve,reject)=>{const im=new Image();let tid,done=false;
   const finish=ok=>{if(done)return;done=true;clearTimeout(tid);im.onload=im.onerror=null;
    if(ok&&im.naturalWidth){art[n]=im;resolve(im);}else{im.removeAttribute?.('src');reject(new Error(n));}};
@@ -28,12 +29,12 @@ function stream(){
  if(background)return background;
  const loadFonts=()=>{try{document.fonts?.load('900 24px Z231Display')?.catch(()=>{});document.fonts?.load('700 16px Z231JP')?.catch(()=>{});}catch{}};
  loadFonts();
- let queue=secondary.slice();async function worker(){while(queue.length){let n=queue.shift();try{await loadImage(n)}catch{try{await loadImage(n,true)}catch{}}}}
+ let queue=['route1','route2',...secondary.filter(n=>!route327(n))];async function worker(){while(queue.length){let n=queue.shift();try{await loadImage(n)}catch{try{await loadImage(n,true)}catch{}}}}
  background=Promise.all([worker(),worker(),worker()]).finally(()=>{background=null;});return background;
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,p)=>a+(b-a)*p,ease=p=>1-Math.pow(1-clamp(p,0,1),3);
 function create(cv,reduced=false){
- const g=cv.getContext('2d',{alpha:false}),W=390;let H=844,dpr=1,effects=[],particles=[],recoil=-99,flash=-99,cut=-99,cutText='',cutSub='',bossFlash=-99,lastMove=-99,dmg=-99,lastT=0,lastStage=-1,wonAt=-99,phaseAt=-99,bossName='',bossAction='',bossActionAt=-99,bossActionDuration=.85,quote='',quoteAt=-99;
+ const g=cv.getContext('2d',{alpha:false}),W=390;let H=844,dpr=1,effects=[],particles=[],recoil=-99,flash=-99,bossFlash=-99,lastMove=-99,dmg=-99,lastT=0,lastStage=-1,wonAt=-99,phaseAt=-99,bossName='',bossAction='',bossActionAt=-99,bossActionDuration=.85,radio=null,upgradeAt=-99,upgradeName='';
  let rngN=124;const rng=()=>{rngN=(Math.imul(rngN,1664525)+1013904223)>>>0;return rngN/4294967296};
  // The entire bottom 15% is intentionally gesture space. Move the defense line,
  // bullet projection, feet, muzzle and tactical cues together, not just the art.
@@ -82,17 +83,17 @@ function create(cv,reduced=false){
    case 'kill':addFx('kill',d,d.explosive?.58:.42);burst(X(d.lane,d.p),Y(d.p)-24,t,d.explosive?17:8,d.explosive?2.25:1,d.explosive?'#ffb356':'#ffd27c');break;
    case 'blast':addFx('blast',d,.52);blastDebris(X(d.lane,d.p),Y(d.p)-22,t,false);break;
    case 'blastResult':if(d.killed>=3)addFx('blastResult',d,d.source==='drum'?.95:.56);break;
-   case 'upgrade':cut=t;cutText='WEAPON UPGRADE';cutSub=Z.WEAPONS[d.weapon].name;addFx('upgrade',d,.75);burst(X(d.lane),Y(1),t,25,1.6,'#fadc87');break;
+   case 'upgrade':upgradeAt=t;upgradeName=Z.WEAPONS[d.weapon].name;addFx('upgrade',d,.75);burst(X(d.lane),Y(1),t,25,1.6,'#fadc87');break;
    case 'heal':addFx('heal',d,.79);burst(X(d.lane,d.p),Y(d.p)-25,t,16,1.3,'#a4f5cb');break;
    case 'damage':if(d.amount>0){dmg=t;addFx('damage',d,.45);burst(X(d.lane),Y(1)-8,t,12,1.2,'#ec623b');}break;
    case 'horde':addFx('horde',d,.85);break;
    case 'eliteArrival':addFx('eliteArrival',d,.95);break;
    case 'stageClear':phaseAt=t;break;
-   case 'stage':phaseAt=t;cut=t;cutText='STAGE '+(d.stage+1);cutSub=Z.NAMES[d.stage];break;
-   case 'ready':quote='ここを守るぞ！';quoteAt=t;break;
+   case 'stage':phaseAt=t;break;
+   case 'ready':break;
    case 'bossWarning':bossFlash=t;bossName=d.name;addFx('boss',d,1.35);break;
-   case 'finalIntroEnd':quote='ここで食い止める！';quoteAt=t;break;
-   case 'boss':if(d.stage===2)break;quote=['ここは絶対に守り切る！','来い！ 突破させるかよ！','ここで食い止める！'][d.stage];quoteAt=t;break;
+   case 'finalIntroEnd':break;
+   case 'boss':break;
    case 'bossDanger':bossAction=d.action;bossActionAt=t;bossActionDuration=d.duration;addFx('bossDanger',d,d.duration+.20);break;
    case 'bossInterrupt':bossActionAt=-99;break;
    case 'armorHit':addFx('armorHit',d,.24);burst(X(d.lane,d.p),Y(d.p)-36,t,6,1,'#fff0bc');break;
@@ -165,7 +166,7 @@ function create(cv,reduced=false){
      // Suppress obscured rear-enemy labels rather than putting their numbers over a boss's face.
      if(labels.some(b=>b.big&&((Math.abs(xx-b.x)<b.halfWidth+22&&yy>=b.head-15&&yy<=b.foot&&q.foot<b.foot)||(Math.abs(xx-b.x)<59&&Math.abs(yy-(b.head-21))<28))))continue;
      if(Math.abs(yy-q.y)>17)line(xx,yy,x,q.y,'#c68b72b0',1.2);
-     if(a.type==='elite'){const ey=q.head-21;numberPlate(a.hp,clamp(x,43,347),ey,27,'boss',hit?clamp((a.hit-s.t)/.13,0,1):0);jp('中ボス',clamp(x,42,348),ey-24,14,'#ffc49b','center',3);}else numberPlate(a.hp,xx,yy,big?31:a.type==='brute'?25:23,big?'boss':'enemy',hit?clamp((a.hit-s.t)/.13,0,1):0);
+     if(a.type==='elite'){const ey=q.head-21;numberPlate(a.hp,clamp(x,43,347),ey,27,'boss',hit?clamp((a.hit-s.t)/.13,0,1):0);jp('強化感染体',clamp(x,42,348),ey-24,14,'#ffc49b','center',3);}else numberPlate(a.hp,xx,yy,big?31:a.type==='brute'?25:23,big?'boss':'enemy',hit?clamp((a.hit-s.t)/.13,0,1):0);
     }
    }
  }
@@ -302,7 +303,7 @@ function create(cv,reduced=false){
       case 'kill':{let r=8+37*ease(u)*(e.weapon===3?1.4:1);roundedRing(x,y,r,r*.57,'#ffd08c',3.4*(1-u)+.6);if(e.chain>=2&&e.chain%2===0)txt(e.chain+' HIT',x,y-35-u*15,15,'#ffe298','center','Z231Display',3);break;}
       case 'blast':shock(e,u,x,y,false);break;
       case 'blastResult':{if(e!==latestBlastResult)break;let size=e.source==='drum'?32:25,yy=clamp(H*.52-u*14,255,Y(1)-45);if(e.source==='bossDetonation'){txt('ALL CLEAR',195,yy-12,38,'#ffe6a8','center','Z231Display',5);jp('残敵全滅　'+e.killed+'体',195,yy+20,20,'#fff2c6','center',4);}else txt('×'+e.killed+'  BLOW AWAY',195,yy,size,'#ffe7b0','center','Z231Display',5);break;}
-      case 'eliteArrival':{const xx=X(e.lane,0),yy=H*.30;g.globalAlpha=.95*(1-u);path([[xx-47,yy-19],[xx+47,yy-19],[xx+39,yy+19],[xx-55,yy+19]],'#251b17','#ff9860',2);jp('中ボス接近',xx,yy,16,'#ffddaa','center',3);break;}
+      case 'eliteArrival':{const xx=X(e.lane,0),yy=H*.30;g.globalAlpha=.95*(1-u);path([[xx-47,yy-19],[xx+47,yy-19],[xx+39,yy+19],[xx-55,yy+19]],'#251b17','#ff9860',2);jp('強化感染体接近',xx,yy,16,'#ffddaa','center',3);break;}
       case 'horde':{let yy=112+u*17,gap=14;g.globalAlpha*=.9;path([[99,yy],[291,yy],[282,yy+32],[91,yy+32]],'#261a12','#da984a',1.2);txt('HORDE APPROACHING',191,yy+9,16,'#ffca82');jp('ゾンビの群れ',191,yy+23,11,'#fff0d4');break;}
       case 'damage':{roundedRing(x,Y(1),16+72*ease(u),8+12*u,'#ff6b40',3.8);jp((e.reason==='bossAttack'?'被弾':'突破')+' −'+e.amount,x,Y(1)-21-u*34,18,'#ff704c','center',4);break;}
       case 'upgrade':case 'heal':{let col=e.type==='heal'?'#a6ffd4':'#ffe184',hx=heroX(s.visualLane);
@@ -329,24 +330,53 @@ function create(cv,reduced=false){
    if(s.bossSeen&&!s.bossDead){const y=90,armor=s.bossArmor>0,weak=s.bossWeakUntil>s.t,split=armor||weak;path([[29,y],[365,y],[355,y+17],[17,y+17]],'#13181b','#d5a45f',1);g.fillStyle='#b64429';g.fillRect(37,y+4,(split?208:316)*clamp(s.bossHP/Math.max(1,s.bossMaxHP),0,1),9);txt('BOSS  '+s.bossHP+' / '+s.bossMaxHP,split?140:195,y+9,14,'#ffedbb','center','Z231Display',2);if(split){line(251,y+1,251,y+16,'#9b8969',1);if(armor){g.fillStyle='#b4bfc0';g.fillRect(255,y+4,96*clamp(s.bossArmor/s.bossArmorMax,0,1),9);txt('ARMOR '+s.bossArmor,304,y+9,13,'#fff0d2','center','Z231Display',2);}else txt('WEAK POINT',304,y+9,13,'#fff1a0','center','Z231Display',2);}}
  }
  function cinematic(s){let t=s.t;
-   if(s.phase==='ready'){let u=clamp(s.phaseT/1.50,0,1);g.save();g.globalAlpha=Math.min(1,(1-u)*3.5);path([[0,H*.41],[390,H*.35],[390,H*.53],[0,H*.59]],'#111a23e5');line(0,H*.41,390,H*.35,'#f2b866',3);line(0,H*.59,390,H*.53,'#f2b866',3);txt('SURVIVE',195,H*.43,47,'#ffdd93','center','Z231Display',2);jp('左右フリック・タップ  ／  自動射撃',195,H*.48,17,'#fff3d8','center',3);jp('武器箱を撃ち壊して強化',195,H*.53,16,'#ffdb93','center',3);g.restore();}
-   if(s.phase==='active'&&s.stage===0&&s.stageT<4.6){let a=clamp((4.6-s.stageT)/1.3,0,1);g.save();g.globalAlpha=a;let y=H*.94;txt('◀',55,y,19,'#ffe29b','center','Z231Display',2);jp('フリック・レーンタップ',195,y,14,'#fff2cd','center',3);txt('▶',335,y,19,'#ffe29b','center','Z231Display',2);g.restore();}
-   if(s.phase==='transition'){const u=clamp(s.phaseT/Z.TRANSITION,0,1),k=ease(clamp(u/.35,0,1)),ink='#101820',edge=s.stage===0?'#e7b366':'#83c9c6',x=lerp(-530,0,k);g.save();
-    // Two sweeping diagonal plates converge over the fixed scene. No hero-slide or camera zoom.
-    path([[x-100,0],[x+440,0],[x+475,H*.44],[x-100,H*.71]],ink,edge,3);path([[W-x+90,H],[W-x-453,H],[W-x-490,H*.61],[W-x+90,H*.34]],'#151d23',edge,3);
-    for(let j=0;j<7;j++){let yy=H*.22+j*43,xx=lerp(-430,420,clamp(u*1.7+j*.025,0,1));line(xx-185,yy+72,xx+45,yy,'#d9ad7588',j%3===0?4:1.5);}
-    if(u>.13){let a=Math.min(1,(u-.13)*8);g.globalAlpha=a;const y=H*.43;path([[0,y-70],[390,y-105],[390,y+105],[0,y+140]],'#0c1218',edge,2.5);for(let j=0;j<5;j++)path([[j*89-35,y+119],[j*89-7,y+116],[j*89+56,y+151],[j*89+28,y+154]],edge);txt('AREA '+(s.stage+1)+' CLEAR',195,y,39,'#fff0c1','center','Z231Display',4);jp('防衛成功',195,y+38,22,'#ebd8ab','center',3);jp('次のエリア　'+Z.NAMES[s.stage+1],195,y+72,17,'#fff2d2','center',3);}
-    if(u>.88){g.globalAlpha=clamp((u-.88)/.12,0,1);g.fillStyle=ink;g.fillRect(0,0,W,H);}g.restore();}
-   // Above the thumb and hero/guard, below both HUD rows; DANGER completes before the boss quote.
-   const panelY=clamp(H*.22,142,185),v=t-quoteAt,quoteLive=v>=0&&v<2.35&&s.phase==='active'&&!s.dangerLanes?.length&&!(s.bossSeen&&!s.bossDead&&s.bossWeakUntil>s.t);
-   const a=t-cut;if(a>=0&&a<1.25&&s.phase==='active'&&!quoteLive){let k=Math.min(1,a/.12,(1.25-a)/.20),xx=lerp(390,315,ease(a*5.7)),y=panelY;g.save();g.globalAlpha=k;path([[0,y+12],[390,y-25],[390,y+58],[0,y+90]],'#10171ef2','#e4a74e',1.5);for(let j=0;j<4;j++)line(j*100,y+87-(j*100)*.09,j*100+23,y+63-(j*100)*.09,'#f5ba65',2);sprite('cutin',xx,y+68,140,122,{anchor:'foot'});txt(cutText,17,y+26,20,'#f8c979','left','Z231Display',2);jp(cutSub,17,y+57,24,'#fff2c5','left',3);g.restore();}
-   if(quoteLive){let y=panelY,op=Math.min(1,v/.12,(2.35-v)/.24),xx=lerp(-85,57,ease(v*6));g.save();g.globalAlpha=op;path([[0,y+3],[390,y-24],[390,y+56],[0,y+86]],'#10171ef1','#e3af65',2.2);line(0,y+86,390,y+56,'#f1c88a',2.2);sprite('cutin',xx,y+81,121,124,{anchor:'foot'});jp(quote,107,y+29,19,'#fff0c6','left',3);g.restore();}
+   if(s.phase==='ready'){let u=clamp(s.phaseT/1.50,0,1);g.save();g.globalAlpha=Math.min(1,(1-u)*3.5);path([[0,H*.41],[390,H*.35],[390,H*.53],[0,H*.59]],'#111a23e5');line(0,H*.41,390,H*.35,'#f2b866',3);line(0,H*.59,390,H*.53,'#f2b866',3);txt('MISSION',195,H*.43,47,'#ffdd93','center','Z231Display',2);jp('左右フリック・タップ  ／  自動射撃',195,H*.48,17,'#fff3d8','center',3);jp('武器箱を撃ち壊して強化',195,H*.53,16,'#ffdb93','center',3);g.restore();}
+   if(s.phase==='active'&&s.stage===0&&s.stageT<4.6&&!radio){let a=clamp((4.6-s.stageT)/1.3,0,1);g.save();g.globalAlpha=a;let y=H*.94;txt('◀',55,y,19,'#ffe29b','center','Z231Display',2);jp('フリック・レーンタップ',195,y,14,'#fff2cd','center',3);txt('▶',335,y,19,'#ffe29b','center','Z231Display',2);g.restore();}
+   // Destination cards replace the former generic defense-success plates.
+   if(s.phase==='transition'){destination(s);return;}
+   const panelY=clamp(H*.22,142,185);
+   // Keep the approved upgrade cut-in independent from the removed generic stage banner.
+   const a=t-upgradeAt;if(a>=0&&a<1.25&&s.phase==='active'){let k=Math.min(1,a/.12,(1.25-a)/.20),xx=lerp(390,315,ease(a*5.7)),y=panelY;g.save();g.globalAlpha=k;path([[0,y+12],[390,y-25],[390,y+58],[0,y+90]],'#10171ef2','#e4a74e',1.5);for(let j=0;j<4;j++)line(j*100,y+87-(j*100)*.09,j*100+23,y+63-(j*100)*.09,'#f5ba65',2);sprite('cutin',xx,y+68,140,122,{anchor:'foot'});txt('WEAPON UPGRADE',17,y+26,20,'#f8c979','left','Z231Display',2);jp(upgradeName,17,y+57,24,'#fff2c5','left',3);g.restore();}
    let w=t-bossActionAt;if(w>=0&&w<bossActionDuration&&s.phase==='active'&&s.dangerLanes?.length){const txts={shieldRush:'突進注意！ 左右へ回避',sidestep:'二列突進！ 安全列へ',groundBurst:'爆撃注意！ 安全列へ'};let yy=107;g.save();g.globalAlpha=Math.min(1,w/.09,(bossActionDuration-w)/.18);jp(txts[bossAction]||'危険',195,yy+14,18,'#ffd1a0','center',4);g.restore();}
    let q=t-bossFlash;if(q>=0&&q<1.48){let k=Math.min(1,q/.12,(1.48-q)/.30);g.save();g.globalAlpha=k;let y=H*.29;path([[0,y-17],[390,y-45],[390,y+43],[0,y+72]],'#151319eb','#f9a64c',2);for(let i=0;i<5;i++)line(i*90-30,y+57,i*90,y+20,'#e68c3e',6);txt('DANGER',195,y+4,52,'#ffb266','center','Z231Display',4);jp((bossName||'ボス')+'　接近',195,y+39,21,'#fff0d3','center',4);g.restore();}
  }
  // Dedicated full-screen CGs, not a result overlay. The three beats form one
  // continuous final-boss introduction -> imminent collapse -> self-detonation.
  function fillScreen(n,zoom=1,dx=0,dy=0){const i=asset(n);if(!i)return false;const k=Math.max(W/i.naturalWidth,H/i.naturalHeight)*zoom,dw=i.naturalWidth*k,dh=i.naturalHeight*k;g.drawImage(i,(W-dw)/2+dx,(H-dh)/2+dy,dw,dh);return true;}
+ function destination(s){
+  const t=s.phaseT,u=clamp(t/Z.TRANSITION,0,1),n=s.stage+1,edge=n===1?'#8bebeb':'#ffd098';g.save();
+  g.fillStyle='#0a0c10';g.fillRect(0,0,W,H);
+  if(!fillScreen('route'+n,reduced?1:1.02+.045*u))scene('street'+n);
+  const fade=Math.min(1,t/.38,(Z.TRANSITION-t)/.46);g.globalAlpha=1;
+  const shade=g.createLinearGradient(0,H*.33,0,H);shade.addColorStop(0,'#080b1100');shade.addColorStop(.66,'#080b1199');shade.addColorStop(1,'#080b11f5');g.fillStyle=shade;g.fillRect(0,H*.33,W,H*.67);
+  const a=clamp((t-.35)/.4,0,1);g.globalAlpha=a;const y=H*.68,x=25;
+  // restrained angular editorial title, legible over the destination illustration
+  line(x,y-31,W-x,y-31,edge,1);line(x,y-31,x+49,y-31,edge,4);
+  txt('SECTOR  0'+(n+1),x,y-13,20,edge,'left','Z231Display',1);
+  jp(n===1?'地下通路':'崩壊した大通り',x,y+24,n===1?37:30,'#fffaee','left',3);
+  jp(n===1?'地下から次の区画へ':'指定区画・最終地点',x,y+56,13,'#d8e2dc','left',2);
+  g.globalAlpha=1;if(fade<1){g.fillStyle='rgba(6,8,12,'+(1-fade)+')';g.fillRect(0,0,W,H);}g.restore();
+ }
+ function radioPanel(s){
+  if(!radio)return;const ai=radio.speaker==='AI',age=s.t-radio.started,remaining=radio.until-s.t;if(remaining<=0)return;
+  const col=ai?'#8be7ee':'#f2d39d',y=H-103,x=14,w=362,h=82;
+  g.save();g.globalAlpha=Math.min(1,age/.12,remaining/.15);g.translate(0,reduced?0:Math.max(0,1-age/.15)*8);
+  path([[x,y+10],[x+10,y],[x+w-7,y],[x+w,y+7],[x+w,y+h-10],[x+w-10,y+h],[x,y+h]],'#081116f0',col,1.2);
+  line(x+12,y+1,x+72,y+1,col,3);line(x+65,y+25,x+w-12,y+25,col+'69',.7);
+  if(ai){roundedRing(x+36,y+43,23,23,col,1.2);roundedRing(x+36,y+43,18,18,'#8be7ee77',.7);for(let j=0;j<7;j++){const z=reduced?7:3+Math.abs(Math.sin(age*12+j*1.3))*13;line(x+18+j*6,y+43-z,x+18+j*6,y+43+z,col,2);}}
+  else sprite('cutin',x+34,y+79,76,73,{anchor:'foot'});
+  txt(ai?'AI  /  LINK':'おじさん',x+71,y+14,13,col,'left',ai?'Z231Display':'Z231JP',1);
+  const breaks={
+   'ai-start':['指定区画の感染者を','排除してください。'],start:['さっさと終わらせて、','ゆいの元へ帰るぞ！'],
+   'ai-next1':['次は地下通路へ','進んでください。'],next1:['了解。先へ進むぞ。'],
+   'ai-next2':['最後の区画、大通りへ','進んでください。'],
+   'ai-boss1':['重装感染者を','確認しました。'],'ai-boss2':['高速変異体が','接近しています。'],
+   'ai-boss3':['最後の感染者群です。','巨大変異体を確認。'],boss3:['これで最後だ！','ゆい、待ってろ！'],
+   'ai-charge':['危険です。','離れてください！']};
+  const chars=Array.from(radio.line),max=16;let rows=breaks[radio.key];if(!rows){rows=[];while(chars.length)rows.push(chars.splice(0,max).join(''));}
+  const fs=rows.length>2?14:17,lh=rows.length>2?15:21;rows.forEach((str,j)=>jp(str,x+70,y+(rows.length===1?49:37)+j*lh,fs,'#fffbf1','left',1.2));
+  g.restore();
+ }
  function finalEntrance(s){
   const t=s.phaseT,u=clamp(t/Z.FINAL_INTRO,0,1),k=ease(clamp(t/.65,0,1));g.save();
   g.fillStyle='#08080c';g.fillRect(0,0,W,H);
@@ -391,13 +421,13 @@ function create(cv,reduced=false){
  function render(e){
    let s=e.state;lastT=s.t;if(lastStage!==s.stage){lastStage=s.stage;}
    g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#172129';g.fillRect(0,0,W,H);
-   if(s.phase==='finalIntro'){finalEntrance(s);return;}
+   if(s.phase==='finalIntro'){finalEntrance(s);radioPanel(s);return;}
    if(s.phase==='finalBlast'){finalExplosion(s);return;}
    if(s.phase==='won'||s.phase==='lost'){terminal(s);return;}
    floor(s);const labels=[];for(let a of [...e.enemies].filter(a=>!a.dead).sort((a,b)=>a.p-b.p)){let label=enemy(a,s.t);if(label)labels.push(label);}for(let c of e.corpses)corpse(c);guard(s);for(let b of e.shots)bullet(b);if(s.phase!=='finalDying')enemyLabels(labels,s);for(let a of e.pickups)if(s.phase!=='finalDying')pickup(a,s.t);hero(s);incomingStrike(labels,s);fx(s);if(s.phase!=='finalDying'){hud(s,e.duration);cinematic(s);}if(s.phase==='active')bossLabels(labels,s);
-   if(s.phase==='finalDying')finalCharge(s);
+   if(s.phase==='finalDying')finalCharge(s);radioPanel(s);
  }
- resize();return{resize,render,ev,get height(){return H;},get dimensions(){return{w:W,h:H,dpr}},muzzle};
+ resize();return{resize,render,ev,setRadio(c){radio=c;},get height(){return H;},get dimensions(){return{w:W,h:H,dpr}},muzzle};
 }
 w.Zombie231Draw={create,preload,progress,total,stream,art};
 })(window);

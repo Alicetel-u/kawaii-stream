@@ -3,7 +3,7 @@ const test=require('node:test'),a=require('node:assert/strict'),fs=require('node
 test('real game host: tap selects lane, one flick advances only one lane, no drag follow or release double move; vertical/cancel ignored',async()=>{
  const state={lane:1,phase:'active',phaseT:2};let moves=[],root;
  function el(n){return {dataset:{},handlers:{},setAttribute(){},append(){},addEventListener(k,f){this.handlers[k]=f},getBoundingClientRect(){return {left:0,width:390}},setPointerCapture(){},remove(){}}}
- const win={Zombie231:{create(){return{state,lane(n){const next=Math.max(0,Math.min(2,n));if(next!==state.lane){state.lane=next;moves.push(next)}}}}},Zombie231Draw:{create(){return{resize(){},render(){},height:844}},preload(){return Promise.resolve()},stream(){},progress(){return 4}},addEventListener(){},removeEventListener(){}};
+ const win={Zombie327Comms:require('../web/zombie231/comms.js'),Zombie231:{create(){return{state,lane(n){const next=Math.max(0,Math.min(2,n));if(next!==state.lane){state.lane=next;moves.push(next)}}}}},Zombie231Draw:{create(){return{resize(){},render(){},setRadio(){},height:844}},preload(){return Promise.resolve()},stream(){},progress(){return 4}},addEventListener(){},removeEventListener(){}};
  const document={createElement:el,hidden:false,querySelector(){return null},addEventListener(){},removeEventListener(){}};
  vm.runInNewContext(fs.readFileSync(require.resolve('../web/zombie231/host.js'),'utf8'),{window:win,document,matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}disconnect(){}},requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
  win.makeZombie231Host({game:{append(e){root=e}},isMuted:()=>true});await Promise.resolve();

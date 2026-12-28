@@ -59,7 +59,7 @@
     function load(){
       window.commentAudio160?.stop();
       ready=false;mounted=true;retry.hidden=true;wait.firstElementChild.textContent='バトルを準備中…';
-      frame.src='part3/musou/?mode=story&campaign=3&rev=168';
+      frame.src='part3/musou/?mode=story&campaign=3&rev=168.336';
     }
     retry.addEventListener('click',()=>{if(active){load();timeout();}});
     window.addEventListener('message',e=>{

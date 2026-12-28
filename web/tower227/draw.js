@@ -8,7 +8,7 @@ const runtime254=new Set(['column','steelColumn','glassBeam','steelBeam','armor'
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
 function loadArt(n){if(pics[n])return Promise.resolve(true);if(pending254.has(n))return pending254.get(n);
  const promise=new Promise(resolve=>{const i=new Image();let original=false,done=false,timer;
-  const url=n==='final242'?'art/tower242-win.png?v=242':/^(arena[34]|clear[0-3])$/.test(n)?'tower227/art242/'+n+'.png?v=242':'tower227/art230/'+n+'.png?v=230';
+  const url=/^orb$/.test(n)?'tower227/art230/'+n+'.webp?v=328':/^armor$/.test(n)?'tower227/art230/'+n+'.webp?v=327':/^(cow|arena0|arena1)$/.test(n)?'tower227/art230/'+n+'.webp?v=324':/^(idle|arena2|rapid)$/.test(n)?'tower227/art230/'+n+'.webp?v=322':n==='chain'?'tower227/art230/chain.webp?v=321':n==='final242'?'art/tower242-win.webp?v=315':/^(arena[34]|clear[0-3])$/.test(n)?'tower227/art242/'+n+'.png?v=242':'tower227/art230/'+n+'.png?v=230';
   const finish=ok=>{if(done)return;done=true;if(typeof clearTimeout==='function')clearTimeout(timer);i.onload=i.onerror=null;if(ok){pics[n]=i;if(runtime254.has(n)&&!original)cropped.add(n);}else{failures256.set(n,(failures256.get(n)||0)+1);i.removeAttribute?.('src');}resolve(ok);};
   const failed=()=>{if(done)return;if(typeof clearTimeout==='function')clearTimeout(timer);if(runtime254.has(n)&&!original){original=true;start(url);}else finish(false);};
   const start=src=>{i.onload=()=>finish(true);i.onerror=failed;if(typeof clearTimeout==='function')timer=setTimeout(failed,10000);i.src=src+(failures256.has(n)?'&retry='+failures256.get(n):'');};
@@ -38,6 +38,21 @@ function init(canvas,reduced=false){
    c.drawImage(cv,x,y,ww,hh);return;
   }
   if(crop)c.drawImage(i,...crop,x,y,ww,hh);else c.drawImage(i,x,y,ww,hh);
+ }
+ // Match the story image's object-fit:cover, object-position:50% 32%.
+ // Use actual canvas backing aspect, not the possibly clamped physics world.
+ function finalCover341(H){
+  const i=pics.final242;if(!i)return false;
+  const iw=i.naturalWidth||i.width,ih=i.naturalHeight||i.height;if(!iw||!ih)return false;
+  const ratio=Math.max(cw/iw,ch/ih),sw=cw/ratio,sh=ch/ratio,sx=(iw-sw)*.5,sy=(ih-sh)*.32;
+  if(w.document&&cw&&ch){
+   const key='final242-cover:'+cw+':'+ch;let cv=rasterCache.get(key);
+   if(!cv){cv=w.document.createElement('canvas');cv.width=cw;cv.height=ch;const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(i,sx,sy,sw,sh,0,0,cw,ch);rasterCache.set(key,cv);rasterBytes+=cw*ch*4;
+    while(rasterCache.size>1&&(rasterCache.size>140||rasterBytes>24*1024*1024)){const oldest=rasterCache.keys().next().value,old=rasterCache.get(oldest);rasterBytes-=old.width*old.height*4;rasterCache.delete(oldest);}
+   }
+   c.drawImage(cv,0,0,W,H);
+  }else{c.imageSmoothingQuality='high';c.drawImage(i,sx,sy,sw,sh,0,0,W,H);}
+  return true;
  }
  function word(s,x,y,size,color=I,align='center',heavy=true){c.save();const latin=/^[A-Z0-9 !/%,.×+\-]+$/.test(String(s));c.font=(heavy?900:700)+' '+size+'px '+(latin?'TowerMilk228,"Arial Black",sans-serif':'"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif');c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);c.restore();}
  function stamp(s,x,y,size,color=I){c.save();c.font='900 '+size+'px TowerMilk228,"Arial Black",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=K;c.lineWidth=6;c.strokeText(s,x,y);c.lineWidth=2;c.strokeStyle=M;c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);c.restore();}
@@ -225,11 +240,10 @@ function init(canvas,reduced=false){
   const age=s.phaseT,won=s.phase==='won',lost=s.phase==='lost',inner=s.section===0;
   if(lost){c.save();c.globalAlpha=clamp(age/.2,0,1);c.fillStyle='rgba(12,5,22,.84)';c.fillRect(0,0,W,H);image('chainPanel',-70,H*.31,W+140,165);word(s.loseReason==='ammo'?'OUT OF AMMO':'TIME UP',195,H*.42,33,I);word(s.loseReason==='ammo'?'弾切れ！':'時間切れ！',195,H*.48,21,C);c.restore();return;}
   if(won){
-   const p=clamp(age/.37,0,1);c.save();c.globalAlpha=p;
-   if(pics.final242)image('final242',0,0,W,H,true);
-   else{image('arena4',0,0,W,H,true);image('victory',-25,H*.18,440,400,true);}
-   c.restore();if(age>.20){const k=clamp((age-.20)/.25,0,1);c.save();c.globalAlpha=k;image('chainPanel',-35,H*.70,W+70,125);stamp('ALL BREAK!!',195,H*.754,37,I);word('全塔完全破壊♡',195,H*.811,19,C);c.restore();}
-   if(!reduced)for(let j=0;j<38;j++){let x=(j*57.7+age*95*Math.sin(j+3)+W*3)%W,y=(j*87+age*(80+j%4*20))%(H+60)-30;spark(x,y,5+j%4*3,j%3===0?C:j%3===1?I:M,.9,j+age);}
+   const p=clamp(age/.37,0,1),settle=1-clamp((age-1.70)/.34,0,1);c.save();c.globalAlpha=p;
+   if(!finalCover341(H)){c.restore();c.fillStyle=K;c.fillRect(0,0,W,H);return;}
+   c.restore();if(age>.20&&settle>0){const k=clamp((age-.20)/.25,0,1)*settle;c.save();c.globalAlpha=k;image('chainPanel',-35,H*.70,W+70,125);stamp('ALL BREAK!!',195,H*.754,37,I);word('全塔完全破壊♡',195,H*.811,19,C);c.restore();}
+   if(!reduced&&settle>0)for(let j=0;j<38;j++){let x=(j*57.7+age*95*Math.sin(j+3)+W*3)%W,y=(j*87+age*(80+j%4*20))%(H+60)-30;spark(x,y,5+j%4*3,j%3===0?C:j%3===1?I:M,.9*settle,j+age);}
    return;
   }
   // Front tower: celebrate the actual collapse, no copy-pasted character result.
@@ -249,7 +263,7 @@ function init(canvas,reduced=false){
   if(!reduced&&u>0){c.save();c.fillStyle=M;c.beginPath();c.moveTo(-W+u*W*2,0);c.lineTo(-W+u*W*2+75,0);c.lineTo(-W+u*W*2+W,H);c.lineTo(-W+u*W*2+W-75,H);c.closePath();c.fill();c.restore();}
  }
  function render(game){
-  let s=game.s,H=game.world.H,floor=game.world.floor,t=s.t,dt=clamp(t-lastT,0,.06);lastT=t;canvas.__worldH=H;if(!cw||!ch)resize();c.setTransform(cw/W,0,0,ch/H,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality=w.document?'medium':'high';c.fillStyle=K;c.fillRect(0,0,W,H);image(pics['arena'+s.stage]?'arena'+s.stage:'arena'+Math.min(s.stage,2),0,0,W,H,true);
+  let s=game.s,H=game.world.H,floor=game.world.floor,t=s.t,dt=clamp(t-lastT,0,.06);lastT=t;canvas.__worldH=H;if(!cw||!ch)resize();c.setTransform(cw/W,0,0,ch/H,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality=w.document?'medium':'high';c.fillStyle=K;c.fillRect(0,0,W,H);if(s.phase==='won'&&s.phaseT>=.37){endScreen(s,H);return;}image(pics['arena'+s.stage]?'arena'+s.stage:'arena'+Math.min(s.stage,2),0,0,W,H,true);
   if(!s.charge&&t-fireAt>=.30)hero(s,floor,H);
   for(let a of game.world.items)drawBody(a,s);
   const sticker=aimSticker246(s,floor,H);

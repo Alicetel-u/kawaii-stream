@@ -155,3 +155,50 @@
 .slot303-impact::before{content:"";position:absolute;inset:0;background:#09050e75}
 .slot303-impact .slot303-impact-main{z-index:2}
 .slot303-impact .slot303-impact-echo{z-index:1}
+
+/* Rev338: the narrative checkpoint and result are real illustrated cabinet
+   panels. Meaningful labels are DOM text; both decisions have equal full-width
+   touch targets, with a neutral explanation of what each does. */
+.slot303-story-caption{left:3%;right:3%;bottom:max(6%,env(safe-area-inset-bottom));box-sizing:border-box;min-height:0;border:0;border-radius:0;box-shadow:none;background:url('art/rev338/slot-frame.webp?v=338') center/100% 100% no-repeat;padding:clamp(18px,6cqw,26px) 7% clamp(20px,5.6cqw,25px);color:#fff5e9;text-shadow:0 2px 1px #1a091a;font:800 clamp(15px,4.6cqw,23px)/1.25 system-ui,sans-serif;}
+.slot338-caption-tag{display:block;font:950 italic clamp(10px,3.1cqw,14px)/1 system-ui,sans-serif;letter-spacing:.13em;color:#ffb4dd;text-align:center;margin:0 0 4px;}
+.slot303-story-caption b{display:block;text-align:center;font:950 clamp(19px,6.3cqw,30px)/1.13 system-ui,sans-serif;color:#fff3bd;text-shadow:2px 2px #831a50;}
+.slot303-story-caption p{text-align:center;font:700 clamp(14px,4.3cqw,21px)/1.3 "Kaisei Decol",system-ui,sans-serif;margin:7px 0 9px;color:#fff7e9;}
+.slot303-story-caption>div,.slot303-story-caption>div:has([data-story-exit][hidden]){display:flex;flex-direction:column;align-items:center;gap:7px;}
+.slot303-story-caption button{width:min(100%,375px);height:clamp(57px,15cqw,77px);min-height:57px;padding:7px 12% 6px 29%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:0;border-radius:0;outline:none;background:transparent url('art/rev338/slot-auto.webp?v=338') center/100% 100% no-repeat;box-shadow:none;color:#fff9e9;font:950 clamp(15px,4.7cqw,23px)/1.12 system-ui,sans-serif;white-space:normal;text-shadow:0 2px 2px #400d29;}
+.slot303-story-caption button[data-action338=exit]{background-image:url('art/rev338/slot-exit.webp?v=338');color:#edfcff;}
+.slot303-story-caption button::after{content:attr(data-detail338);font:750 clamp(10px,3.2cqw,14px)/1 system-ui,sans-serif;letter-spacing:.025em;color:#ffe0ad;}
+.slot303-story-caption button[data-action338=exit]::after{color:#a8f5ff;}
+.slot303-story-caption button:disabled{opacity:.55;filter:saturate(.6);}
+.slot303-story-caption button:not(:disabled):active{transform:scale(.975);filter:brightness(1.13);}
+.slot303-story-caption button:focus-visible{outline:2px solid #ffe9af;outline-offset:2px;}
+.slot307-result-heading{top:2.8%;left:3%;padding:9px 16px 12px;background:none;border:0;clip-path:none;isolation:isolate;}
+.slot307-result-heading::before{content:"";position:absolute;inset:0 -9% 0 -3%;background:url('battle-assets/decision-plate.webp') center/100% 100% no-repeat;z-index:-1;}
+.slot307-result-heading small{font:950 italic clamp(10px,3.2cqw,14px)/1 system-ui,sans-serif;letter-spacing:.12em;color:#ffdc9e;}
+.slot307-result-heading b{font:950 clamp(18px,5.8cqw,28px)/1.03 system-ui,sans-serif;text-shadow:2px 2px #850d4b;}
+.slot307-result-card{left:3%;right:3%;bottom:max(8.5%,calc(env(safe-area-inset-bottom) + 18px));padding:clamp(18px,5.8cqw,25px) 7% clamp(18px,5.8cqw,25px);gap:6px;max-height:51%;overflow:visible;box-sizing:border-box;background:url('art/rev338/slot-frame.webp?v=338') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;}
+.slot307-result-tag{color:#ffd4af;background:none;font-size:clamp(10px,3.2cqw,15px);text-align:center;align-self:center;font-weight:850;letter-spacing:.06em;}
+.slot307-result-card h2{font:950 clamp(20px,6.8cqw,33px)/1.05 system-ui,sans-serif;text-align:center;color:#fff2da;paint-order:stroke fill;-webkit-text-stroke:1px #711333;text-shadow:2px 2px #ad1257;}
+.slot307-result-card p{text-align:center;color:#f9e6ef;font-size:clamp(11px,3.45cqw,16px);margin:0;}
+.slot307-result-grid{gap:2px 10px;border-color:#ed82bc80;padding:4px 0;}
+.slot307-result-grid>div{min-height:22px;padding:1px 0;border-color:#d64a8677;}
+.slot307-result-grid small{font-size:clamp(10px,3.1cqw,13px);color:#ffd1e6;}
+.slot307-result-grid b{font:950 clamp(12px,4.1cqw,18px)/1.1 system-ui,sans-serif;color:#fff1b2;}
+.slot307-result-card button{width:100%;height:clamp(55px,15cqw,74px);min-height:55px;padding:3px 12% 4px 27%;margin:3px 0 0;background:transparent url('art/rev338/slot-exit.webp?v=338') center/100% 100% no-repeat;border:0;color:#effcff;box-shadow:none;font:950 clamp(14px,4.6cqw,22px)/1.14 system-ui,sans-serif;text-shadow:0 2px 2px #09151e;}
+.slot307-result-card button:not(:disabled):active{transform:scale(.98);filter:brightness(1.15);}
+.slot307-result-card button:focus-visible{outline:2px solid #ffe7af;outline-offset:2px;}
+@media(max-height:580px){.slot303-story-caption{bottom:4%;padding:13px 7% 14px;}.slot303-story-caption button{height:49px;min-height:49px;}.slot307-result-card{bottom:5%;max-height:66%;padding:13px 7% 14px;gap:3px;}.slot307-result-card button{height:46px;min-height:46px;}.slot307-result-grid>div{min-height:18px;}}
+
+/* Rev342: clean illustrated plates, ample quiet space for the actual text.
+   Specific selectors deliberately override the older cabinet control styling. */
+@font-face{font-family:Slot342Dela;src:url('fonts/slot342-dela.woff?v=342') format('woff');font-display:swap;font-weight:400;font-style:normal}
+.slot303-story .slot303-story-caption{left:3%;right:3%;bottom:max(6.5%,env(safe-area-inset-bottom));padding:19px 5.5% 19px;background:transparent url('art/rev342/slot-panel.webp?v=342') center/100% 100% no-repeat;}
+.slot303-story-caption .slot338-caption-tag{font:400 clamp(10px,2.9cqw,14px)/1.25 Slot342Dela,system-ui,sans-serif;letter-spacing:.08em;color:#ffc4e4;margin-bottom:5px;}
+.slot303-story-caption b{font:400 clamp(19px,5.8cqw,27px)/1.25 Slot342Dela,system-ui,sans-serif;color:#fff3d4;text-shadow:0 2px 2px #140b19;}
+.slot303-story-caption p{margin:6px 0 11px;font-size:clamp(15px,4.4cqw,21px);color:#fffdf4;}
+.slot303-story .slot303-story-caption button[data-story-next],.slot303-story .slot303-story-caption button[data-story-exit]{box-sizing:border-box;width:100%;height:clamp(58px,15.8cqw,77px);min-height:58px;padding:6px 8% 6px 20%;gap:3px;border:0;border-radius:0;background:transparent url('art/rev342/slot-auto.webp?v=342') center/100% 100% no-repeat;box-shadow:none;color:#fff9f0;font:400 clamp(15px,4.7cqw,23px)/1.15 Slot342Dela,system-ui,sans-serif;white-space:nowrap;text-shadow:0 1px 3px #080309;letter-spacing:0;}
+.slot303-story .slot303-story-caption button[data-action338=exit]{background-image:url('art/rev342/slot-exit.webp?v=342');color:#f1fdff;}
+.slot303-story .slot303-story-caption button::after{font:700 clamp(11px,3.4cqw,15px)/1.15 "Kaisei Decol",system-ui,sans-serif;color:#ffe4bb;text-shadow:0 1px 2px #090611;}
+.slot303-story .slot303-story-caption button[data-action338=exit]::after{color:#c6fcff;}
+.slot307-result-card{background-image:url('art/rev342/slot-panel.webp?v=342');}
+.slot307-result-card button{padding:3px 8% 4px 20%;background:transparent url('art/rev342/slot-exit.webp?v=342') center/100% 100% no-repeat;font:400 clamp(14px,4.4cqw,21px)/1.14 Slot342Dela,system-ui,sans-serif;text-shadow:0 1px 3px #090611;white-space:nowrap;}
+@media(max-height:580px){.slot303-story .slot303-story-caption{bottom:4%;padding:13px 5.5% 14px}.slot303-story .slot303-story-caption button[data-story-next],.slot303-story .slot303-story-caption button[data-story-exit]{height:48px;min-height:48px;gap:1px;}}

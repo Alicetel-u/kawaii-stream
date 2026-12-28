@@ -5,7 +5,8 @@
   // handshake by using its iframe URL. Story links are chapter-local state IDs.
   const destinations=[
     ['ゲーム・バトル',[
-      [5,'zombie231-preview','ゾンビバトル','防衛戦','zombie'],
+      [5,'next-stream308','ういるすバトル','ミニゲーム','bug'],
+      [5,'final324-zombie','ゾンビバトル・最終決戦','指定区画','zombie'],
       [4,'tower227-play','タワーブレイク','物理破壊','tower'],
       [5,'uncle289-slot-spin','パチスロ','ミニゲーム','slot'],
       [3,'holiday182-race','コメントレース','レース','race'],
@@ -16,6 +17,11 @@
     // Top-level entry points only. All intermediate story IDs remain intact
     // in the novel graph and save migration; this is just the visible index.
     ['最新のストーリー',[
+      [5,'next-stream324','第7章・ミニみるく登場'],
+      [5,'stage324-arrival','第7章・最終決戦'],
+      [5,'stage324-time-cut','第7章・一年越しの再会'],
+      [5,'stage322-begin','第7章・AIとの取引と転送'],
+      [5,'stage321-clear','第7章・AIとの対話'],
       [5,'stage308-opening','第7章・AIの解析'],
       [5,'uncle296-resolve','おじさんの決意'],
       [5,'uncle289-bonus','おじさんの休日・ボーナス'],
@@ -88,59 +94,131 @@
       if(content)node.textContent=content;
       return node;
     };
-    const corner=elem('button',{id:'debug-jump-corner',type:'button',
-      'aria-label':'デバッグメニュー。続けて3回押す',
+    const corner=elem('button',{id:'debug-jump-corner',type:'button','aria-label':'デバッグメニュー。続けて3回押す',
       'aria-haspopup':'dialog','aria-controls':'debug-jump-panel'});
     const dialog=elem('dialog',{id:'debug-jump-panel','aria-labelledby':'debug-jump-heading'});
     const head=elem('header',{class:'debug-jump-header'});
     const heading=elem('h2',{id:'debug-jump-heading'},'デバッグジャンプ');
-    const headingStack=elem('div',{class:'dj259-headtype'});headingStack.append(elem('small',{'aria-hidden':'true'},'配信スタジオ ／ 確認用'),heading);
+    const headingStack=elem('div',{class:'dj259-headtype'});headingStack.append(elem('small',{'aria-hidden':'true'},'確認版専用 ／ セーブデータに影響しません'),heading);
     const dismiss=elem('button',{class:'debug-jump-dismiss',type:'button',autofocus:'','aria-label':'閉じる'},'×');
     head.append(headingStack,dismiss);
+    const controls=elem('div',{class:'dj325-controls'});
+    const searchBox=elem('div',{class:'dj325-search'});
+    const searchIcon=elem('span',{'aria-hidden':'true',class:'dj325-search-icon'},'⌕');
+    const search=elem('input',{type:'search',placeholder:'シーン名・章・キーワード','aria-label':'シーンを検索',autocomplete:'off',spellcheck:'false'});
+    const clear=elem('button',{type:'button',class:'dj325-clear','aria-label':'検索をクリア',hidden:''},'×');
+    searchBox.append(searchIcon,search,clear);
+    const tabs=elem('div',{class:'dj325-tabs',role:'group','aria-label':'表示カテゴリ'});
     const list=elem('div',{class:'debug-jump-list'});
-    let library,artPending=[];const chapterGroups=[];
-    for(const [idx,[label,items]] of destinations.entries()){
-      const shown=items.filter(([n,k])=>canJump(n,k));if(!shown.length)continue;
-      if(idx>=2&&!library){library=elem('div',{class:'dj259-library'});library.append(elem('h3',{},'章から探す'));list.append(library);}
-      const group=elem(idx>=2?'details':'div',{class:'dj259-group','data-kind':['games','recent'][idx]||'chapter'});
-      const options=elem('div',{class:'debug-jump-options'});
-      if(idx<2){
-        const bar=elem('div',{class:'dj259-section-head'});bar.append(elem('h3',{},label),elem('small',{},idx===0?'直接プレイ':'第7章 ／ 最新の進行'));group.append(bar);
+    const latest=elem('div',{class:'dj325-panel','data-panel':'latest'});
+    const chapters=elem('div',{class:'dj325-panel','data-panel':'chapters'});
+    const games=elem('div',{class:'dj325-panel','data-panel':'games'});
+    const results=elem('div',{class:'dj325-panel','data-panel':'results',hidden:''});
+    const resultStatus=elem('p',{class:'dj325-count','aria-live':'polite'});
+    const resultRows=elem('div',{class:'debug-jump-options'});
+    results.append(resultStatus,resultRows);
+    const empty=elem('p',{class:'dj325-empty',hidden:''},'該当するシーンがありません。別のキーワードで検索してください。');results.append(empty);
+    let activeTab='latest',query='',artPending=[];const chapterGroups=[],tabButtons={};
+    const fields=[
+      ['第7章','AIの正体・最終決戦'],['第6章','おじさんの配信生活'],['第5章','世界崩壊と引き継ぎ'],
+      ['第4章','二連勤と配信'],['第3章','ゆいの休日とレース'],['第2章','ホテル清掃と声の流出'],
+      ['第1章','倉庫バイトとリノ'],['序章','切り抜き炎上の朝']
+    ];
+    const chapterOf=k=>{
+      if(/^(?:next-stream324|stage324|final324|stage322|stage321|stage308|next-stream308)/.test(k))return '第7章';
+      if(/^(?:uncle296|uncle289|stage281-(?:warehouse|hotel|call)|uncle280-mission)/.test(k))return '第6章';
+      if(/^(?:zloop|dm263|reveal264|reveal282|uncle280-black)/.test(k))return '第5章';
+      if(k==='intro-choice'||k==='hello'||k==='intro-wake')return '序章';
+      const group=destinations.find(([label,rs],i)=>i>=2&&rs.some(r=>r[1]===k));
+      if(group)return group[0].split('｜')[0];
+      if(k==='tower227-play')return '第4章';
+      if(k==='holiday182-race')return '第3章';
+      if(k==='cow104-hold')return '第2章';
+      return '第1章';
+    };
+    const aliases={
+      'next-stream324':'ミニみるく AI 再会 相棒 嫉妬',
+      'stage324-arrival':'ゾンビ 感染世界 転送 最終章 ラスボス',
+      'stage324-time-cut':'帰還 再会 ゆい 一年 1年 抱きしめる エンディング',
+      'final324-zombie':'感染者 防衛 ラスボス 最終決戦 ミニゲーム',
+      'stage322-begin':'願い 呪い 権限 委譲 取引 転送',
+      'stage321-clear':'会話 AI 対話 夢',
+      'stage308-opening':'ハッカー 解析 AI 正体 シンギュラリティ',
+      'next-stream308':'スネーク バグバグ ウイルス ミルク みるく',
+      'uncle289-slot-spin':'スロット パチンコ ギャンブル',
+      'dm263-prelude':'メール DM 過去 ゆい',
+      'reveal264-morning':'ゾンビ ループ ペナルティ タイムリープ',
+      'zloop262-grief-1':'ゾンビ 世界崩壊 おじさん 死 泣く',
+      'reveal282-yui-shout':'ゆい みるく ミルク 正体 泣く',
+      'uncle280-black':'権限譲渡 プロローグ',
+      'stage281-call-live':'男声 炎上 通話',
+      'intro-choice':'炎上 切り抜き バトル'
+    };
+    const normalize=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[　・｜／]/g,' ');
+    const entries=destinations.flatMap(([label,rs],idx)=>rs.filter(([n,k])=>canJump(n,k)).map(row=>({row,idx,chapter:chapterOf(row[1]),label})));
+    const matches=e=>query.split(/\s+/).filter(Boolean).every(word=>normalize([e.row[2],e.chapter,e.label,e.row[3],aliases[e.row[1]]||''].join(' ')).includes(word));
+    function jump(e){const [n,k]=e.row;if(title.hidden||title.inert||!dialog.open||!canJump(n,k))return;close();if(onJump(n,k)!==false)setActive(true);}
+    function button(e,{quick=false,result=false}={}){
+      const [n,k,caption,genre,art]=e.row;
+      const choice=elem('button',{type:'button',[quick||result?'data-shortcut-key':'data-debug-key']:k,'aria-label':caption});
+      if(art&&e.idx===0&&!result){
+        const img=elem('img',{alt:'',width:'52',height:'56',decoding:'async',draggable:'false'});
+        artPending.push([img,art==='bug'?'art/bug310/title.webp?v=319':art==='zombie'?'debug-art273/zombie.png?v=273':'debug-art259/'+art+'.png']);
+        const stamp=elem('span',{class:'dj259-thumb','aria-hidden':'true'});stamp.append(img);
+        const copy=elem('span',{class:'dj259-copy'});copy.append(elem('small',{},e.chapter+' ／ '+genre),elem('strong',{},caption));choice.append(stamp,copy);
       }else{
-        const [ch,name]=label.split('｜');
-        const summary=elem('summary',{});summary.append(elem('small',{},ch),elem('strong',{},name),elem('i',{'aria-hidden':'true'}));group.append(summary);
-        chapterGroups.push(group);
-        // Keep the list compact even after exploring more than one chapter.
-        group.addEventListener('toggle',()=>{
-          if(!group.open)return;
-          for(const sibling of chapterGroups)if(sibling!==group)sibling.open=false;
-          if(dialog.open)group.scrollIntoView?.({block:'nearest',inline:'nearest'});
-        });
+        const copy=elem('span',{class:'dj325-rowcopy'});
+        if(quick||result)copy.append(elem('small',{},e.chapter+(e.idx===0?' ／ ゲーム':'')));
+        const title=caption.replace(/^第[0-9]+章・/,'');
+        copy.append(elem('strong',{},title));choice.append(copy,elem('i',{'aria-hidden':'true'}));
+        if(quick&&['stage324-arrival','stage324-time-cut'].includes(k)){choice.setAttribute('data-new','');choice.append(elem('span',{class:'dj325-newbadge','aria-hidden':'true'},'NEW'));}
       }
-      for(const [i,[n,k,caption,genre,art]] of shown.entries()){
-        const choice=elem('button',{type:'button','data-debug-key':k,'aria-label':caption});
-        if(art){
-          const img=elem('img',{alt:'',width:'52',height:'56',decoding:'async',draggable:'false'});
-          artPending.push([img,art==='zombie'?'debug-art273/zombie.png?v=273':'debug-art259/'+art+'.png']);const stamp=elem('span',{class:'dj259-thumb','aria-hidden':'true'});stamp.append(img);
-          const copy=elem('span',{class:'dj259-copy'});copy.append(elem('small',{},(art==='opening'?'序章':art==='slot'?'第6章':'第'+n+'章')+' ／ '+genre),elem('strong',{},caption));choice.append(stamp,copy);
-        }else{
-          if(idx===1)choice.append(elem('b',{'aria-hidden':'true'},String(i+1).padStart(2,'0')));
-          choice.append(elem('span',{},caption),elem('i',{'aria-hidden':'true'}));
-        }
-        choice.addEventListener('click',()=>{
-          if(title.hidden||title.inert||!dialog.open||!canJump(n,k))return;
-          close();if(onJump(n,k)!==false)setActive(true);
-        });
-        options.append(choice);
-      }
-      group.append(options);(idx>=2?library:list).append(group);
+      choice.addEventListener('click',()=>jump(e));return choice;
     }
+    const allCount=entries.length;
+    const menuHeader=(title,sub)=>{const h=elem('div',{class:'dj259-section-head'});h.append(elem('h3',{},title),elem('small',{},sub));return h;};
+    latest.append(menuHeader('最新のストーリー','新しい順・すぐ確認'));
+    const recentOptions=elem('div',{class:'debug-jump-options','data-kind':'recent'});
+    for(const e of entries.filter(e=>e.idx===1))recentOptions.append(button(e,{quick:true}));
+    latest.append(recentOptions);
+    chapters.append(menuHeader('ストーリー全章','序章から順番に'));
+    const library=elem('div',{class:'dj259-library'});
+    for(const [ch,name] of fields.slice().reverse()){
+      const rows=entries.filter(e=>e.chapter===ch&&e.idx!==0);if(!rows.length)continue;
+      // The recent shelf is a shortcut, not a separate chapter.
+      if(ch==='第7章')rows.sort((a,b)=>['stage308-opening','stage308-records','stage308-alert','stage321-clear','stage322-begin','stage324-arrival','stage324-time-cut','next-stream324'].indexOf(a.row[1])-['stage308-opening','stage308-records','stage308-alert','stage321-clear','stage322-begin','stage324-arrival','stage324-time-cut','next-stream324'].indexOf(b.row[1]));
+      if(ch==='第6章')rows.sort((a,b)=>['stage281-warehouse-in','uncle280-mission-notice','stage281-hotel-in','stage281-call-live','uncle289-bonus','uncle289-dawn','uncle296-resolve','uncle296-irony'].indexOf(a.row[1])-['stage281-warehouse-in','uncle280-mission-notice','stage281-hotel-in','stage281-call-live','uncle289-bonus','uncle289-dawn','uncle296-resolve','uncle296-irony'].indexOf(b.row[1]));
+      const group=elem('details',{class:'dj259-group','data-kind':'chapter'});
+      const summary=elem('summary',{});summary.append(elem('small',{},ch),elem('strong',{},name),elem('span',{class:'dj325-badge'},String(rows.length)),elem('i',{'aria-hidden':'true'}));group.append(summary);
+      const options=elem('div',{class:'debug-jump-options'});for(const e of rows)options.append(button(e));
+      group.append(options);chapterGroups.push(group);library.append(group);
+      group.addEventListener('toggle',()=>{if(!group.open)return;for(const sibling of chapterGroups)if(sibling!==group)sibling.open=false;if(dialog.open)group.scrollIntoView?.({block:'nearest',inline:'nearest'});});
+    }
+    chapters.append(library);
+    games.append(menuHeader('ゲーム・バトル','直接プレイ'));
+    const gameGroup=elem('div',{class:'dj259-group','data-kind':'games'});
+    const gameOptions=elem('div',{class:'debug-jump-options'});
+    for(const e of entries.filter(e=>e.idx===0))gameOptions.append(button(e));
+    gameGroup.append(gameOptions);games.append(gameGroup);
+    function refresh(){
+      const searching=query.trim().length>0;clear.hidden=!searching;
+      latest.hidden=searching||activeTab!=='latest';chapters.hidden=searching||activeTab!=='chapters';games.hidden=searching||activeTab!=='games';results.hidden=!searching;
+      if(!games.hidden){for(const [img,url] of artPending)img.setAttribute('src',url);artPending=[];}
+      for(const [key,node] of Object.entries(tabButtons))node.setAttribute('aria-pressed',String(!searching&&activeTab===key));
+      if(searching){const found=entries.filter(matches);resultStatus.textContent=found.length+'件 ／ '+allCount+'シーン';resultRows.replaceChildren(...found.map(e=>button(e,{result:true})));empty.hidden=found.length!==0;}
+      else{resultRows.replaceChildren();empty.hidden=true;}
+      list.scrollTop=0;
+    }
+    for(const [key,label,n] of [['latest','最新',entries.filter(e=>e.idx===1).length],['chapters','章別',entries.filter(e=>e.idx!==0).length],['games','ゲーム',entries.filter(e=>e.idx===0).length]]){
+      const b=elem('button',{type:'button','aria-pressed':'false','data-tab':key});b.append(elem('strong',{},label),elem('small',{},String(n)));b.addEventListener('click',()=>{activeTab=key;query='';search.value='';refresh();});tabs.append(b);tabButtons[key]=b;
+    }
+    search.addEventListener('input',()=>{query=normalize(search.value).trim();refresh()});
+    clear.addEventListener('click',()=>{search.value='';query='';refresh();search.focus?.()});
+    controls.append(searchBox,tabs);list.append(latest,chapters,games,results);
     function openMenu(){
-      for(const [img,url] of artPending)img.setAttribute('src',url);artPending=[];
-      for(const group of chapterGroups)group.open=false;
-      dialog.showModal();list.scrollTop=0;
+      refresh();dialog.showModal();list.scrollTop=0;
     }
-    dialog.append(head,list);
+    dialog.append(head,controls,list);
     let settings;
     if(game&&window.qaAudioLog82){
       const gear=elem('button',{id:'qa-settings',type:'button','aria-label':'設定','aria-haspopup':'dialog',

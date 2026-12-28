@@ -1,0 +1,28 @@
+/* Actual sprite, not a drawn CSS avatar. Motion is restricted to the authored fly beat. */
+#reunion332-float{position:absolute;z-index:8;left:0;top:0;width:100%;height:62%;pointer-events:none;overflow:hidden}
+#reunion332-float[hidden]{display:none!important}
+#reunion332-float img{position:absolute;display:block;width:33%;max-width:170px;top:8%;left:10%;height:auto;filter:drop-shadow(0 2px 3px #ff70cc55);animation:reunion332-fly 2.8s cubic-bezier(.3,.05,.35,1) both}
+@keyframes reunion332-fly{
+ 0%{transform:translate3d(0,28%,0) rotate(-10deg) scale(.85);opacity:0}
+ 14%{opacity:1;transform:translate3d(60%,-12%,0) rotate(9deg) scale(1)}
+ 36%{transform:translate3d(155%,70%,0) rotate(18deg) scale(.86)}
+ 62%{transform:translate3d(116%,150%,0) rotate(-12deg) scale(1.08)}
+ 83%{transform:translate3d(8%,85%,0) rotate(-15deg) scale(.93)}
+ 100%{transform:translate3d(70%,25%,0) rotate(4deg) scale(.96);opacity:1}
+}
+#game[data-stage281]:not([data-stage281-ready=playing]) #reunion332-float img{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#reunion332-float img{animation:none;left:38%;top:16%}}
+
+/* Rev343: the final yandere illustration has two separately authored layers.
+   The room stays fixed behind the alpha-painted character. The fade applies
+   to both layers and the title/other story scenes never pick up this backdrop. */
+#game #scene:is([data-beat="dialog332-final"],[data-beat="stage332-end"],[data-beat="next-stream332"]){
+ background:#2b001e url('art/reunion343-room.webp?v=343') center/cover no-repeat;
+}
+#game #scene:is([data-beat="dialog332-final"],[data-beat="stage332-end"],[data-beat="next-stream332"]) #scene-art{
+ object-position:50% 39%;background:transparent;
+}
+#game #scene[data-beat="dialog332-final"] #scene-art{transform-origin:50% 47%;animation:reunion343-approach .42s cubic-bezier(.18,.8,.27,1) both;}
+#game #scene:is([data-beat="stage332-end"],[data-beat="next-stream332"]) #scene-art{animation:none;transform:none;}
+@keyframes reunion343-approach{0%{transform:scale(.97);opacity:.8}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#game #scene[data-beat="dialog332-final"] #scene-art{animation:none;transform:none;opacity:1}}

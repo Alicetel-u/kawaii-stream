@@ -453,3 +453,136 @@
  #heart-vote-62[data-count=settled] .heart-vote-bar::after{display:none}
  #heart-vote-62 #heart-online-bar-62{transition:none}
 }
+
+/* 335: actual relics surge from the HUD, meet at the eye-line, recoil,
+   show the damaged state and settle back into their exact HUD positions. */
+#hearts-62{
+ --impact335-scale:1.94;--impact335-y:calc(44% - var(--heart-size)/2);
+ --heart335-home:max(15.2%,calc(env(safe-area-inset-top) + 89px));
+}
+#hearts-62[data-action=strike] #heart-milk-62{
+ top:var(--heart335-home);scale:1;animation:heart335-milk .9s cubic-bezier(.16,.9,.22,1) both;
+}
+#hearts-62[data-action=strike] #heart-rino-62{
+ top:var(--heart335-home);scale:1;animation:heart335-rino .9s cubic-bezier(.16,.9,.22,1) both;
+}
+@keyframes heart335-milk{
+ 0%{left:3.7%;top:var(--heart335-home);scale:1;rotate:0deg}
+ 13%{left:1.6%;top:calc(var(--heart335-home) - 1%);scale:1.13;rotate:-12deg}
+ 38%{left:calc(31% - var(--heart-size)/2);top:var(--impact335-y);scale:var(--impact335-scale);rotate:9deg}
+ 42%{left:calc(33% - var(--heart-size)/2);top:var(--impact335-y);scale:calc(var(--impact335-scale) + .08);rotate:13deg}
+ 60%{left:calc(27% - var(--heart-size)/2);top:calc(var(--impact335-y) - 1%);scale:1.83;rotate:-9deg}
+ 76%{left:calc(29% - var(--heart-size)/2);top:var(--impact335-y);scale:1.65;rotate:2deg}
+ 100%{left:3.7%;top:var(--heart335-home);scale:1;rotate:0deg}
+}
+@keyframes heart335-rino{
+ 0%{right:3.7%;top:var(--heart335-home);scale:1;rotate:0deg}
+ 13%{right:1.6%;top:calc(var(--heart335-home) - 1%);scale:1.13;rotate:12deg}
+ 38%{right:calc(31% - var(--heart-size)/2);top:var(--impact335-y);scale:var(--impact335-scale);rotate:-9deg}
+ 42%{right:calc(33% - var(--heart-size)/2);top:var(--impact335-y);scale:calc(var(--impact335-scale) + .08);rotate:-13deg}
+ 60%{right:calc(27% - var(--heart-size)/2);top:calc(var(--impact335-y) - 1%);scale:1.83;rotate:9deg}
+ 76%{right:calc(29% - var(--heart-size)/2);top:var(--impact335-y);scale:1.65;rotate:-2deg}
+ 100%{right:3.7%;top:var(--heart335-home);scale:1;rotate:0deg}
+}
+#hearts-62[data-action=final]{--final-scale:1.85;--final-y:var(--impact335-y)}
+#hearts-62[data-action=final] #heart-milk-62{left:calc(29% - var(--heart-size)/2);animation:heart335-final-milk .68s cubic-bezier(.2,.74,.24,1) both}
+#hearts-62[data-action=final] #heart-rino-62{right:calc(29% - var(--heart-size)/2);animation:heart335-final-rino .68s cubic-bezier(.2,.74,.24,1) both}
+@keyframes heart335-final-milk{
+ 0%{left:3.7%;top:var(--heart335-home);scale:1}15%{left:1.6%;scale:1.12;rotate:-11deg}
+ 74%{left:calc(33% - var(--heart-size)/2);top:var(--final-y);scale:calc(var(--final-scale) + .17);rotate:12deg}
+ 100%{left:calc(29% - var(--heart-size)/2);top:var(--final-y);scale:var(--final-scale);rotate:0deg}
+}
+@keyframes heart335-final-rino{
+ 0%{right:3.7%;top:var(--heart335-home);scale:1}15%{right:1.6%;scale:1.12;rotate:11deg}
+ 74%{right:calc(33% - var(--heart-size)/2);top:var(--final-y);scale:calc(var(--final-scale) + .17);rotate:-12deg}
+ 100%{right:calc(29% - var(--heart-size)/2);top:var(--final-y);scale:var(--final-scale);rotate:0deg}
+}
+/* An existing authored comic impact sprite, not a replacement relic image. */
+#hearts-62[data-hit335=yes]::after{
+ content:"";position:absolute;z-index:5;left:50%;top:44%;width:min(68%,350px);aspect-ratio:1;
+ background:url('part3/survival/impact-burst.webp') center/contain no-repeat;pointer-events:none;
+ animation:heart335-burst .44s cubic-bezier(.11,.67,.2,1) both;
+}
+#hearts-62[data-hit335=yes]::before{
+ content:"";position:absolute;z-index:4;left:50%;top:44%;width:min(65%,340px);aspect-ratio:1;
+ border-radius:50%;border:2px solid #fff3cf;box-shadow:0 0 14px #ff91c8,0 0 31px #71ecd3;
+ pointer-events:none;animation:heart335-ring .44s cubic-bezier(.11,.67,.2,1) both;
+}
+@keyframes heart335-burst{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.24) rotate(-8deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(.86) rotate(2deg)}
+ 42%{opacity:.97;transform:translate(-50%,-50%) scale(1.03)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.28) rotate(4deg)}
+}
+@keyframes heart335-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.26)}}
+#heart-overlay-62[data-phase=collision]::after{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ #hearts-62{--heart335-home:11%;--impact335-scale:1.55;--impact335-y:calc(44% - var(--heart-size)/2)}
+ #hearts-62[data-action=final]{--final-scale:1.47}
+ #hearts-62[data-hit335=yes]::before,#hearts-62[data-hit335=yes]::after{width:min(45%,42svh)}
+}
+@media(prefers-reduced-motion:reduce){
+ #hearts-62[data-hit335=yes]::before,#hearts-62[data-hit335=yes]::after{display:none}
+ #hearts-62[data-action=strike] #heart-milk-62,#hearts-62[data-action=strike] #heart-rino-62{top:var(--heart335-home);scale:1}
+}
+/* Three paid-chat tiers, clean contrast and a colored amount strip. */
+#heart-paid-62 li{--chat335-bg:#146b69;--chat335-edge:#69e0d1;--chat335-head:#0e5052;--chat335-amount:#f4ffed;
+ padding:0;gap:0;border:1px solid var(--chat335-edge);border-radius:5px;overflow:hidden;
+ background:var(--chat335-bg);box-shadow:0 3px 0 #100817b0,0 0 11px color-mix(in srgb,var(--chat335-edge) 36%,transparent);
+ font-weight:700;
+}
+#heart-paid-62 li:nth-child(2){--chat335-bg:#9b5c0e;--chat335-edge:#ffd374;--chat335-head:#70410b;--chat335-amount:#fff8c4;background:var(--chat335-bg);border-color:var(--chat335-edge)}
+#heart-paid-62 li:nth-child(3){--chat335-bg:#a63744;--chat335-edge:#ffc06c;--chat335-head:#7b1f34;--chat335-amount:#fff3da;background:var(--chat335-bg);border-color:var(--chat335-edge)}
+#heart-paid-62 li strong,#heart-paid-62 li span:nth-child(2){background:var(--chat335-head);padding:5px 7px;color:var(--chat335-amount);line-height:1.2}
+#heart-paid-62 li strong{font-weight:900;font-variant-numeric:tabular-nums}
+#heart-paid-62 li span:nth-child(2){text-align:right;font-size:.9em;overflow-wrap:anywhere}
+#heart-paid-62 li span:last-child{color:#fff9f1;padding:6px 7px 7px;line-height:1.3;text-shadow:0 1px #24121b80}
+
+/* Draw replay: keep the same three visible cards; the attempted answer is a
+   native disabled control as well as visually greyed out. */
+#scene[data-heart-kind=pick] .rino-shared-choice89[data-draw-disabled335=yes]{
+ filter:grayscale(1);opacity:.47;cursor:not-allowed;
+}
+#scene[data-heart-kind=pick] .rino-shared-choice89[data-draw-disabled335=yes] .choice-face{
+ animation:none!important;transform:none!important;transition:none!important;
+}
+#scene[data-heart-kind=pick] .rino-shared-choice89[data-draw-disabled335=yes]::after{
+ content:"使用済み";position:absolute;z-index:5;right:6%;top:5%;font:800 clamp(10px,3.1vw,14px)/1.2 system-ui,sans-serif;
+ background:#211b26;color:#f4edf4;padding:2px 5px;border:1px solid #eee2eb77;border-radius:3px;pointer-events:none;
+}
+#heart-vote-62[data-result=tie] #heart-vote-title-62{color:#ffe2ae;text-shadow:0 1px 0 #431829}
+
+/* Rev336: illustrated, dialogue-specific cut-ins. Preserve the old text as
+   accessible DOM (not baked lettering) and leave the heart timing intact. */
+#heart-reply336{position:absolute;inset:12% 5% 30%;z-index:5;pointer-events:none;overflow:hidden;
+ clip-path:polygon(0 9%,100% 0,100% 92%,0 100%);background:#240a20;
+ animation:reply336-in .48s cubic-bezier(.14,.86,.25,1) both}
+#heart-reply336 img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;}
+#heart-reply336[hidden],.heart-cut336[hidden]{display:none!important}
+@keyframes reply336-in{0%{transform:translate(-102%,0) skewX(-8deg);opacity:0}74%{transform:translate(2%,0)}100%{transform:none;opacity:1}}
+#heart-overlay-62[data-cut336=duo]{--clash-top:25%;--clash-plate:clamp(116px,18.5svh,172px);--clash-gap:clamp(10px,1.35svh,15px)}
+#heart-overlay-62[data-cut336] #heart-clash-text-62 section{isolation:isolate;overflow:visible;align-content:stretch;place-items:stretch;}
+#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 section{
+ width:min(96%,680px);display:grid;grid-template-columns:40% minmax(0,1fr);gap:4px;
+ padding:10px 10% 10px 5%;min-height:var(--clash-plate);align-items:center;
+}
+#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 section:last-child{grid-template-columns:minmax(0,1fr) 40%;padding:10px 5% 10px 10%;}
+#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 section:last-child .heart-cut336{grid-column:2;grid-row:1;clip-path:polygon(10% 0,100% 6%,100% 94%,0 100%)}
+#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 section:last-child .heart-copy336{grid-column:1;grid-row:1;}
+#heart-overlay-62[data-cut336=duo] .heart-cut336{display:block;width:100%;height:100%;min-height:0;object-fit:cover;max-height:calc(var(--clash-plate) - 14px);clip-path:polygon(0 5%,100% 0,90% 100%,0 93%);}
+#heart-overlay-62[data-cut336] .heart-copy336{display:grid;align-self:center;gap:2px;min-width:0;text-align:center;}
+#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 strong{font-size:clamp(16px,4.8vw,26px);line-height:1.17;-webkit-text-stroke:1.5px #31122b;overflow-wrap:anywhere;}
+#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 p{font-size:clamp(11px,3.1vw,15px);}
+#heart-overlay-62[data-cut336=solo] #heart-clash-text-62{inset:22% 2% 17%;display:flex;align-items:center;justify-content:center;}
+#heart-overlay-62[data-cut336=solo] #heart-clash-text-62 section:first-child{width:min(92%,480px);height:100%;padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:end;rotate:-2deg;}
+#heart-overlay-62[data-cut336=solo] #heart-clash-text-62 section::before{inset:auto -3% -2% -3%;height:35%;z-index:1;}
+#heart-overlay-62[data-cut336=solo] .heart-cut336{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center 38%;clip-path:polygon(0 6%,100% 0,100% 100%,0 92%);z-index:0;}
+#heart-overlay-62[data-cut336=solo] .heart-copy336{position:relative;min-height:86px;padding:15px 12% 22px;z-index:2;text-align:center;}
+#heart-overlay-62[data-cut336=solo] #heart-clash-text-62 strong{font-size:clamp(20px,5.9vw,32px);line-height:1.15;-webkit-text-stroke:2px #31122b;}
+/* At the actual strike, the art recoils briefly without shifting any hitbox. */
+#heart-overlay-62[data-cut336=duo][data-phase=result] .heart-cut336,#heart-overlay-62[data-cut336=duo][data-phase=kiss] .heart-cut336{animation:cut336-recoil .32s ease-out both}
+@keyframes cut336-recoil{0%{transform:scale(1.06);filter:brightness(1.22)}100%{transform:none;filter:none}}
+@media(orientation:landscape) and (max-height:520px){#heart-reply336{inset:9% 20% 26%}#heart-overlay-62[data-cut336=duo]{--clash-top:22%;--clash-plate:clamp(64px,19svh,102px);--clash-gap:5px}#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 section{width:min(68%,440px);padding-block:5px;grid-template-columns:30% minmax(0,1fr)}#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 section:last-child{grid-template-columns:minmax(0,1fr) 30%}#heart-overlay-62[data-cut336=duo] #heart-clash-text-62 strong{font-size:clamp(15px,4.5svh,20px)}}
+@media(prefers-reduced-motion:reduce){#heart-reply336,#heart-overlay-62[data-cut336] .heart-cut336{animation:none!important}}
+/* Keep the character art clear of the authored name plaque and the solo text inside its diagonal card. */
+#scene:has(#heart-reply336:not([hidden])) #scene-art{filter:brightness(.42) saturate(.8)}
+#heart-reply336{bottom:34%;}
+#heart-overlay-62[data-cut336=solo] .heart-copy336{transform:translateY(-16px);padding-bottom:18px;}

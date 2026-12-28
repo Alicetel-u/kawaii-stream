@@ -12,10 +12,10 @@ for(const [label,reply] of s['intro-choice'].choices){
  const rebuttal=s[reply],clip=s[rebuttal.next];
  assert.ok(label&&rebuttal.line.includes(clip.storyFlash.quote),reply);
  assert.equal(clip.line,'切り抜き早すぎんだろ！');
- assert.equal(clip.next,'intro-spill');
+ assert.equal(clip.next,'stage344-rino-spill');
 }
 assert.equal(s['intro-timeout'].storyFlash.title,'みるく、炎上にだんまり');
-assert.equal(s['intro-timeout'].next,'intro-spill');
+assert.equal(s['intro-timeout'].next,'stage344-rino-spill');
 assert.equal(s['intro-spill'].next,'intro-cancel');
 assert.equal(s['intro-spill'].music,'battle');
 assert.equal(s['intro-cancel'].music,undefined);
