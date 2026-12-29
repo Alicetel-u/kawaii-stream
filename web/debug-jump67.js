@@ -1,4 +1,4 @@
-/* QA entry points only. The caller owns game state and the isolated save. */
+/* QA entry points and opt-in production debugging. The caller owns game state and the isolated save. */
 (() => {
   'use strict';
   // Every target has exactly one home; shortcuts never skip an earlier chapter's
@@ -17,6 +17,10 @@
     // Top-level entry points only. All intermediate story IDs remain intact
     // in the novel graph and save migration; this is just the visible index.
     ['最新のストーリー',[
+      [5,'next-stream332','第7章・エンドロール'],
+      [5,'dialog332-final','第7章・ゆいの最後の問い'],
+      [5,'stage332-wait-year','第7章・１年も待ったんだよ…'],
+      [5,'dialog332-choice','第7章・どっちのみるくが好き？'],
       [5,'next-stream324','第7章・ミニみるく登場'],
       [5,'stage324-arrival','第7章・最終決戦'],
       [5,'stage324-time-cut','第7章・一年越しの再会'],
@@ -61,7 +65,13 @@
       [1,'hello','冒頭の配信'],[1,'intro-wake','日常開始・起床']
     ]]
   ];
-  const allowedHost=host=>['127.0.0.1','localhost','kawaii-stream-qa.festivedrift128.chatgpt.site','miruku-qa.festivedrift128.chatgpt.site'].includes(host);
+  // This is an opt-in gameplay convenience, not authentication. Production
+  // players get no debug controls unless the exact game URL opts in.
+  const productionDebug=host=>{
+    if(host!=='alicetel-u.github.io'||!/^\/kawaii-stream(?:\/|$)/.test(window.location?.pathname||''))return false;
+    return new URLSearchParams(window.location?.search||'').get('debug')==='1';
+  };
+  const allowedHost=host=>['127.0.0.1','localhost','kawaii-stream-qa.festivedrift128.chatgpt.site','miruku-qa.festivedrift128.chatgpt.site'].includes(host)||productionDebug(host);
   const audioKey='kawaii-stream.audio-log82';
   let recent=[];
   if(allowedHost(window.location?.hostname)){
@@ -96,10 +106,15 @@
     };
     const corner=elem('button',{id:'debug-jump-corner',type:'button','aria-label':'デバッグメニュー。続けて3回押す',
       'aria-haspopup':'dialog','aria-controls':'debug-jump-panel'});
+    const production=productionDebug(hostname);
+    if(production){
+      corner.textContent='DEBUG';corner.setAttribute('aria-label','デバッグジャンプを開く');
+      corner.setAttribute('style','width:auto;min-width:82px;height:42px;min-height:42px;padding:0 12px;background:#211123eb;border:1px solid #ff91c8;border-radius:12px;color:#fff3f9;font:800 13px system-ui,sans-serif;box-shadow:0 2px 6px #180b24;');
+    }
     const dialog=elem('dialog',{id:'debug-jump-panel','aria-labelledby':'debug-jump-heading'});
     const head=elem('header',{class:'debug-jump-header'});
     const heading=elem('h2',{id:'debug-jump-heading'},'デバッグジャンプ');
-    const headingStack=elem('div',{class:'dj259-headtype'});headingStack.append(elem('small',{'aria-hidden':'true'},'確認版専用 ／ セーブデータに影響しません'),heading);
+    const headingStack=elem('div',{class:'dj259-headtype'});headingStack.append(elem('small',{'aria-hidden':'true'},production?'デバッグ専用 ／ セーブデータに影響しません':'確認版専用 ／ セーブデータに影響しません'),heading);
     const dismiss=elem('button',{class:'debug-jump-dismiss',type:'button',autofocus:'','aria-label':'閉じる'},'×');
     head.append(headingStack,dismiss);
     const controls=elem('div',{class:'dj325-controls'});
@@ -125,7 +140,7 @@
       ['第1章','倉庫バイトとリノ'],['序章','切り抜き炎上の朝']
     ];
     const chapterOf=k=>{
-      if(/^(?:next-stream324|stage324|final324|stage322|stage321|stage308|next-stream308)/.test(k))return '第7章';
+      if(/^(?:next-stream332|dialog332|stage332|next-stream324|stage324|final324|stage322|stage321|stage308|next-stream308)/.test(k))return '第7章';
       if(/^(?:uncle296|uncle289|stage281-(?:warehouse|hotel|call)|uncle280-mission)/.test(k))return '第6章';
       if(/^(?:zloop|dm263|reveal264|reveal282|uncle280-black)/.test(k))return '第5章';
       if(k==='intro-choice'||k==='hello'||k==='intro-wake')return '序章';
@@ -137,6 +152,10 @@
       return '第1章';
     };
     const aliases={
+      'next-stream332':'エンディング エンドロール クリア後 クレジット',
+      'dialog332-final':'ヤンデレ 狂気 最後 ゆい 顔アップ ねぇ どっちが好き',
+      'stage332-wait-year':'暗転 一年 1年 待った エモい',
+      'dialog332-choice':'嫉妬 ゆい みるく どっち 選択',
       'next-stream324':'ミニみるく AI 再会 相棒 嫉妬',
       'stage324-arrival':'ゾンビ 感染世界 転送 最終章 ラスボス',
       'stage324-time-cut':'帰還 再会 ゆい 一年 1年 抱きしめる エンディング',
@@ -171,7 +190,7 @@
         if(quick||result)copy.append(elem('small',{},e.chapter+(e.idx===0?' ／ ゲーム':'')));
         const title=caption.replace(/^第[0-9]+章・/,'');
         copy.append(elem('strong',{},title));choice.append(copy,elem('i',{'aria-hidden':'true'}));
-        if(quick&&['stage324-arrival','stage324-time-cut'].includes(k)){choice.setAttribute('data-new','');choice.append(elem('span',{class:'dj325-newbadge','aria-hidden':'true'},'NEW'));}
+        if(quick&&['next-stream332','dialog332-final','stage332-wait-year','dialog332-choice'].includes(k)){choice.setAttribute('data-new','');choice.append(elem('span',{class:'dj325-newbadge','aria-hidden':'true'},'NEW'));}
       }
       choice.addEventListener('click',()=>jump(e));return choice;
     }
@@ -186,7 +205,7 @@
     for(const [ch,name] of fields.slice().reverse()){
       const rows=entries.filter(e=>e.chapter===ch&&e.idx!==0);if(!rows.length)continue;
       // The recent shelf is a shortcut, not a separate chapter.
-      if(ch==='第7章')rows.sort((a,b)=>['stage308-opening','stage308-records','stage308-alert','stage321-clear','stage322-begin','stage324-arrival','stage324-time-cut','next-stream324'].indexOf(a.row[1])-['stage308-opening','stage308-records','stage308-alert','stage321-clear','stage322-begin','stage324-arrival','stage324-time-cut','next-stream324'].indexOf(b.row[1]));
+      if(ch==='第7章')rows.sort((a,b)=>['stage308-opening','stage308-records','stage308-alert','stage321-clear','stage322-begin','stage324-arrival','stage324-time-cut','next-stream324','dialog332-choice','stage332-wait-year','dialog332-final','next-stream332'].indexOf(a.row[1])-['stage308-opening','stage308-records','stage308-alert','stage321-clear','stage322-begin','stage324-arrival','stage324-time-cut','next-stream324','dialog332-choice','stage332-wait-year','dialog332-final','next-stream332'].indexOf(b.row[1]));
       if(ch==='第6章')rows.sort((a,b)=>['stage281-warehouse-in','uncle280-mission-notice','stage281-hotel-in','stage281-call-live','uncle289-bonus','uncle289-dawn','uncle296-resolve','uncle296-irony'].indexOf(a.row[1])-['stage281-warehouse-in','uncle280-mission-notice','stage281-hotel-in','stage281-call-live','uncle289-bonus','uncle289-dawn','uncle296-resolve','uncle296-irony'].indexOf(b.row[1]));
       const group=elem('details',{class:'dj259-group','data-kind':'chapter'});
       const summary=elem('summary',{});summary.append(elem('small',{},ch),elem('strong',{},name),elem('span',{class:'dj325-badge'},String(rows.length)),elem('i',{'aria-hidden':'true'}));group.append(summary);
@@ -282,7 +301,7 @@
     });
     corner.addEventListener('click',()=>{
       if(title.hidden||title.inert||dialog.open){count(null);return;}
-      if(count(clock()))openMenu();
+      if(production||count(clock()))openMenu();
     });
     dismiss.addEventListener('click',close);
     dialog.addEventListener('cancel',()=>count(null));
