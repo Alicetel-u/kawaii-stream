@@ -9,4 +9,4 @@
 
 - rev345：おじさんの独白を元のセリフと音声に復元。イラストは維持。
 
-[確認版](https://miruku-qa.festivedrift128.chatgpt.site/?rev=345) ／ GitHub Pagesは未公開。
+[確認版](https://miruku-qa.festivedrift128.chatgpt.site/?rev=345) ／ [本番で遊ぶ](https://alicetel-u.github.io/kawaii-stream/)
