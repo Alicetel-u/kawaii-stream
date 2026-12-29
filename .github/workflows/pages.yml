@@ -41,23 +41,23 @@ jobs:
       - name: Check out verified debug-only overlay
         uses: actions/checkout@v4
         with:
-          ref: 7afae2bf5f9b6a7129341236fca30286d8ec0d75
+          ref: 5e7348954b82ec6ce8b83d8c8506698611a50ba5
           path: debug-overlay
           sparse-checkout: |
             web/debug-jump67.js
             web/index.html
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - name: Apply rev350 production debug overlay
+      - name: Apply rev351 production debug overlay
         shell: bash
         run: |
           set -euo pipefail
-          echo "f7344fae87a3830a508fd63019a7e676b9e7a4560b244cd69abb73de5a79d645  debug-overlay/web/debug-jump67.js" | sha256sum -c -
-          echo "cabbbcc2edb26b356761e4ed61c83bdf61461c6c070d2a86493efccad789a82d  debug-overlay/web/index.html" | sha256sum -c -
+          echo "ab9bc96edbe046aeb9dbdb124aa2653499d2791f09421a9c3e70a70d1d30799d  debug-overlay/web/debug-jump67.js" | sha256sum -c -
+          echo "c5aa1d9bc86b8fb5ceed73492bf4e92ea3dfffa80072162dcf1d56456a89ba30  debug-overlay/web/index.html" | sha256sum -c -
           cp debug-overlay/web/debug-jump67.js _site/debug-jump67.js
           cp debug-overlay/web/index.html _site/index.html
-          grep -q '2026-12-29-rev350' _site/index.html
-          grep -q 'productionDebug' _site/debug-jump67.js
+          grep -q '2026-12-29-rev351' _site/index.html
+          grep -q 'productionHost' _site/debug-jump67.js
           grep -q 'stage332-wait-year' _site/debug-jump67.js
           node --check _site/debug-jump67.js
       - name: Set up Pages
