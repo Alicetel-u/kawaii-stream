@@ -233,9 +233,9 @@
     const line='……久しぶりだな、この感じ。',cue='voice342-slot-in';
     Object.assign(story338['uncle289-slot-in'],{line,displayLines:['……久しぶりだな、','この感じ。'],voice:cue,voicePages:[{cue,text:line}],voiceStartDelay:820,artAlt:'久しぶりに訪れた普通のパチスロ店で筐体を眺めるおじさん'});
   }
+  // Rev345: keep the serious rev342 illustration; original script and voice remain unchanged.
   if(story338?.['uncle296-irony']){
-    const line='ゆいがあんなに苦しんだのに……俺には、こんなに簡単にできてしまう。皮肉なもんだ。';
-    Object.assign(story338['uncle296-irony'],{line,displayLines:['ゆいがあんなに','苦しんだのに……','俺には、こんなに簡単に','できてしまう。','皮肉なもんだ。'],voice:'voice342-irony',artAlt:'ゆいの苦しみを思い返し、重い表情でうつむくおじさん'});
+    story338['uncle296-irony'].artAlt='ゆいの苦しみを思い返し、重い表情でうつむくおじさん';
   }
   if(story338?.['dialog321-what'])story338['dialog321-what'].voice='voice342-ai-what';
   // The original ambush picture is the impact, not the preceding fade to black.

@@ -1,10 +1,12 @@
 # 可愛い配信者なら、何したっていいよね？！
 
-## rev344・レビュー用ソース
+## rev345・本番ソース
 ゲームの実装と一部のUI素材のみ収録しています。音声・効果音・BGM・場面絵とプレイ用ビルドは別管理です。このリポジトリ単体では公開版と同じ音・絵では遊べません。
 
 - 第7章、仮エンドロールとクリア後のすぺしゃるめにゅー。
 - リノの配信への炎上波及、再会後の最終シーンと演出。
 - 各ミニゲーム、UI、操作性、進行・セーブの修正。
 
-[確認版](https://miruku-qa.festivedrift128.chatgpt.site/?rev=344) ／ [本番で遊ぶ](https://kawaii-stream.festivedrift128.chatgpt.site/)
+- rev345：おじさんの独白を元のセリフと音声に復元。イラストは維持。
+
+[確認版](https://miruku-qa.festivedrift128.chatgpt.site/?rev=345) ／ GitHub Pagesは未公開。

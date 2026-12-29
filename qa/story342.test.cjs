@@ -59,3 +59,11 @@ test('each chapter ordinary speech advances before completion; automatic narrati
  for(const [key,ch] of [['h62-pressure-a',1],['cow104-tease',2],['holiday182-anger',3],['dm263-narration',5]]){const x=start(key,ch);a.equal(canSkip(x),'');a.equal(x.stageTarget(),null);click(x);a.equal(x.beat(),key);}
  for(const f of ['novel.js','opening-audio.js','dialogue337.css'])a(read('web',f).equals(read('dist',f)));
 });
+
+test('rev345 restores the original Uncle irony dialogue and audio, preserving serious rev342 art',()=>{
+ const x=start('uncle296-irony',5),s=x.probe().packs[5].states['uncle296-irony'];
+ const original='ゆいよりも簡単にミッションをクリアできるとは、何とも皮肉なもんだな。';
+ a.equal(s.line,original);a.equal(Array.from(s.displayLines).join(''),original);a.equal(s.voice,'uncle296-irony');a.equal(x.active(),'uncle296-irony');a.equal(s.art,'uncle296-irony');a.equal(s.artAlt,'ゆいの苦しみを思い返し、重い表情でうつむくおじさん');
+ for(const side of ['web','dist']){a(read(side,'audio','voice296','uncle296-irony.mp3').length>0);a(read(side,'art','uncle296','irony.webp').length>0);}
+ a.equal(sha('web','art','uncle296','irony.webp'),sha('dist','art','uncle296','irony.webp'));a.equal(sha('web','audio','voice296','uncle296-irony.mp3'),sha('dist','audio','voice296','uncle296-irony.mp3'));
+});
