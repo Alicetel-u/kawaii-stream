@@ -65,16 +65,14 @@
       [1,'hello','冒頭の配信'],[1,'intro-wake','日常開始・起床']
     ]]
   ];
-  // This is an opt-in gameplay convenience, not authentication. Production
-  // players get no debug controls unless the exact game URL opts in.
-  const productionDebug=host=>{
-    if(host!=='alicetel-u.github.io'||!/^\/kawaii-stream(?:\/|$)/.test(window.location?.pathname||''))return false;
-    return new URLSearchParams(window.location?.search||'').get('debug')==='1';
-  };
-  const allowedHost=host=>['127.0.0.1','localhost','kawaii-stream-qa.festivedrift128.chatgpt.site','miruku-qa.festivedrift128.chatgpt.site'].includes(host)||productionDebug(host);
+  // The production title supports the same invisible three-tap gesture as QA.
+  // Normal production must not expose QA audio logging or the QA settings gear.
+  const qaHost=host=>['127.0.0.1','localhost','kawaii-stream-qa.festivedrift128.chatgpt.site','miruku-qa.festivedrift128.chatgpt.site'].includes(host);
+  const productionHost=host=>host==='alicetel-u.github.io'&&/^\/kawaii-stream(?:\/|$)/.test(window.location?.pathname||'');
+  const allowedHost=host=>qaHost(host)||productionHost(host);
   const audioKey='kawaii-stream.audio-log82';
   let recent=[];
-  if(allowedHost(window.location?.hostname)){
+  if(qaHost(window.location?.hostname)){
     try{recent=JSON.parse(window.sessionStorage.getItem(audioKey)||'[]').slice(-48);}catch{}
     window.qaAudioLog82=(type,details={})=>{
       recent.push({type,...details});
@@ -106,15 +104,10 @@
     };
     const corner=elem('button',{id:'debug-jump-corner',type:'button','aria-label':'デバッグメニュー。続けて3回押す',
       'aria-haspopup':'dialog','aria-controls':'debug-jump-panel'});
-    const production=productionDebug(hostname);
-    if(production){
-      corner.textContent='DEBUG';corner.setAttribute('aria-label','デバッグジャンプを開く');
-      corner.setAttribute('style','width:auto;min-width:82px;height:42px;min-height:42px;padding:0 12px;background:#211123eb;border:1px solid #ff91c8;border-radius:12px;color:#fff3f9;font:800 13px system-ui,sans-serif;box-shadow:0 2px 6px #180b24;');
-    }
     const dialog=elem('dialog',{id:'debug-jump-panel','aria-labelledby':'debug-jump-heading'});
     const head=elem('header',{class:'debug-jump-header'});
     const heading=elem('h2',{id:'debug-jump-heading'},'デバッグジャンプ');
-    const headingStack=elem('div',{class:'dj259-headtype'});headingStack.append(elem('small',{'aria-hidden':'true'},production?'デバッグ専用 ／ セーブデータに影響しません':'確認版専用 ／ セーブデータに影響しません'),heading);
+    const headingStack=elem('div',{class:'dj259-headtype'});headingStack.append(elem('small',{'aria-hidden':'true'},productionHost(hostname)?'デバッグ専用 ／ セーブデータに影響しません':'確認版専用 ／ セーブデータに影響しません'),heading);
     const dismiss=elem('button',{class:'debug-jump-dismiss',type:'button',autofocus:'','aria-label':'閉じる'},'×');
     head.append(headingStack,dismiss);
     const controls=elem('div',{class:'dj325-controls'});
@@ -301,7 +294,7 @@
     });
     corner.addEventListener('click',()=>{
       if(title.hidden||title.inert||dialog.open){count(null);return;}
-      if(production||count(clock()))openMenu();
+      if(count(clock()))openMenu();
     });
     dismiss.addEventListener('click',close);
     dialog.addEventListener('cancel',()=>count(null));
